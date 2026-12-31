@@ -3,6 +3,7 @@
 </template>
 
 <script lang="jsx">
+import { taskStatusFormatterMeta } from '@/components/const'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -23,7 +24,7 @@ export default {
     return {
       tableConfig: {
         url: '/api/v1/accounts/push-account-records/',
-        columns: ['asset', 'account', 'date_finished', 'is_success', 'error', 'actions'],
+        columns: ['asset', 'account', 'date_finished', 'status', 'error', 'actions'],
         columnsMeta: {
           asset: {
             label: this.$t('Asset'),
@@ -69,18 +70,7 @@ export default {
               }
             }
           },
-          is_success: {
-            label: this.$t('Success'),
-            formatter: (row) => {
-              if (row.status === 'pending') {
-                return <i class="fa  fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
-          },
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           actions: {
             formatter: ActionsFormatter,
             formatterArgs: {

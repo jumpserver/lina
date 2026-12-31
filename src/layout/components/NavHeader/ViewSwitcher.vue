@@ -22,7 +22,7 @@
       @pointerenter="markPointerInteraction"
       @click="openOnDesktop"
     >
-      <span v-if="sidebar.opened || isMobile" class="text-overflow">{{ title }}</span>
+      <span v-if="!collapsed" class="text-overflow">{{ title }}</span>
       <svg-icon class="view-icon" icon-class="nav-switch" aria-hidden="true" />
     </button>
     <template #dropdown>
@@ -30,12 +30,11 @@
         <el-dropdown-item
           v-for="view of views"
           :key="view.name"
+          class="submenu-item"
           :command="view"
           :aria-current="view.name === currentViewRoute.name ? 'true' : undefined"
         >
-          <svg-icon class="view-check" icon-class="tree-check" aria-hidden="true" />
-          <svg-icon class="view-icon" :icon-class="view.meta.icon" aria-hidden="true" />
-          <span>{{ view.meta.title }}</span>
+          <SidebarItemContent :icon="view.meta.icon" :title="view.meta.title" />
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
@@ -45,16 +44,20 @@
 <script>
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
-import store from '@/store'
-import { scopedLocalStorage as localStorage } from '@/utils/storage'
-import { getFirstAccessibleChildPath } from '@/utils/vue'
+import { availableViews, switchView } from './viewNavigation'
+import SidebarItemContent from '../NavLeft/Item.vue'
 
 export default {
   name: 'ViewSwitcher',
+  components: { SidebarItemContent },
   mixins: [inputModality],
+  props: {
+    collapsed: Boolean
+  },
   data() {
     return {
       visible: false,
+      pendingSwitch: null,
       popperOptions: {
         modifiers: [
           {
@@ -73,13 +76,7 @@ export default {
       return this.currentViewRoute.meta?.title || ''
     },
     views() {
-      return this.viewRoutes.filter((item) => {
-        let show = item.meta?.showNavSwitcher
-        if (typeof show === 'function') {
-          show = show()
-        }
-        return show
-      })
+      return availableViews(this.viewRoutes)
     }
   },
   watch: {
@@ -95,41 +92,24 @@ export default {
     openOnDesktop() {
       if (!this.isMobile && !this.visible) this.$refs.dropdown.handleOpen()
     },
-    getViewTarget(viewRoute) {
-      if (!viewRoute || typeof viewRoute !== 'object') {
-        return '/'
-      }
-
-      const redirect = viewRoute.redirect
-      if (typeof redirect === 'string' && redirect) {
-        return redirect
-      }
-      if (redirect && typeof redirect === 'object') {
-        return redirect
-      }
-
-      const rootPath = viewRoute.meta?.fullPath || viewRoute.path
-      const firstChildPath = getFirstAccessibleChildPath(rootPath)
-      return firstChildPath || rootPath || '/'
-    },
     async handleSelectView(viewRoute) {
-      const routeTarget = this.getViewTarget(viewRoute)
-      localStorage.setItem('preView', viewRoute.name)
-      // Next 之前要重置 init 状态，否则这些路由守卫就不走了
-      await store.dispatch('app/reset')
-      await this.$router.push(routeTarget)
+      const token = Symbol()
+      this.pendingSwitch = token
+      try {
+        await switchView(this.$router, viewRoute)
+      } finally {
+        if (this.pendingSwitch === token) this.pendingSwitch = null
+      }
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/mixin';
-
 .nav-title {
   display: flex;
   width: 100%;
-  height: 50px;
+  height: var(--page-heading-height);
   border-bottom: 1px solid var(--menu-border, var(--panel-border-color, var(--el-border-color)));
 }
 
@@ -151,22 +131,15 @@ export default {
   cursor: pointer;
 
   .view-icon {
-    color: var(--switch-icon-color, var(--color-icon-primary));
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: color 120ms ease;
-    }
-  }
-
-  // Keep the trigger highlighted while the pointer is in the floating menu.
-  &[aria-expanded='true'],
-  &:active {
-    --switch-icon-color: var(--menu-text-active);
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--color-icon-primary);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      --switch-icon-color: var(--menu-text-active);
+    &:hover .view-icon {
+      color: var(--menu-text-active);
     }
   }
 
@@ -183,55 +156,6 @@ export default {
   &:not(.is-pointer):focus-visible {
     outline: 2px solid var(--menu-text-active);
     outline-offset: -3px;
-  }
-}
-
-.switch-view .view-icon,
-.view-menu .view-icon,
-.view-menu .view-check {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-.view-menu {
-  min-width: min(194px, calc(100vw - 24px));
-  max-width: calc(100vw - 24px);
-  padding: 8px 0;
-  background: var(--menu-bg);
-
-  .view-icon {
-    margin-inline: 8px 12px;
-  }
-
-  :deep(.el-dropdown-menu__item) {
-    --el-dropdown-menuItem-hover-color: var(--menu-text);
-
-    min-height: 36px;
-    padding: 6px 16px 6px 12px;
-    border-radius: 4px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    color: var(--menu-text);
-    font-size: 13px;
-
-    &:hover,
-    &:focus {
-      @include mixin.sidebar-row-background;
-    }
-
-    &:focus-visible:not(:hover) {
-      outline: 2px solid var(--menu-text-active);
-      outline-offset: -2px;
-    }
-
-    &:not([aria-current]) .view-check {
-      visibility: hidden;
-    }
-
-    &[aria-current] {
-      @include mixin.sidebar-row-active;
-    }
   }
 }
 </style>

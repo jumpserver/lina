@@ -3,6 +3,7 @@
     <el-popover
       v-model:visible="open"
       trigger="click"
+      popper-class="dropdown-panel"
       placement="bottom-start"
       :width="360"
       :teleported="false"
@@ -12,10 +13,10 @@
         <el-button
           class="platform-icon-preview"
           :disabled="disabled"
-          :title="$t('PlatformIconChange')"
+          v-button-tooltip="$t('PlatformIconChange')"
           :aria-label="$t('PlatformIconChange')"
         >
-          <img v-if="preview" :src="preview" alt="" />
+          <PlatformIcon v-if="preview" :src="preview" />
           <el-icon v-else><Picture /></el-icon>
         </el-button>
       </template>
@@ -34,7 +35,7 @@
               :title="icon.label"
               @click="chooseIcon(icon.value)"
             >
-              <img :src="icon.icon_url" alt="" loading="lazy" />
+              <PlatformIcon :src="icon.icon_url" loading="lazy" />
               <span class="platform-icon-option__label">{{ icon.label }}</span>
             </el-button>
           </div>
@@ -182,7 +183,7 @@ export default {
   height: 56px;
   padding: 5px;
   border-style: dashed;
-  border-radius: 6px;
+  border-radius: var(--list-corner-radius, 4px);
 }
 .platform-icon-preview :deep(> span) {
   width: 100%;

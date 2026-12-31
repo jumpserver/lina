@@ -101,7 +101,7 @@ import {
   ref,
   watch
 } from 'vue'
-import { ChatDotRound, Check } from '@element-plus/icons-vue'
+import { ChatDotRound } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 

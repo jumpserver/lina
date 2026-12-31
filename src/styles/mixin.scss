@@ -12,6 +12,51 @@
   height: 100%;
 }
 
+@mixin menu-chevron($animated: true, $angle: 90deg) {
+  opacity: 0.62;
+
+  > svg {
+    width: 7px;
+    height: 7px;
+    fill: none;
+    transform: rotate($angle);
+    @if $animated {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--el-transition-duration);
+      }
+    }
+  }
+}
+
+// For Element Plus selects using TreeChevron as their suffix icon.
+@mixin select-menu-chevron($color: var(--el-text-color-regular), $animated: false) {
+  :deep(.el-select__caret) {
+    @include menu-chevron($animated);
+    color: $color;
+    font-size: 12px;
+    transform: none;
+    transition: none;
+  }
+
+  :deep(.el-select__caret.is-reverse > svg) {
+    // Turn clockwise from the downward position (90deg).
+    transform: rotate(270deg);
+  }
+}
+
+@mixin check-mark($color: currentColor) {
+  background-color: $color;
+  mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
+}
+
+@mixin checkbox-mark($color: var(--el-color-white)) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: $color;
+  mask: url('@/assets/img/checkbox-check.svg') center / contain no-repeat;
+}
+
 $sidebar-row-inset: 2px;
 
 // Keep the full row clickable while insetting its rounded background.
@@ -23,7 +68,7 @@ $sidebar-row-inset: 2px;
   &::after {
     content: '';
     position: absolute;
-    inset-block: $sidebar-row-inset;
+    inset-block: var(--sidebar-row-inset, #{$sidebar-row-inset});
     left: var(--sidebar-row-start, 6px);
     right: var(--sidebar-row-end, 6px);
     box-sizing: border-box;
@@ -34,14 +79,88 @@ $sidebar-row-inset: 2px;
   }
 }
 
+@mixin sidebar-row-indicator {
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 4px;
+    left: var(--sidebar-indicator-left, 2px);
+    display: var(--menu-active-indicator-display, block);
+    width: var(--sidebar-indicator-width, 3px);
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--menu-active-indicator, var(--menu-text-active));
+    pointer-events: none;
+  }
+}
+
 @mixin sidebar-row-active {
   @include sidebar-row-background(var(--menu-active-bg, var(--menu-hover)));
+  @include sidebar-row-indicator;
 
   color: var(--menu-active-text, var(--menu-text-active));
   overflow: hidden;
 }
 
-@mixin table-action-button($press-color: rgb(0 0 0 / 6%)) {
+@mixin skeleton-block {
+  height: 16px;
+  border-radius: 4px;
+  background: #f2f3f5;
+
+  html.dark & {
+    background: var(--el-fill-color, #e7e9ec);
+    @supports (color: color-mix(in srgb, black, white)) {
+      background: color-mix(in srgb, var(--menu-text, #49576a) 13%, var(--el-bg-color, #fff));
+    }
+  }
+}
+
+// Resolve the fill on the row so inset backgrounds and Element Plus use the
+// same pressed state without changing persistent selection or keyboard focus.
+@mixin dropdown-item {
+  --dropdown-item-bg: var(--dropdown-hover-bg);
+  border-radius: var(--list-corner-radius, 4px);
+
+  &:active:not(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
+    --dropdown-item-bg: var(--dropdown-pressed-bg);
+    transition-duration: 0s;
+  }
+}
+
+@mixin table-action-colors {
+  --action-surface: var(--el-table-bg-color, var(--panel-background-color, var(--el-bg-color)));
+  --action-fill: color-mix(in srgb, currentColor var(--table-action-fill), var(--action-surface));
+  --action-edge: color-mix(in srgb, currentColor var(--table-action-edge), var(--action-surface));
+  --action-tint: 0%;
+  --action-bg: color-mix(in srgb, var(--action-fill), currentColor var(--action-tint));
+  --button-pressed-overlay: none;
+  transition: background-color 100ms ease-out;
+
+  &:active {
+    transition-duration: 0s;
+  }
+}
+
+@mixin table-action-feedback {
+  @media (hover: hover) {
+    &:hover {
+      --action-tint: var(--table-action-hover-tint);
+      @content;
+    }
+  }
+
+  // Keep the focus exception less specific than the pressed state.
+  &:where(:focus-visible:not([data-shortcut-focus]), [aria-expanded='true']) {
+    --action-tint: var(--table-action-hover-tint);
+    @content;
+  }
+
+  &:active {
+    --action-tint: var(--table-action-pressed-tint);
+    @content;
+  }
+}
+
+@mixin table-action-button {
   --el-button-bg-color: var(--panel-background-color, var(--el-bg-color));
   --el-button-border-color: var(--table-control-border-color, var(--el-border-color));
   --el-button-hover-text-color: var(--el-text-color-regular);
@@ -51,7 +170,12 @@ $sidebar-row-inset: 2px;
   --el-button-active-bg-color: var(--el-button-hover-bg-color);
   --el-button-active-border-color: var(--el-button-hover-border-color);
 
-  &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+  &:not(.is-disabled, .is-loading):is(
+      :hover,
+      :focus-visible:not([data-shortcut-focus]),
+      :active,
+      [aria-expanded='true']
+    ) {
     color: var(--el-button-hover-text-color);
     background-color: var(--el-button-hover-bg-color);
     border-color: var(--el-button-hover-border-color);
@@ -61,10 +185,16 @@ $sidebar-row-inset: 2px;
       color: inherit;
     }
   }
+}
 
-  &:not(.is-disabled, .is-loading):active {
-    background-image: linear-gradient($press-color, $press-color);
-    transition-duration: 0s;
+// The positioned table cell is the hit area. Keep the original link as the click target.
+@mixin cell-link-hit-area {
+  position: static;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    content: '';
   }
 }
 
@@ -102,12 +232,84 @@ $sidebar-row-inset: 2px;
   }
 }
 
-@mixin search-shortcut($font-size: 11px) {
+$search-key-size: 18px;
+$search-key-font-size: 11px;
+$search-key-line-height: 10px;
+
+@mixin search-shortcut($font-size: $search-key-font-size) {
   color: var(--color-text-primary);
   font-size: $font-size;
-  line-height: 10px;
+  line-height: $search-key-line-height;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--list-corner-radius, 4px);
   background-color: var(--el-fill-color-light);
   box-shadow: inset 0 -1px 0 var(--el-border-color-lighter);
+}
+
+@mixin search-keycaps(
+  $border: color-mix(in srgb, currentColor 25%, transparent),
+  $background: color-mix(in srgb, currentColor 8%, transparent),
+  $size: 16px,
+  $font-size: 10px
+) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: $font-size;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+  user-select: none;
+  line-height: $search-key-line-height;
+
+  kbd {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: $size;
+    height: $size;
+    padding: 0 3px;
+    border: 1px solid $border;
+    border-radius: 3px;
+    background: $background;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+@mixin shortcut-hint {
+  @include search-shortcut;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 18px;
+  padding-inline: 4px;
+  font-family: inherit;
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 15%, transparent);
+}
+
+@mixin search-shortcut-visibility($display: none) {
+  @media (max-width: 767px), (hover: none), (any-pointer: coarse) {
+    display: $display;
+  }
+}
+
+@mixin search-shortcut-key {
+  @include search-shortcut;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: $search-key-size;
+  height: $search-key-size;
+  padding: 0 4px;
+  @include search-shortcut-visibility;
+}
+
+@mixin search-action-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--table-control-border-color);
 }

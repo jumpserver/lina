@@ -51,9 +51,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
-                  type: 'primary',
+                  name: 'diff',
+                  title: this.$t('FieldDiff'),
                   callback: ({ row }) => {
                     vm.loading = true
                     this.$axios

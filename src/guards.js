@@ -1,7 +1,9 @@
 /* eslint-disable no-unused-vars */
 import router from './router'
+import { ElMessageBox } from 'element-plus'
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import 'nprogress/nprogress.css' // progress bar style
-import { loadOpenSettings, startup } from '@/utils/startup'
+import { activateView, loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
 import store from '@/store'
 import { isSameView } from '@/utils/jms/index'
@@ -10,12 +12,33 @@ import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import i18n from '@/i18n/i18n'
 import { isPageLoadError } from '@/libs/errors/page-load'
 import { message } from '@/utils/vue/message'
+import { withoutTransientTree } from '@/utils/vue/treeQuery'
 
-router.onError((error) => {
+let pendingRoute
+
+router.onError(async (error, to, from) => {
   console.error('Route navigation error:', error)
-  if (isPageLoadError(error)) {
+  if (!isPageLoadError(error)) return
+  if (!store.getters.isMobile || !from.matched.length) {
     message.error(i18n.t('PageLoadErrorMsg'))
+    return
   }
+  // Ignore a failed import after the user selected another page.
+  if (pendingRoute !== to) return
+  try {
+    await ElMessageBox.confirm(i18n.t('PageLoadErrorMsg'), i18n.t('LoadFailed'), {
+      confirmButtonText: i18n.t('Refresh'),
+      cancelButtonText: i18n.t('Cancel'),
+      type: 'warning'
+    })
+  } catch {
+    return
+  }
+  if (pendingRoute !== to || router.currentRoute.value !== from) return
+  // WebKit remembers a failed dynamic import for the lifetime of the document.
+  // Only reload on explicit confirmation, at the requested URL including its tab.
+  router.options.history.push(to.fullPath)
+  window.location.reload()
 })
 
 function beforeRouteChange(to, from) {
@@ -23,8 +46,11 @@ function beforeRouteChange(to, from) {
 }
 
 router.beforeEach(async (to, from) => {
-  // start progress bar
-  // NProgress.start()
+  // Refresh and browser Back both revisit the history entry written by
+  // the tree. Pasted links have no such marker and retain their filters.
+  const page = withoutTransientTree(to)
+  if (page) return page
+  pendingRoute = to
   try {
     // Public branding may load while locked, but must not delay an unlocked session.
     void loadOpenSettings()
@@ -36,8 +62,8 @@ router.beforeEach(async (to, from) => {
     if (!isSameRouteQueryChange) {
       await store.dispatch('common/cleanDrawerActionMeta')
     }
-    const startupResult = await startup({ to, from })
-    if (startupResult && startupResult !== true) {
+    const startupResult = await startup({ to, from, isCurrent: () => pendingRoute === to })
+    if (startupResult !== undefined && startupResult !== true) {
       return startupResult
     }
     if (to.name && from.name && to.name !== from.name) {
@@ -52,14 +78,10 @@ router.beforeEach(async (to, from) => {
 })
 
 function generateViewRoutesIfChange({ to, from }) {
-  const sameView = isSameView(to, from)
-  console.log('sameView', sameView)
-  // On first load, after startup's replace navigation, from/to may be same view.
-  // Ensure we still set currentViewRoute if it hasn't been set.
-  const hasCurrent = !!store.state?.permission?.currentViewRoute?.meta?.view
-  if (!sameView || !hasCurrent) {
-    console.log('generateViewRoutesIfChange', to, from)
-    return store.dispatch('permission/generateViewRoutes', { to: to, from: from })
+  const { routes, currentViewRoute } = store.state.permission
+  // Regenerating permission routes replaces even the current view's menu.
+  if (!isSameView(to, from) || !routes.includes(currentViewRoute)) {
+    return store.dispatch('permission/generateViewRoutes', { to, from })
   }
 }
 
@@ -76,9 +98,17 @@ function setPageTitle() {
 }
 
 router.afterEach(async (to, from, failure) => {
+  if (
+    !failure ||
+    pendingRoute === to ||
+    isNavigationFailure(failure, NavigationFailureType.duplicated)
+  ) {
+    pendingRoute = null
+  }
   if (failure) return
-  // finish progress bar
-  await setPageTitle()
+  // Update the menu in the same render as the new page.
+  activateView(to)
+  setPageTitle()
   await generateViewRoutesIfChange({ to, from })
   try {
     const view = store.state?.permission?.currentViewRoute?.meta?.view

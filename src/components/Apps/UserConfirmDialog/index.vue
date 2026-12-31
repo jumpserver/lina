@@ -133,6 +133,8 @@ export default {
       inputPlaceholder: '',
       smsBtnText: this.$t('SendVerificationCode'),
       smsBtnDisabled: false,
+      smsCodeTimer: null,
+      smsCodeGeneration: 0,
       confirmTypeRequired: '',
       subTypeChoices: [],
       secretValue: '',
@@ -177,10 +179,14 @@ export default {
     this.$eventBus.$on('showConfirmDialog', this.performConfirm)
     window.addEventListener('message', this.handleFaceCaptureMessage)
   },
+  deactivated() {
+    this.stopSmsCodeCountdown()
+  },
   beforeUnmount() {
     this.$eventBus.$off('showConfirmDialog', this.performConfirm)
     window.removeEventListener('message', this.handleFaceCaptureMessage)
     this.confirmGeneration += 1
+    this.stopSmsCodeCountdown()
     this.stopPasskeyVerification()
     this.stopFaceCapture()
   },
@@ -193,6 +199,7 @@ export default {
     },
     handleSubTypeChange(val) {
       this.confirmGeneration += 1
+      this.stopSmsCodeCountdown()
       if (val !== 'passkey') {
         this.stopPasskeyVerification()
       }
@@ -274,28 +281,68 @@ export default {
       this.handleDialogClose()
       logout(`${pathname}${search}${hash}`)
     },
+    stopSmsCodeCountdown() {
+      this.smsCodeGeneration += 1
+      if (this.smsCodeTimer) {
+        clearInterval(this.smsCodeTimer)
+        this.smsCodeTimer = null
+      }
+      this.smsBtnText = this.$t('SendVerificationCode')
+      this.smsBtnDisabled = false
+    },
     sendCode() {
-      this.$axios
-        .post(`/api/v1/authentication/mfa/select/`, { type: this.subTypeSelected })
-        .then(() => {
+      if (this.smsBtnDisabled) {
+        return
+      }
+      this.stopSmsCodeCountdown()
+      const generation = this.smsCodeGeneration
+      this.smsBtnDisabled = true
+      let request
+      try {
+        request = this.$axios.post(
+          `/api/v1/authentication/mfa/select/`,
+          { type: this.subTypeSelected },
+          { disableFlashErrorMsg: true }
+        )
+      } catch {
+        this.smsBtnDisabled = false
+        this.$message.error(this.$tc('FailedToSendVerificationCode'))
+        return
+      }
+      Promise.resolve(request).then(
+        () => {
+          if (generation !== this.smsCodeGeneration) {
+            return
+          }
           this.$message.success(this.$tc('VerificationCodeSent'))
           let time = 60
-          this.smsBtnDisabled = true
+          this.smsBtnText = `${this.$t('Pending')}: ${time}`
 
-          const interval = setInterval(() => {
-            time -= 1
-            this.smsBtnText = `${this.$t('Pending')}: ${time}`
-
-            if (time <= 0) {
-              clearInterval(interval)
-              this.smsBtnText = this.$t('SendVerificationCode')
-              this.smsBtnDisabled = false
+          const timer = setInterval(() => {
+            if (generation !== this.smsCodeGeneration) {
+              clearInterval(timer)
+              return
             }
+            time -= 1
+            if (time <= 0) {
+              this.stopSmsCodeCountdown()
+              return
+            }
+            this.smsBtnText = `${this.$t('Pending')}: ${time}`
           }, 1000)
-        })
-        .catch(() => {
-          this.$message.error(this.$tc('FailedToSendVerificationCode'))
-        })
+          this.smsCodeTimer = timer
+        },
+        (err) => {
+          if (generation !== this.smsCodeGeneration) {
+            return
+          }
+          this.smsBtnDisabled = false
+          const data = err?.response?.data
+          const msg =
+            data?.error || data?.detail || data?.msg || this.$tc('FailedToSendVerificationCode')
+          this.$message.error(msg)
+        }
+      )
     },
     handlePasskeyVerify() {
       this.checkPasskeyStatus()
@@ -413,8 +460,7 @@ export default {
     },
     resetDialogState() {
       this.secretValue = ''
-      this.smsBtnText = this.$t('SendVerificationCode')
-      this.smsBtnDisabled = false
+      this.stopSmsCodeCountdown()
       this.stopPasskeyVerification()
       this.stopFaceCapture()
       this.processing = false
@@ -436,6 +482,7 @@ export default {
       this.closeReason = 'success'
       this.secretValue = ''
       this.processing = false
+      this.stopSmsCodeCountdown()
       this.stopPasskeyVerification()
       this.stopFaceCapture()
       // 先捕获 callback 引用：this.visible = false 会触发 Dialog @close →

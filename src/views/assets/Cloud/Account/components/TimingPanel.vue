@@ -67,6 +67,7 @@ export default {
           },
           {
             title: this.$tc('Cancel'),
+            class: 'dialog-cancel-action',
             callback: () => {
               this.$emit('update:visible', false)
             }

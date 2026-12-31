@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
-import { createRenderer, h, nextTick, ref } from 'vue'
+import { createRenderer, defineAsyncComponent, h, markRaw, nextTick, ref } from 'vue'
 const source = await readFile(
   new URL('../src/components/Form/FormFields/ProtocolSelector/index.vue', import.meta.url),
   'utf8'
@@ -99,13 +99,23 @@ test('ldap port follows the security mode unless it was customised', async (t) =
 })
 
 const dialogSource = await readFile(
-  new URL('../src/components/Form/FormFields/ProtocolSelector/ProtocolSettingDialog.vue', import.meta.url),
+  new URL(
+    '../src/components/Form/FormFields/ProtocolSelector/ProtocolSettingDialog.vue',
+    import.meta.url
+  ),
   'utf8'
 )
 const dialogScript = parse(dialogSource)
   .descriptor.script.content.replace(/^import .*$/gm, '')
   .replace('export default', 'return')
-const dialog = new Function('AutoDataForm', 'Dialog', 'JsonEditor', dialogScript)({}, {}, {})
+const dialog = new Function(
+  'AutoDataForm',
+  'Dialog',
+  'defineAsyncComponent',
+  'markRaw',
+  'JsonEditorPlaceholder',
+  dialogScript
+)({}, {}, defineAsyncComponent, markRaw, {})
 
 test('SVNC uses an integer input for the local port and keeps the protocol port separate', async (t) => {
   const protocol = { name: 'svnc', port: 5922 }

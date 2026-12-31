@@ -12,6 +12,7 @@
     :tree-width="treeWidth"
     mobile-tree-overlay
     class="asset-tree-table"
+    @list-refresh="syncListScope"
     @tree-init-finish="restoreInitialLabel"
   >
     <template v-if="$slots.table" #table>
@@ -97,10 +98,7 @@ export default {
       type: Boolean,
       default: true
     },
-    treeWidth: {
-      type: String,
-      default: '20%'
-    },
+    treeWidth: String,
     treeInitialMaxWidth: {
       type: Number,
       default: 320
@@ -142,11 +140,13 @@ export default {
     }
     const assetTreeAmountUrl = isAssetNodeTree ? this.treeAmountUrl : ''
     const searchAssetTree = isAssetNodeTree
-      ? ({ keyword, signal }) =>
+      ? ({ keyword, limit, signal, target, requestOptions }) =>
           this.$axios.get(NODE_ASSET_SEARCH_URL, {
+            ...requestOptions,
             params: {
+              limit,
               search: keyword,
-              target: showAssets ? 'all' : 'node'
+              target: target === 'node' || !showAssets ? 'node' : 'all'
             },
             signal
           })
@@ -160,9 +160,9 @@ export default {
       `${this.typeUrl}${typeTreeParams.size ? `?${typeTreeParams}` : ''}`
     )
     const category = this.treeSetting.typeTreeCategory
-    const loadTypeTree = async ({ keyword, signal, tree }) => {
+    const loadTypeTree = async ({ keyword, limit, signal, tree }) => {
       const response = keyword
-        ? await this.$axios.get(typeTreeUrl, { params: { search: keyword }, signal })
+        ? await this.$axios.get(typeTreeUrl, { params: { search: keyword, limit }, signal })
         : await tree.requestTree(typeTreeUrl, {}, { signal })
       return category ? categorySubtree(tree.getResponseNodes(response), category) : response
     }
@@ -190,6 +190,8 @@ export default {
             treeSetting: createXTreeSetting({
               showAssets,
               listTreeView: this.treeSetting.treeComponent === 'NodeAssetTree' ? 'assets' : 'nodes',
+              nodeIndent: 11.2, // 80% of the 14px folder icon.
+              isAssetTree: true,
               showAssetScopeListHint: true,
               showMenu: false,
               showRefresh: true,
@@ -211,7 +213,7 @@ export default {
               search: searchAssetTree,
               callback: {
                 onSelected: (event, treeNode, context) =>
-                  this.getAssetsUrl(treeNode, context?.assetScope),
+                  this.getAssetsUrl(treeNode, context?.assetScope, context?.refresh),
                 onSelectionClear: () => this.clearTreeSelectionFilters(),
                 onAssetScopeChange: (assetScope, currentNode) => {
                   if (!currentNode) {
@@ -371,8 +373,24 @@ export default {
           searchPreferenceScope: this.treeSetting.searchPreferenceScope,
           countTitle,
           countIcon: isPermission ? 'nav-shield' : isAccount ? 'nav-key' : 'nav-monitor',
-          getNodeAmountTitle: () =>
-            isPermission ? this.$t('TreeMenu.PermissionRuleCount') : countTitle,
+          getNodeAmountTitle: (node) => {
+            const type = node.meta?.type
+            if (type === 'label_root') {
+              return isPermission ? this.$t('TreeMenu.PermissionRuleCount') : countTitle
+            }
+            const untagged = type === 'label_untagged'
+            if (isPermission) {
+              return this.$t(
+                untagged ? 'TreeAmountTipUntaggedPermissions' : 'TreeAmountTipLabelPermissions'
+              )
+            }
+            if (isAccount) {
+              return this.$t(
+                untagged ? 'TreeAmountTipUntaggedAccounts' : 'TreeAmountTipLabelAccounts'
+              )
+            }
+            return this.$t(untagged ? 'TreeAmountTipUntaggedAssets' : 'TreeAmountTipLabelAssets')
+          },
           amountTypes: ['label_root', 'label_untagged', 'label_key', 'label_value'],
           // A key and every one of its values share meta.data.key.
           getNodeKey: (node) => node.id,
@@ -505,8 +523,24 @@ export default {
         )
       ).toString()
     },
-    updateTableUrl(url) {
+    syncListScope(selection) {
+      const view = this.visibleTreeTabConfig.submenu.find(
+        ({ name }) => name === this.treeTabConfig.activeMenu
+      )
+      if (selection) {
+        return view?.treeSetting.callback?.onSelected?.(null, selection.node, selection)
+      }
+      const base = view?.getListUrl?.() || this.treeSetting.url || this.url
+      this.updateTableUrl(this.appendTreeUrlQuery(base))
+    },
+    updateTableUrl(url, refresh = false) {
       const treeList = this.$refs.TreeList
+      // A move can change the selected node's assets without changing the URL.
+      if (refresh && url === treeList?.iTableConfig?.url) {
+        if (this.treeSetting.reloadList) this.treeSetting.reloadList()
+        else this.reloadTable()
+        return
+      }
       if (treeList?.handleUrlChange) {
         treeList.handleUrlChange(url)
       } else {
@@ -551,7 +585,7 @@ export default {
       return setUrlParam(url, 'show_current_asset', assetScope)
     },
 
-    getAssetsUrl(treeNode, selectedAssetScope) {
+    getAssetsUrl(treeNode, selectedAssetScope, refresh = false) {
       let url = this.treeSetting?.url || this.url
       const showCurrentAsset = selectedAssetScope ?? getShowCurrentAssetValue(this.$cookie)
       const nodeType = treeNode.meta?.type
@@ -582,7 +616,7 @@ export default {
         url = updateUrlParams(url, { label_key: key, label_value: value })
       }
       url = this.appendTreeUrlQuery(url)
-      this.updateTableUrl(url)
+      this.updateTableUrl(url, refresh)
 
       if (this.treeSetting.selectSyncToRoute !== false) {
         setRouterQuery(this, url, {

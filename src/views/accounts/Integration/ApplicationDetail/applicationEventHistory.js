@@ -112,19 +112,20 @@ export function createApplicationEventHistory(request, pageSize = 30) {
   }
 
   return {
-    async getPage(page, size = pageSize, options = {}) {
+    async getPage(page, size = pageSize, { source: selected, ...options } = {}) {
       const end = page * size
       // Load enough events from each source before merging by publication time.
       const nextSources = sources.map((source) => ({ ...source }))
-      await Promise.all(nextSources.map((source) => fill(source, end, options)))
-      const rows = nextSources
+      const included = nextSources.filter(({ source }) => !selected || source === selected)
+      await Promise.all(included.map((source) => fill(source, end, options)))
+      const rows = included
         .flatMap((source) => source.rows)
         .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))
       options.signal?.throwIfAborted()
       sources = nextSources
       return {
         rows: rows.slice(end - size, end),
-        eventCount: sources.reduce((count, source) => count + source.count, 0)
+        eventCount: included.reduce((count, source) => count + source.count, 0)
       }
     }
   }

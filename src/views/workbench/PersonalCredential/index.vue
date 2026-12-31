@@ -2,6 +2,7 @@
   <GenericListPage
     :create-drawer="createDrawer"
     :header-actions="headerActions"
+    :help-tip="$t('PersonalCredentialListHelpMessage')"
     :resource="$t('PersonalCredential')"
     :table-config="tableConfig"
   />
@@ -146,6 +147,7 @@ export default {
                 },
                 {
                   name: 'connect',
+                  primary: true,
                   title: this.$t('Connect'),
                   type: 'primary',
                   order: 6,

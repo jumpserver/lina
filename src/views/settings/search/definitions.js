@@ -247,7 +247,12 @@ function ldap(category, remote) {
     [key('SEARCH_PAGED_SIZE')]: field('PageSize'),
     [key('CACHE_TIMEOUT')]: field('CacheTimeout'),
     [key('ALWAYS_UPDATE_USER')]: field('UpdateOnLogin'),
-    [key('STRICT_SYNC')]: field('StrictSync')
+    [key('STRICT_SYNC')]: field('StrictSync'),
+    [key('EXPAND_NESTED_GROUPS')]: {
+      label: t('LdapSettings.ExpandNestedGroups'),
+      helpText: t('LdapSettings.ExpandNestedGroupsHelp'),
+      condition: t('LdapSettings.MemberOfRequired')
+    }
   })
 
   // The schedule fields live in a dialog. Searching them should point at the
@@ -441,6 +446,9 @@ function appearance() {
 async function systemTools() {
   const { tools } = await import('../Tool/config')
   return {
+    'ToolSettings.NetworkTools': Object.fromEntries(
+      tools.map(({ name, type }) => ['tool_' + type, local(fieldText('ToolSettings')(name))])
+    ),
     Basic: {
       TOOL_USER_ENABLED: {
         label: t('ToolSettings.Enable'),
@@ -453,10 +461,7 @@ async function systemTools() {
           ' ' +
           t('ToolSettings.EnableDetails')
       }
-    },
-    'ToolSettings.NetworkTools': Object.fromEntries(
-      tools.map(({ name, type }) => ['tool_' + type, local(fieldText('ToolSettings')(name))])
-    )
+    }
   }
 }
 
@@ -480,8 +485,14 @@ export async function getSections({ category, tab, service }, remote) {
       return {
         BasicSettings: {
           EMAIL_SUFFIX: field('AuthBasicSettings.EmailSuffix', 'AuthBasicSettings.EmailSuffixHelp'),
-          FORGOT_PASSWORD_URL: field('ForgotPasswordURL', 'AuthBasicSettings.ForgotPasswordHelp'),
-          LOGIN_REDIRECT_MSG_ENABLED: field('AuthBasicSettings.RedirectNotice')
+          FORGOT_PASSWORD_URL: field('ForgotPasswordURL', 'AuthBasicSettings.ForgotPasswordHelp')
+        },
+        'AuthBasicSettings.RedirectTitle': {
+          LOGIN_REDIRECT_TO_BACKEND: field('AuthBasicSettings.RedirectTarget'),
+          LOGIN_REDIRECT_MSG_ENABLED: {
+            ...field('AuthBasicSettings.RedirectNotice'),
+            condition: remote.LOGIN_REDIRECT_TO_BACKEND && t('SettingsSearch.LoginRedirectRequired')
+          }
         }
       }
     case 'ldap':
@@ -558,8 +569,8 @@ export async function getSections({ category, tab, service }, remote) {
           VIRTUAL_APP_ENABLED: {
             label: t('VirtualAppSettings.Enable'),
             helpText: t('VirtualAppSettings.EnableHelp', {
-              settings: t('Settings'),
-              applets: t('Applets')
+              apps: t('VirtualApp'),
+              providers: t('AppProvider')
             })
           }
         }

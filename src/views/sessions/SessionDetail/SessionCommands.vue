@@ -68,7 +68,10 @@ export default {
         hasBulkDelete: false,
         hasBulkUpdate: false,
         hasLeftActions: false,
-        hasSearch: false,
+        searchConfig: {
+          excludeFields: ['session', 'session_id', 'command_storage_id'],
+          singleChoiceFields: ['risk_level']
+        },
         hasRightActions: false
       }
     }

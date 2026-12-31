@@ -38,7 +38,7 @@ export function createTypeTreeMetricsLoader(request, url, countResource = 'asset
         resources: [...resources.values()],
         ...(countResource !== 'asset' && { count_resource: countResource })
       },
-      { signal }
+      { signal, disableFlashErrorMsg: true }
     )
   }
 }

@@ -1,6 +1,11 @@
 <template>
-  <span class="protocol-cell">
-    <el-tag v-for="(p, index) of tags" :key="p.name" :type="getTagType(index)" size="small">
+  <span class="protocol-cell cell-tag-strip">
+    <el-tag
+      v-for="(p, index) of tags"
+      :key="p.name + '/' + p.port"
+      :type="getTagType(index)"
+      size="small"
+    >
       {{ p.name }}/{{ p.port }}
     </el-tag>
   </span>
@@ -41,13 +46,6 @@ export default {
 
 <style lang="scss" scoped>
 .protocol-cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-
-  .el-tag {
-    margin-right: 2px;
-  }
+  gap: 2px;
 }
 </style>

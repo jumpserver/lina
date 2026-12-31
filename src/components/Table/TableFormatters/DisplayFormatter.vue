@@ -1,9 +1,22 @@
 <template>
-  <span :class="cls"> {{ value }}</span>
+  <StatusLabel v-if="formatterArgs.statusLabel && cellValue" :status="cellValue">
+    {{ value }}
+  </StatusLabel>
+  <span v-else-if="status.icon" :class="status.classes">
+    <StatusIcon :icon="status.icon" />
+    {{ value }}
+  </span>
+  <span v-else :class="status.classes">{{ value }}</span>
 </template>
+
+<script setup>
+import StatusLabel from './StatusLabel.vue'
+import StatusIcon from './StatusIcon.vue'
+</script>
 
 <script>
 import BaseFormatter from './base.vue'
+import { splitStatusClasses } from './StatusIcon.vue'
 export default {
   name: 'DisplayFormatter',
   extends: BaseFormatter,
@@ -27,12 +40,9 @@ export default {
       }
       return value
     },
-    cls() {
-      const classChoices = this.formatterArgs?.classChoices
-      if (!classChoices) {
-        return ''
-      }
-      return classChoices[this.cellValue]
+    status() {
+      const classes = this.formatterArgs.classChoices?.[this.cellValue]
+      return classes ? splitStatusClasses(classes) : {}
     }
   },
   methods: {}

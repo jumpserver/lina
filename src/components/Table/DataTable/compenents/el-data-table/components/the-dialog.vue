@@ -15,7 +15,9 @@
 
     <template v-if="!isView" #footer>
       <div>
-        <el-button :size="buttonSize" @click="visible = false">取 消</el-button>
+        <el-button class="dialog-cancel-action" :size="buttonSize" @click="visible = false"
+          >取 消</el-button
+        >
         <el-button type="primary" :loading="confirmLoading" :size="buttonSize" @click="confirm"
           >确 定</el-button
         >

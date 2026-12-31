@@ -3,7 +3,6 @@ function normalize(text) {
 }
 
 // Mixed-language labels such as "LDAP认证" are often typed without spaces.
-// Use the same boundaries when highlighting the original label.
 export function searchTerms(query) {
   const spaced = query.replace(/\p{Script=Han}(?=[a-z\d])|[a-z\d](?=\p{Script=Han})/giu, '$& ')
   return [...new Set(spaced.trim().split(/\s+/))]

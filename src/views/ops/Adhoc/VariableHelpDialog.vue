@@ -19,16 +19,9 @@
       <tbody>
         <tr v-for="(description, key) in variables" :key="key">
           <td>
-            <button
-              :aria-label="`${$t('ClickCopy')} ${key}`"
-              :title="$t('ClickCopy')"
-              class="variable-copy"
-              type="button"
-              @click="onCopy(key)"
-            >
+            <CopyButton class="variable-copy" :value="key" :label="key">
               <code>{{ key }}</code>
-              <el-icon aria-hidden="true"><CopyDocument /></el-icon>
-            </button>
+            </CopyButton>
           </td>
           <td>{{ description }}</td>
         </tr>
@@ -39,7 +32,6 @@
 
 <script>
 import { Dialog } from '@/components'
-import { copy } from '@/utils/common/index'
 
 export default {
   components: {
@@ -62,11 +54,6 @@ export default {
     this.$axios.get('/api/v1/ops/variables/help/').then((data) => {
       this.variables = data
     })
-  },
-  methods: {
-    onCopy(key) {
-      copy(key)
-    }
   }
 }
 </script>
@@ -108,6 +95,7 @@ export default {
 .variable-copy {
   display: inline-flex;
   align-items: center;
+  flex-direction: row-reverse;
   gap: 6px;
   max-width: 100%;
   min-height: 24px;
@@ -124,17 +112,9 @@ export default {
     font-family: ui-monospace, Menlo, Consolas, monospace;
   }
 
-  .el-icon {
-    color: var(--el-text-color-secondary);
-  }
-
   &:hover,
   &:focus-visible {
     color: var(--el-color-primary);
-
-    .el-icon {
-      color: inherit;
-    }
   }
 }
 </style>

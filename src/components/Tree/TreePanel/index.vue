@@ -10,6 +10,7 @@
     ]"
     :style="$attrs.style"
     class="tree-panel"
+    data-tooltip-boundary
   >
     <div v-if="showHeader && !useToolbar" class="tree-panel__header tree-view-header">
       <slot name="header">
@@ -27,6 +28,9 @@
         </template>
         <template v-if="$slots['toolbar-prepend']" #toolbar-prepend="slotProps">
           <slot name="toolbar-prepend" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots['count-footer']" #count-footer="slotProps">
+          <slot name="count-footer" v-bind="slotProps" />
         </template>
         <template v-if="$slots['tools-menu']" #tools-menu="slotProps">
           <slot name="tools-menu" v-bind="slotProps" />
@@ -256,8 +260,8 @@ export default {
   }
 
   :deep(.el-tree-node.is-current > .el-tree-node__content) {
-    color: var(--tree-active-color);
-    background-color: var(--tree-active-bg);
+    color: var(--el-color-primary);
+    background-color: var(--tree-hover-bg);
   }
 
   :deep(.el-tree-node__label) {

@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { storageTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import ReplayStorage from './ObjectStorage.vue'
 import CommandStorage from './CommandStorage.vue'
@@ -21,18 +22,7 @@ export default {
     return {
       loading: true,
       activeMenu: 'ReplayStorage',
-      submenu: [
-        {
-          title: this.$t('ObjectStorage'),
-          name: 'ReplayStorage',
-          hidden: () => !this.$hasPerm('terminal.view_replaystorage')
-        },
-        {
-          title: this.$t('CommandStorage'),
-          name: 'CommandStorage',
-          hidden: () => !this.$hasPerm('terminal.view_commandstorage')
-        }
-      ]
+      submenu: storageTabs(this)
     }
   },
   computed: {

@@ -3,7 +3,6 @@
     <AssetTreeTable
       ref="assetTree"
       :show-tree="showTree"
-      :help-tip="helpMessage"
       :table-config="list"
       :tree-setting="treeSetting"
       @url-change="list.url = $event"
@@ -78,21 +77,23 @@ export default {
         showMenuButton: true,
         showDragHandle: true,
         disableMove: isOrgRootNode,
-        contextMenuArrow: true,
+        alignContextMenuToRow: true,
         showAssetScope: true,
         showDefaultMenu: true,
         disableUpdate: isOrgRootNode,
         disableDelete: (node) => isOrgRootNode(node) || this.menuAssets.hasAny !== false,
         checkingDelete: (node) => !isOrgRootNode(node) && this.menuAssets.checkingTotal,
         prepareMenu: this.prepareNodeMenu,
+        reloadList: () => {
+          this.list.reloadRevision = (this.list.reloadRevision || 0) + 1
+        },
         selectSyncToRoute: false,
         menu: []
       },
       headerActions: {
         hasImport: false
       },
-      addExtraMoreActions: [],
-      helpMessage: this.$t('AssetListHelpMessage')
+      addExtraMoreActions: []
     }
   },
   mounted() {

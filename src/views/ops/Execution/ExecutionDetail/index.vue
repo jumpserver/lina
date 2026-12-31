@@ -41,7 +41,7 @@ export default {
             name: 'JobExecutionDetail'
           }
         ],
-        hasRightSide: false
+        actions: { hasUpdate: false, hasDelete: false }
       }
     }
   }

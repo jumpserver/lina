@@ -16,22 +16,16 @@
       >
         <tr v-for="node of nodeOptions" :key="node.value" class="item">
           <td style="width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
-            <el-tooltip
-              :content="node.label.toString()"
-              :show-after="500"
-              effect="dark"
-              placement="left"
-              style="margin: 4px"
-            >
-              <b>{{ node.label }}</b>
-            </el-tooltip>
+            <b v-button-tooltip.verbatim="node.label.toString()">{{ node.label }}</b>
           </td>
           <td>
             <el-button
               :disabled="$store.getters.currentOrgIsRoot"
               size="small"
+              class="table-action-btn"
+              :aria-label="$t('Remove')"
+              v-button-tooltip="$t('Remove')"
               style="float: right"
-              type="danger"
               @click="removeNode(node)"
             >
               <svg-icon icon-class="action-remove" />

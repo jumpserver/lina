@@ -2,7 +2,13 @@
   <div class="markdown-body">
     <el-row v-if="preview">
       <div class="action-bar">
-        <button class="preview-toggle" type="button" :title="$t('View')" @click="onView">
+        <button
+          class="preview-toggle"
+          type="button"
+          v-button-tooltip="$t('View')"
+          :aria-label="$t('View')"
+          @click="onView"
+        >
           <i class="fa" :class="[!isShow ? 'fa-eye' : 'fa-eye-slash']" />
         </button>
       </div>

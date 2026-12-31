@@ -77,15 +77,7 @@ export default {
           },
           is_success: {
             label: this.$t('Success'),
-            formatter: (row) => {
-              if (row.status === 'pending') {
-                return <i class="fa  fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
+            formatterArgs: { booleanMode: 'execution' }
           },
           actions: {
             formatter: ActionsFormatter,

@@ -4,13 +4,13 @@
       <div class="panel-title">
         <el-avatar :src="imageUrl" shape="square" />
         <div class="title-display">
-          <span class="name" :title="object.name">{{ object.name }}</span>
+          <span class="name" v-button-tooltip.verbatim="object.name">{{ object.name }}</span>
           <span class="comment">{{ object.provider.label }}</span>
         </div>
       </div>
       <div v-if="iActions.length !== 0" class="panel-actions" @click="handleClick($event)">
         <el-dropdown
-          popper-class="info-card-action-dropdown"
+          popper-class="info-card-action-dropdown action-dropdown"
           trigger="click"
           @command="handleAction"
         >
@@ -22,6 +22,8 @@
               <el-dropdown-item
                 v-for="action in iActions"
                 :key="action.name"
+                :class="action.class"
+                :divided="action.divided"
                 :command="action"
                 :disabled="action.disabled"
               >
@@ -40,6 +42,7 @@
 </template>
 
 <script>
+import { prepareActionMenu } from '../actionMenu'
 import InfoPanel from './Info.vue'
 
 export default {
@@ -113,7 +116,7 @@ export default {
       this.actions.forEach((a) => {
         mergedActions.set(a.id, { ...a })
       })
-      return Array.from(mergedActions.values())
+      return prepareActionMenu(Array.from(mergedActions.values()))
     }
   },
   mounted() {
@@ -258,7 +261,7 @@ div.info-panel {
 <style lang="scss">
 .info-card-action-dropdown.el-dropdown__popper {
   .el-dropdown-menu--small {
-    padding: 6px 0;
+    padding: 6px var(--dropdown-inset);
   }
 
   .el-dropdown-menu__item {

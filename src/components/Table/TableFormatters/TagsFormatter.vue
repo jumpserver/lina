@@ -8,17 +8,19 @@
       class="tag-formatter"
       disable-transitions
     >
-      <i class="fa fa-tag" /> {{ tag }}
+      <StatusIcon icon="nav-tag" /> {{ tag }}
     </el-tag>
   </div>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import StatusIcon from './StatusIcon.vue'
 
 export default {
   name: 'TagsFormatter',
   extends: BaseFormatter,
+  components: { StatusIcon },
   props: {
     formatterArgsDefault: {
       type: Object,

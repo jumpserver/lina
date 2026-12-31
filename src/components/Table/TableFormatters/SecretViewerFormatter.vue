@@ -1,14 +1,12 @@
 <template>
-  <div class="content">
-    <el-tooltip
+  <div class="secret-viewer truncate-content">
+    <pre
       v-if="!isEdit"
-      :content="vaultUnavailable ? $t('VaultSecretUnavailableTip') : currentValue"
-      :disabled="!isShow && !vaultUnavailable"
-      :show-after="500"
-      placement="top"
+      v-button-tooltip.verbatim="valueHint"
+      class="text"
+      :class="{ wrap: formatterArgs.wrap }"
+      >{{ currentValue }}</pre
     >
-      <pre class="text" style="cursor: pointer">{{ currentValue }}</pre>
-    </el-tooltip>
 
     <el-input
       v-else
@@ -16,39 +14,40 @@
       v-model="realValue"
       class="text edit-input"
       size="small"
+      @keydown.esc.stop.prevent="cancelEdit"
       @blur="onEditBlur"
     />
 
-    <span :class="formatterArgs.actionLeft ? 'left' : 'right'" class="action">
-      <template v-for="(item, index) in iActions">
-        <el-tooltip
-          v-if="item.has"
-          :key="index"
-          :disabled="$hideButtonTooltips"
-          :content="item.tooltip"
-          :show-after="500"
-          effect="dark"
-          placement="top"
+    <span ref="secretActions" class="secret-actions">
+      <template v-for="item in iActions" :key="item.name">
+        <CopyButton
+          v-if="item.name === 'copy'"
+          :key="row.id"
+          cell
+          :value="getCopyText"
+          :class="{ 'show-on-hover': item.showOnHover }"
+          @mousedown.prevent
+        />
+        <button
+          v-else
+          type="button"
+          v-button-tooltip="item.tooltip"
+          :class="{ 'show-on-hover': item.showOnHover }"
+          class="cell-action"
+          :aria-label="item.tooltip"
+          :aria-pressed="item.name === 'view' ? isShow : undefined"
+          @mousedown.prevent
+          @click.stop="item.action()"
         >
-          <i
-            :class="[item.class, item.icon, { 'show-on-hover': item.showOnHover }]"
-            class="fa"
-            role="button"
-            tabindex="0"
-            :aria-label="item.tooltip"
-            @mousedown.prevent
-            @click="item.action()"
-            @keydown.enter.prevent="item.action()"
-            @keydown.space.prevent="item.action()"
-          />
-        </el-tooltip>
+          <svg-icon :icon-class="item.icon" aria-hidden="true" />
+        </button>
       </template>
     </span>
   </div>
 </template>
 
 <script>
-import { copy, downloadText } from '@/utils/common/index'
+import { downloadText } from '@/utils/common/index'
 import BaseFormatter from '@/components/Table/TableFormatters/base.vue'
 import { mapGetters } from 'vuex'
 
@@ -63,12 +62,12 @@ export default {
           name: 'key',
           hasShow: true,
           hasDownload: true,
+          downloadExtension: '.txt',
           hasCopy: true,
           hasEdit: true,
           defaultShow: false,
           showActionsOnHover: true,
-          secretFrom: 'cellValue', // fromCellValue or api,
-          actionLeft: false
+          secretFrom: 'cellValue' // fromCellValue or api
         }
       }
     }
@@ -76,9 +75,11 @@ export default {
   data() {
     return {
       isEdit: false,
+      originalValue: '',
       realValue: this.cellValue,
       formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs || {}),
       isShow: false,
+      hideTimer: null,
       getIt: false,
       vaultUnavailable: false
     }
@@ -108,38 +109,38 @@ export default {
     iActions() {
       const actions = [
         {
+          name: 'edit',
           has: this.hasEdit && this.formatterArgs?.secretType === 'password',
-          class: this.isEdit ? 'fa-check' : 'fa-pencil',
+          icon: this.isEdit ? 'tree-check' : 'action-edit',
           action: this.onEdit,
-          tooltip: this.$t('Edit')
+          tooltip: this.$t(this.isEdit ? 'Confirm' : 'Edit')
         },
         {
+          name: 'view',
           has: this.hasShow,
-          class: this.isShow ? 'fa-eye-slash' : 'fa-eye',
-          action: () => {
-            this.onShow()
-          },
-          tooltip: this.$t('View'),
+          icon: this.isShow ? 'action-hide' : 'action-view',
+          action: this.onShow,
+          tooltip: this.$t(this.isShow ? 'Hide' : 'View'),
           showOnHover: this.formatterArgs.showActionsOnHover
         },
         {
+          name: 'download',
           has: this.hasDownload,
-          icon: 'fa-download',
+          icon: 'action-download',
           action: this.onDownload,
           tooltip: this.$t('Download')
         },
         {
+          name: 'copy',
           has: this.hasCopy,
-          icon: 'fa-clone',
-          action: this.onCopy,
-          tooltip: this.$t('Copy'),
           showOnHover: this.formatterArgs.showActionsOnHover
         }
       ]
-      if (this.formatterArgs.actionLeft) {
-        actions.reverse()
-      }
-      return actions
+      return actions.filter((action) => action.has)
+    },
+    valueHint() {
+      if (this.vaultUnavailable) return this.$tooltipText(this.$t('VaultSecretUnavailableTip'))
+      return this.isShow && !this.formatterArgs.wrap ? this.currentValue : ''
     },
     currentValue() {
       if (this.isSSHCertificate) {
@@ -156,20 +157,25 @@ export default {
     }
   },
   watch: {
-    cellValue: {
-      handler: function (val) {
-        this.realValue = val
-      },
-      immediate: true
-    }
+    cellValue: 'resetSecret',
+    'row.id': 'resetSecret'
   },
   mounted() {
-    this.isShow = this.formatterArgs.defaultShow
-    if (this.formatterArgs.secretFrom !== 'cellValue') {
-      this.realValue = '--'
-    }
+    this.resetSecret()
+  },
+  beforeUnmount() {
+    clearTimeout(this.hideTimer)
   },
   methods: {
+    resetSecret() {
+      clearTimeout(this.hideTimer)
+      this.isShow = this.formatterArgs.defaultShow
+      this.isEdit = false
+      this.originalValue = ''
+      this.getIt = false
+      this.vaultUnavailable = false
+      this.realValue = this.formatterArgs.secretFrom === 'cellValue' ? this.cellValue : '--'
+    },
     async getAccountSecret() {
       if (this.publicSettings.SECURITY_DISABLE_VIEW_SECRET) {
         this.$message.warning(this.$tc('AccountSecretReadDisabled'))
@@ -178,13 +184,16 @@ export default {
       if (this.formatterArgs.secretFrom === 'cellValue' || this.getIt) {
         return true
       }
+      const id = this.row.id
       try {
-        const res = await this.$axios.get(`/api/v1/accounts/account-secrets/${this.row.id}/`)
+        const res = await this.$axios.get(`/api/v1/accounts/account-secrets/${id}/`)
+        if (this.row.id !== id) return false
         this.realValue = res.secret
         this.getIt = true
         this.vaultUnavailable = false
         return true
       } catch (error) {
+        if (this.row.id !== id) return false
         if (error?.response?.data?.code === 'vault_unavailable') {
           this.vaultUnavailable = true
           return false
@@ -194,18 +203,24 @@ export default {
     },
     async onShow() {
       if (!(await this.getAccountSecret())) return
+      clearTimeout(this.hideTimer)
       this.isShow = !this.isShow
-      setTimeout(() => {
+      // A long token can move its controls under the fixed actions column.
+      this.$nextTick(() => {
+        this.$refs.secretActions?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      })
+      if (!this.isShow) return
+      this.hideTimer = setTimeout(() => {
         this.isShow = false
       }, 10000)
     },
-    async onCopy() {
+    async getCopyText() {
       if (!(await this.getAccountSecret())) return
-      copy(this.realValue)
+      return this.realValue
     },
     async onDownload() {
       if (!(await this.getAccountSecret())) return
-      downloadText(this.realValue, this.name + '.txt')
+      downloadText(this.realValue, this.name + this.formatterArgs.downloadExtension)
     },
     async onEdit() {
       // 编辑态下点击(对号)即确认退出；非编辑态点击(铅笔)进入编辑。
@@ -216,13 +231,20 @@ export default {
         return
       }
       if (!(await this.getAccountSecret())) return
+      this.originalValue = this.realValue
       this.isEdit = true
       this.$nextTick(() => {
         this.$refs.editInput?.focus()
       })
     },
+    cancelEdit() {
+      this.isEdit = false
+      this.realValue = this.originalValue
+      this.originalValue = ''
+    },
     confirmEdit() {
       this.isEdit = false
+      this.originalValue = ''
       this.$emit('input', this.realValue)
     },
     onEditBlur() {
@@ -236,56 +258,50 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-.content {
-  display: inline-block;
+.secret-viewer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   width: 100%;
-  overflow: hidden;
-  //white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 13px;
 
   .text {
-    flex: 1;
-    display: inline;
+    flex: 0 1 auto;
+    min-width: 0;
     margin: 0;
     padding: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
 
-  .action {
-    font-size: 13px;
-    cursor: pointer;
-    margin-left: 1px;
-    display: inline;
-
-    &.right {
-      float: right;
-    }
-
-    .fa {
-      margin-right: 5px;
-
-      &:hover {
-        color: var(--color-primary);
-      }
+    &.wrap {
+      max-height: 9em;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      line-height: 1.5;
     }
   }
 }
 
-@media (hover: hover) {
-  .content .action .show-on-hover {
-    visibility: hidden;
+.secret-actions {
+  display: inline-flex;
+  margin-inline-start: auto;
+  flex-wrap: nowrap;
+  scroll-margin-inline-end: calc(var(--trailing-actions-width, 0px) + 4px);
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secret-viewer:not(:hover):not(:focus-within)
+    .show-on-hover:not(.is-copied, [aria-pressed='true']) {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.15s ease;
-  }
-
-  .content:hover .action .show-on-hover {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
   }
 }
 

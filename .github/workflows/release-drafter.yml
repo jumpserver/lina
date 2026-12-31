@@ -36,7 +36,7 @@ jobs:
       - name: Enable yarn
         run: |
           corepack enable
-          corepack prepare yarn@4.13.0 --activate
+          corepack install
       - name: Install dependencies
         run: yarn install --immutable
       - name: Build web

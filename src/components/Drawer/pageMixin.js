@@ -37,6 +37,15 @@ export default {
         submitSuccess: this.handleDrawerSubmitSuccess
       }
     },
+    formHostProps() {
+      return {
+        createDrawer: this.createDrawer,
+        updateDrawer: this.updateDrawer,
+        drawerProps: this.drawerProps,
+        resource: this.resource,
+        getDrawerTitle: this.getDrawerTitle
+      }
+    },
     mergedDrawerProps() {
       return { ...this.drawerProps, drawerContext: this.drawerContext }
     }
@@ -47,7 +56,9 @@ export default {
     },
     drawerCloseNonce() {
       const top = this.$store.state.common.drawerStack.at(-1)
-      if (top?.token === this.drawerToken) this.handleDrawerRequestClose()
+      if (top?.token !== this.drawerToken) return
+      this.onFormFinished?.(this.$store.state.common.successActionMeta)
+      this.handleDrawerRequestClose()
     },
     drawerVisible(value) {
       if (!value) {
@@ -105,6 +116,8 @@ export default {
       }
     },
     restoreLegacyRouteState() {
+      // Unwind a nested editor's route patches before the detail's patches.
+      this.$refs.pageDrawer?.restoreLegacyRouteState()
       for (const { target, key, existed, value, applied } of this.legacyRouteState || []) {
         if (target[key] !== applied) continue
         if (existed) target[key] = value
@@ -173,8 +186,9 @@ export default {
       if (action === 'update') {
         return (
           this.updateDrawer ||
-          this.createDrawer ||
-          resolveRoute(payload.route, this.$router)?.components?.default
+          // The last create form may belong to a different asset category.
+          resolveRoute(payload.route, this.$router)?.components?.default ||
+          this.createDrawer
         )
       }
       return (
@@ -207,7 +221,18 @@ export default {
       const nextRow = row || this.drawerContext?.row || {}
       if (nextRow.id) this.onUpdate({ row: nextRow, col, query, route })
     },
+    handleFormFinished({ action, id }) {
+      const detail = this.drawerContext
+      if (action === 'update' && id && detail?.id === id) {
+        detail.refreshVersion = (detail.refreshVersion || 0) + 1
+      }
+    },
+    activeFormHost() {
+      return this.drawerVisible && this.action === 'detail' ? this.$refs.pageDrawer : null
+    },
     onCreate(meta = {}) {
+      const host = this.activeFormHost()
+      if (host) return host.onCreate(meta)
       this.restoreLegacyRouteState()
       this.syncLegacyRouteState({ params: { id: '' }, query: meta.query || {} })
       this.setDrawerRuntime(
@@ -217,16 +242,24 @@ export default {
       this.showDrawer('create', meta)
     },
     onClone({ row, col, query = {} }) {
+      const host = this.activeFormHost()
+      if (host) return host.onClone({ row, col, query })
       this.restoreLegacyRouteState()
       this.syncLegacyRouteState({ params: { id: '' }, query })
       this.setDrawerRuntime({ action: 'clone', row, col, id: row.id }, { query })
       this.showDrawer('clone', { row, col })
     },
     onUpdate({ row, col, query = {}, route }) {
+      const host = this.activeFormHost()
+      if (host) return host.onUpdate({ row, col, query, route })
+      // A local editor may be registered without a matching update route.
+      const location =
+        route && (!route.name || this.$router.hasRoute(route.name))
+          ? this.$router.resolve({ ...route, query })
+          : undefined
       this.restoreLegacyRouteState()
       const params = { id: row.id, action: 'update' }
       this.syncLegacyRouteState({ params, query })
-      const location = route ? this.$router.resolve({ ...route, query }) : undefined
       this.setDrawerRuntime(
         { action: 'update', row, col, id: row.id },
         { query, params, route: location }
@@ -238,7 +271,10 @@ export default {
       const params = { id: row.id, ...detailRoute?.params }
       this.restoreLegacyRouteState()
       this.syncLegacyRouteState({ params, query })
-      this.setDrawerRuntime({ action: 'detail', row, col, id: params.id }, { query, params })
+      this.setDrawerRuntime(
+        { action: 'detail', row, col, id: params.id },
+        { query, params, detailRouteName: detailRoute?.name }
+      )
       this.showDrawer('detail', { row, col, cellValue, payload: { detailRoute, formatterArgs } })
     }
   }

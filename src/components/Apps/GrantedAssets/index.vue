@@ -5,6 +5,7 @@
     :header-actions="headerActions"
     :table-config="tableConfig"
     :tree-setting="treeSetting"
+    :url="tableUrl"
     @active-tree-ready="handleTreeViewChange"
     @selection-change="handleSelectionChange"
     @tab-click="handleTreeViewChange"
@@ -34,8 +35,10 @@ import {
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
 import {
   AUTHORIZATION_TREE_NAME,
+  FAVORITE_ROOT_ID,
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
+  addUserAssetUrlParams,
   createUserAuthorizationTreeDataSource,
   createUserFavoriteTreeDataSource,
   createUserTypeTreeDataSource,
@@ -103,12 +106,25 @@ export default {
       this.$axios,
       this.user
     )
+    const canEditFavorites = this.allowFavoriteEdit && this.user === 'self'
     const favoriteTreeDataSource = createUserFavoriteTreeDataSource(this.$axios, this.user, {
-      editable: this.allowFavoriteEdit,
+      editable: canEditFavorites,
+      movable: canEditFavorites,
       newFolderName: this.$t('FavoriteFolderDefaultName'),
       onMutated: (operation, folder) => this.handleFavoriteTreeMutated(operation, folder)
     })
     const typeTreeDataSource = createUserTypeTreeDataSource(this.$axios, this.user)
+    const assetFields = ['id', 'name', 'address', 'comment', 'labels', 'connectivity', 'platform']
+    const workbenchParams = {
+      display: 1,
+      include_favorite: 1,
+      fields: [...assetFields, 'icon_url', 'is_active', 'org_id', 'org_name'].join(',')
+    }
+    const onSearchStateChange = ({ truncated, limit }) => {
+      if (truncated) {
+        this.$message.warning(this.$t('NodeAssetTreeSearchNodesTruncated', { limit }))
+      }
+    }
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
@@ -124,7 +140,7 @@ export default {
       showNodeActions: false,
       showPermissionScope: false,
       showRefresh: true,
-      showSearch: false,
+      showSearch: true,
       treeComponent: 'NodeAssetTree'
     }
 
@@ -140,7 +156,8 @@ export default {
         treeIcon: 'nav-monitors',
         treeTitle: this.$t('AssetTree'),
         callback: {
-          onSelected: (event, node) => this.handleAuthorizationSelected(node)
+          onSelected: (event, node) => this.handleAuthorizationSelected(node),
+          onSearchStateChange
         }
       },
       additionalTreeViews: [
@@ -165,13 +182,20 @@ export default {
                 isMove: false
               }
             },
-            expandRootInGlobalOrg: true,
+            initialExpandedKeys: ({ nodes }) =>
+              nodes.flatMap((root) => [
+                root.id,
+                ...(root.children || [])
+                  .filter((child) => child.meta?.type === 'category')
+                  .map((child) => child.id)
+              ]),
             lazyLoad: false,
             readOnly: true,
             settingsCacheKey: `user-type-tree:${this.user}`,
             treeIcon: 'nav-shapes',
             treeTitle: this.$t('TypeTree'),
             callback: {
+              onSearchStateChange,
               onSelected: (event, node) => this.handleTypeSelected(node)
             }
           }
@@ -179,53 +203,54 @@ export default {
         {
           icon: 'action-star',
           name: FAVORITE_TREE_NAME,
+          getListUrl: () => this.favoriteTableUrl,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
           treeSetting: {
             ...commonTreeSetting,
-            beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
+            beforeRemove: this.confirmFavoriteFolderRemove,
             listTreeView: 'favorites',
             dataSource: favoriteTreeDataSource,
             getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
-            edit: {
-              drag: {
-                isMove: false
-              }
-            },
+            edit: { drag: { isMove: canEditFavorites } },
+            disableMove: (node) => !this.isEditableFavoriteFolderNode(node),
+            showDragHandle: canEditFavorites,
+            showMenuButton: canEditFavorites,
+            alignContextMenuToRow: true,
             expandRootInGlobalOrg: true,
             getNodeLabel: (node) =>
               node?.meta?.data?.is_root
                 ? this.$t('FavoriteTreeRoot')
                 : node?.name || node?.meta?.data?.value || '',
-            hasRightMenu: this.allowFavoriteEdit,
-            readOnly: !this.allowFavoriteEdit,
+            hasRightMenu: canEditFavorites,
+            readOnly: !canEditFavorites,
             settingsCacheKey: `user-favorite-tree:${this.user}`,
             showCreate: (node) => this.isFavoriteFolderNode(node),
             showDelete: (node) => this.isEditableFavoriteFolderNode(node),
             showMenu: (node) => this.isFavoriteFolderNode(node),
             showUpdate: (node) => this.isEditableFavoriteFolderNode(node),
             callback: {
-              onSelected: (event, node) => this.handleFavoriteSelected(node)
+              beforeManualRefresh: canEditFavorites ? this.reconcileFavorites : undefined,
+              onSearchStateChange,
+              onSelected: (event, node, context) => this.handleFavoriteSelected(node, context)
             }
           }
         }
       ],
       tableConfig: {
         url: this.tableUrl,
+        ...(canEditFavorites
+          ? {
+              axiosConfig: { raw: 1, params: workbenchParams },
+              // Search tags are submitted explicitly, never on each keystroke.
+              searchDelay: 0,
+              preserveSortOnSearch: true
+            }
+          : {}),
         hasTree: true,
         columnsExtra: ['view_account'],
         columnsExclude: ['spec_info'],
-        columns: [
-          'id',
-          'name',
-          'address',
-          'comment',
-          'labels',
-          'connectivity',
-          'platform',
-          'view_account',
-          'actions'
-        ],
+        columns: [...assetFields, 'view_account', 'actions'],
         columnsShow: {
           min: ['name', 'address', 'accounts'],
           default: ['name', 'address', 'platform', 'view_account', 'actions']
@@ -265,22 +290,22 @@ export default {
         hasCreate: false,
         hasExport: false,
         hasImport: false,
-        hasLeftActions: this.allowFavoriteEdit,
-        hasMoreActions: this.allowFavoriteEdit,
-        extraMoreActions: this.allowFavoriteEdit
+        hasLeftActions: canEditFavorites,
+        hasMoreActions: canEditFavorites,
+        extraMoreActions: canEditFavorites
           ? [
               {
                 name: 'batchFavorite',
                 title: this.$t('BatchFavorite'),
-                icon: 'fa-star-o',
+                icon: 'action-star',
                 can: ({ selectedRows }) => selectedRows.length > 0,
-                callback: ({ selectedRows }) =>
-                  this.$emit('batch-favorite-request', [...selectedRows])
+                callback: ({ selectedRows, trigger }) =>
+                  this.$emit('batch-favorite-request', [...selectedRows], trigger)
               },
               {
                 name: 'batchUnfavorite',
                 title: this.$t('BatchUnfavorite'),
-                icon: 'fa-star',
+                icon: 'action-star-minus',
                 can: ({ selectedRows }) => selectedRows.length > 0,
                 callback: ({ selectedRows }) =>
                   this.$emit('batch-unfavorite-request', [...selectedRows])
@@ -304,11 +329,18 @@ export default {
       return node?.meta?.type === 'node'
     },
     isEditableFavoriteFolderNode(node) {
-      return this.isFavoriteFolderNode(node) && !node?.meta?.data?.is_root
+      const folder = node?.meta?.data
+      return (
+        this.isFavoriteFolderNode(node) &&
+        !!folder?.id &&
+        !folder.is_root &&
+        folder.id !== FAVORITE_ROOT_ID
+      )
     },
     canAddFavoriteAssets(node) {
       return (
         this.allowFavoriteEdit &&
+        this.user === 'self' &&
         this.activeTreeName === FAVORITE_TREE_NAME &&
         this.isEditableFavoriteFolderNode(node)
       )
@@ -335,15 +367,30 @@ export default {
         this.onSelected(node, this)
         return
       }
-      this.$refs.AssetTreeTable?.updateTableUrl(getAuthorizationAssetsUrl(this.tableUrl, node))
+      const id = node?.meta?.data?.id
+      // A different path triggers OPTIONS and column initialization before
+      // the table can show loading. Only change the query for real nodes.
+      const useNodeFilter =
+        this.user === 'self' && id && id !== 'ungrouped' && node.meta.type === 'node'
+      const url = useNodeFilter
+        ? addUserAssetUrlParams(this.tableUrl, { node_id: id })
+        : getAuthorizationAssetsUrl(this.tableUrl, node)
+      this.$refs.AssetTreeTable?.updateTableUrl(url)
     },
-    handleFavoriteSelected(node) {
-      this.$refs.AssetTreeTable?.updateTableUrl(getFavoriteAssetsUrl(this.favoriteTableUrl, node))
+    handleFavoriteSelected(node, { refresh } = {}) {
+      this.$refs.AssetTreeTable?.updateTableUrl(
+        getFavoriteAssetsUrl(this.favoriteTableUrl, node),
+        refresh
+      )
     },
     handleTypeSelected(node) {
       this.$refs.AssetTreeTable?.updateTableUrl(getTypeAssetsUrl(this.tableUrl, node))
     },
-    async confirmFavoriteFolderRemove(node) {
+    async confirmFavoriteFolderRemove(node, { amount } = {}) {
+      if (Number.isFinite(amount) && amount > 0) {
+        this.$message.warning(this.$t('FavoriteFolderDeleteBlocked'))
+        return false
+      }
       try {
         await this.$confirm(
           this.$t('FavoriteFolderDeleteConfirm', { name: node?.name || '' }),
@@ -357,6 +404,10 @@ export default {
     },
     handleFavoriteTreeMutated(operation, folder) {
       this.$emit('favorite-tree-change', { folder, operation })
+    },
+    async reconcileFavorites() {
+      await this.$axios.post('/api/v1/assets/favorite-assets/reconcile/', {})
+      this.handleFavoriteTreeMutated('reconcile')
     },
     refreshFavoriteTree() {
       return this.$refs.AssetTreeTable?.refreshTreeView(FAVORITE_TREE_NAME)

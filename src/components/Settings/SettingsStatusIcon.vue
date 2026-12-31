@@ -1,5 +1,5 @@
 <template>
-  <el-tooltip :content="label" :show-after="300" placement="top">
+  <el-tooltip :content="label">
     <span
       v-bind="$attrs"
       class="settings-status-icon"

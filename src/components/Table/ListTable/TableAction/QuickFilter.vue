@@ -1,96 +1,57 @@
 <template>
-  <div v-show="isExpand">
-    <div
-      v-if="(filters && filters.length > 0) || (summary && summary.length > 0)"
-      :class="isExpand ? 'expand' : 'shrink'"
-      class="quick-filter"
-    >
-      <div v-show="isExpand" class="quick-filter-wrap">
-        <div v-if="filters" class="quick-filter-zone">
-          <div
-            v-for="category in iFilters"
-            :key="category.label"
-            class="item-zone"
-            role="group"
-            :aria-label="category.label"
-          >
-            <h5>{{ category.label }}</h5>
-            <div class="filter-options">
-              <el-tooltip
-                v-for="option in category.options"
-                :key="option.label"
-                :content="option.help"
-                :disabled="!option.help || $hideButtonTooltips"
-                :persistent="false"
-                :show-after="350"
-                :hide-after="0"
-                :enterable="false"
-                :trigger-keys="[]"
-                popper-class="quick-filter-help"
-                placement="top"
-              >
-                <button
-                  :class="option.active ? 'active' : ''"
-                  class="item"
-                  type="button"
-                  :aria-pressed="option.active"
-                  :aria-description="option.help"
-                  @click="handleFilterClick(option)"
-                >
-                  {{ option.label }}
-                  <span v-if="option.hasCount && option.count != null" class="item-count">
-                    {{ option.count }}
-                  </span>
-                </button>
-              </el-tooltip>
-            </div>
-          </div>
+  <div class="quick-filter">
+    <div class="quick-filter-options">
+      <div
+        v-for="category in groups"
+        :key="category.key || category.label"
+        class="item-zone"
+        role="group"
+        :aria-label="category.label"
+      >
+        <div v-if="category.label !== $t('QuickFilter')" class="quick-filter-heading">
+          <span v-button-tooltip.overflow.verbatim="category.label">{{ category.label }}</span>
         </div>
-        <div v-if="summary" class="summary-zone">
-          <span v-for="item of iSummary" :key="item.title" class="summary-block">
-            <SummaryCard
-              :class="item.active ? 'active' : ''"
-              :count="item.count"
-              :title="item.title"
-              @click="handleFilterClick(item)"
-            />
+        <button
+          v-for="option in category.options"
+          :key="option.label"
+          v-button-tooltip="option.help || option.label"
+          class="item"
+          type="button"
+          :aria-pressed="appliedFilters.has(option)"
+          :aria-description="$tooltipText(option.help)"
+          @click="handleFilterClick(option)"
+        >
+          <svg-icon
+            :icon-class="quickFilterIcon(option)"
+            class="item-icon filter-option-icon"
+            aria-hidden="true"
+          />
+          <span class="item-label">{{ option.label }}</span>
+          <span v-if="option.hasCount" class="item-count">{{ option.count ?? '–' }}</span>
+          <span class="item-check filter-option-icon" aria-hidden="true">
+            <svg-icon v-if="appliedFilters.has(option)" icon-class="tree-check" />
           </span>
-        </div>
-      </div>
-      <div class="quick-filter-actions">
-        <!-- Keep the slot reserved so selecting the first filter does not reflow the options. -->
-        <button
-          :class="{ 'is-hidden': !activeFilters.length }"
-          :disabled="!activeFilters.length"
-          class="clear-filters"
-          type="button"
-          @click="clearFilters"
-        >
-          {{ $t('Clear') }}
-        </button>
-        <button
-          :aria-label="$t('TreeActionCollapse')"
-          :title="$t('TreeActionCollapse')"
-          class="expand-bar"
-          type="button"
-          @click="toggle"
-        >
-          <el-icon aria-hidden="true"><ArrowUp /></el-icon>
         </button>
       </div>
+    </div>
+    <div v-if="appliedFilters.size" class="quick-filter-footer">
+      <span>{{ $t('Selected') }} {{ appliedFilters.size }}</span>
+      <el-button link size="small" class="clear-filters" @click="clearFilters">{{
+        $t('Clear')
+      }}</el-button>
     </div>
   </div>
 </template>
 
 <script>
 import { isEqual } from 'lodash-es'
-import SummaryCard from '@/components/Cards/SummaryCard/index.vue'
 import { setUrlParam } from '@/utils/common/index'
+import { quickFilterIcon } from '../../TagSearch/fieldIcon'
 
 export default {
   name: 'QuickFilter',
-  components: { SummaryCard },
   props: {
+    currentQuery: { type: Object, default: () => ({}) },
     filters: {
       type: Array,
       default: () => []
@@ -99,37 +60,37 @@ export default {
       type: Array,
       default: null
     },
-    expand: {
-      type: Boolean,
-      default: true
-    },
     tableUrl: {
       type: String,
       default: ''
     }
+  },
+  setup() {
+    return { quickFilterIcon }
   },
   data() {
     return {
       iFilters: [],
       iSummary: [],
       filtered: {},
-      activeFilters: [],
-      reCount: false
+      activeFilters: []
     }
   },
-  emits: ['update:expand', 'filter', 'active-change'],
+  emits: ['filter', 'active-change', 'remove-matching'],
   computed: {
-    isExpand: {
-      set(val) {
-        this.$emit('update:expand', val)
-      },
-      get() {
-        return this.expand
+    groups() {
+      const groups = this.iFilters.filter((category) => category.options.length)
+      if (this.iSummary.length) {
+        groups.push({ key: 'summary', label: this.$t('QuickFilter'), options: this.iSummary })
       }
+      return groups
+    },
+    // A checked option can also come from a header or a submitted search.
+    appliedFilters() {
+      return new Set(this.groups.flatMap(({ options }) => options.filter(this.isApplied)))
     }
   },
   watch: {
-    // Let the toolbar show active filters while this panel is collapsed.
     activeFilters: {
       deep: true,
       immediate: true,
@@ -216,6 +177,7 @@ export default {
       return this.summary.map((item) => {
         return {
           category: 'summary',
+          hasCount: true,
           label: item.title,
           ...item,
           count: null,
@@ -242,14 +204,9 @@ export default {
         }
       })
     },
-    toggle() {
-      this.isExpand = !this.isExpand
-    },
     clearFilters() {
-      for (const item of this.activeFilters) item.active = false
-      this.activeFilters = []
-      this.filtered = {}
-      this.$emit('filter', this.filtered)
+      const fields = [...this.appliedFilters].flatMap((option) => Object.keys(option.filter))
+      this.$emit('remove-matching', fields)
     },
     getActiveQuery() {
       return Object.assign({}, ...this.activeFilters.map((item) => item.filter))
@@ -260,10 +217,37 @@ export default {
         Object.keys(conflicts || {}).filter((key) => String(query[key]) === String(conflicts[key]))
       )
     },
-    removeConflicts(query) {
+    supportsFilters(filters) {
+      return filters.every((filter) =>
+        this.groups.some(({ options }) => options.some((item) => isEqual(filter, item.filter)))
+      )
+    },
+    restoreFilters(filters = []) {
+      const available = this.groups.flatMap(({ options }) => options)
+      for (const item of available) {
+        item.active = filters.some((filter) => isEqual(filter, item.filter))
+      }
+      this.activeFilters = available.filter((item) => item.active)
+      this.filtered = this.getActiveQuery()
+      return this.filtered
+    },
+    isApplied(option) {
+      if (option.active) return true
+      const entries = Object.entries(option.filter)
+      return (
+        entries.length > 0 &&
+        entries.every(
+          ([key, value]) =>
+            value !== '' &&
+            value != null &&
+            String(this.currentQuery?.[key]).toLowerCase() === String(value).toLowerCase()
+        )
+      )
+    },
+    removeConflicts(query, fields = Object.keys(query)) {
       const remaining = this.activeFilters.filter((item) => {
         const conflict =
-          Object.keys(item.filter).some((key) => Object.hasOwn(query, key)) ||
+          Object.keys(item.filter).some((key) => fields.includes(key)) ||
           this.conflictingKeys(query, [item]).length > 0
         if (conflict) item.active = false
         return !conflict
@@ -273,7 +257,22 @@ export default {
       this.filtered = this.getActiveQuery()
       return this.filtered
     },
+    changeScope(option, key, value) {
+      const expected = { ...option.filter, [key]: value }
+      const next = this.groups
+        .flatMap((group) => group.options)
+        .find(
+          ({ filter }) =>
+            Object.hasOwn(filter, key) &&
+            isEqual({ ...filter, [key]: String(filter[key]) }, expected)
+        )
+      if (next && !next.active) this.handleFilterClick(next)
+    },
     handleFilterClick(option) {
+      if (!option.active && this.isApplied(option)) {
+        this.$emit('remove-matching', Object.keys(option.filter))
+        return
+      }
       if (!option.active) {
         this.removeConflicts(option.filter)
         this.activeFilters.push(option)
@@ -289,190 +288,97 @@ export default {
   }
 }
 </script>
+
 <style lang="scss" scoped>
-:global(.el-popper.quick-filter-help) {
-  max-width: min(320px, calc(100vw - 24px));
-  line-height: 1.6;
-}
+@use '@/styles/mixin';
+@use '@/styles/dropdown-menu' as menu;
 
 .quick-filter {
   display: flex;
-  gap: 12px;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 14px 12px 14px 16px;
-  container: filter-panel / inline-size;
-  border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: var(--list-corner-radius, 4px);
-  background-color: var(--panel-background-color, #fff);
-
-  &.shrink {
-    background: inherit;
-    padding: 0;
-    border: 0;
-  }
-
-  .quick-filter-wrap {
-    flex: 1;
-    min-width: 0;
-    max-height: min(38dvh, 320px);
-    overflow: auto;
-    overscroll-behavior: contain;
-
-    .summary-zone {
-      padding-top: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .summary-block {
-      .active {
-        :deep(.no-margins .num) {
-          color: var(--color-primary);
-
-          &::after {
-            content: '\e720';
-            font-family: element-icons !important;
-            font-size: 13px;
-            line-height: 1;
-          }
-        }
-      }
-    }
-  }
+  flex-direction: column;
+  max-height: inherit;
 }
 
-.quick-filter-zone {
-  // Categories flow side by side, each with its heading above a run of text options.
+.quick-filter-options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.item-zone + .item-zone::before {
+  content: '';
+  display: block;
+  @include menu.divider;
+}
+
+.quick-filter-heading {
+  @include menu.heading(10px);
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px 48px;
-
-  .item-zone {
-    min-width: 0;
-  }
-
-  h5 {
-    margin: 0 0 6px;
-    color: var(--el-text-color-primary);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 18px;
-  }
-
-  .filter-options {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    row-gap: 4px;
-  }
-
-  .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    max-width: 100%;
-    padding: 0;
-    color: var(--el-text-color-regular);
-    background: transparent;
-    border: 0;
-    font: inherit;
-    font-size: 12px;
-    line-height: 20px;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-
-    &:not(:last-child)::after {
-      content: '';
-      flex: none;
-      width: 1px;
-      height: 10px;
-      margin: 0 9px 0 6px;
-      background-color: var(--el-border-color);
-    }
-
-    &:hover {
-      color: var(--el-text-color-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
-      outline-offset: 2px;
-      border-radius: 2px;
-    }
-
-    &.active {
-      color: var(--el-color-primary);
-      text-decoration: underline currentColor 1px;
-      text-underline-offset: 4px;
-    }
-
-    .item-count {
-      color: var(--el-text-color-placeholder);
-      font-weight: 400;
-      font-variant-numeric: tabular-nums;
-    }
-
-    &.active .item-count {
-      color: inherit;
-    }
-  }
+  align-items: center;
+  color: var(--dropdown-muted-color);
 }
 
-.quick-filter-actions {
+.quick-filter-footer {
   display: flex;
   flex: none;
   align-items: center;
-  align-self: center;
-  gap: 4px;
-
-  button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
-      outline-offset: 1px;
-    }
-  }
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 5px 6px 0 10px;
+  color: var(--dropdown-muted-color);
+  border-top: 1px solid var(--el-border-color-lighter);
 
   .clear-filters {
-    height: 26px;
-    padding: 0 6px;
-    color: var(--el-text-color-secondary);
-    border-radius: var(--list-corner-radius, 4px);
-    font-size: 12px;
-    text-underline-offset: 3px;
-
-    &:hover {
-      text-decoration: underline;
-    }
-
-    &.is-hidden {
-      visibility: hidden;
+    min-height: 0;
+    height: 24px;
+    padding: 0 4px;
+    color: var(--dropdown-text-color);
+    font-size: menu.$font-size;
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: var(--dropdown-item-bg);
     }
   }
+}
 
-  .expand-bar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    color: var(--el-text-color-secondary);
-    border-radius: var(--list-corner-radius, 4px);
+.item-label,
+.quick-filter-heading span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-    &:hover {
-      color: var(--el-text-color-primary);
-      background: var(--el-fill-color-light);
-    }
-
-    i {
-      font-size: 14px;
-    }
+.item {
+  @include mixin.dropdown-item;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: menu.$row-height;
+  padding: 0 10px;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background-color: var(--dropdown-item-bg);
+  }
+  .item-label {
+    margin-inline-end: auto;
+  }
+  .item-count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dropdown-muted-color);
+    background-color: color-mix(in srgb, var(--el-text-color-primary) 7%, transparent);
   }
 }
 </style>

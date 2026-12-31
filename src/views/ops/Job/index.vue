@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { jobTabs } from '@/views/ops/menuTabs'
 import Adhoc from './components/Adhoc.vue'
 import Playbook from './components/PlayBook.vue'
 import TabPage from '@/layout/components/TabPage/index.vue'
@@ -18,18 +19,7 @@ export default {
   data() {
     return {
       activeMenu: 'Adhoc',
-      submenu: [
-        {
-          title: this.$t('ScriptJob'),
-          name: 'Adhoc',
-          hidden: () => !this.$hasPerm('ops.view_adhoc')
-        },
-        {
-          title: this.$t('PlaybookJob'),
-          name: 'Playbook',
-          hidden: () => !this.$hasPerm('ops.view_playbook')
-        }
-      ]
+      submenu: jobTabs(this)
     }
   }
 }

@@ -19,11 +19,12 @@ export function createAccountTreeSetting(vm, { url, ...settings }) {
       url: `${url}tree-metrics/`,
       when: ({ nodes }) => resourceItems(nodes).length > 0,
       empty: { results: [] },
-      data: ({ mode, nodes, includeDirect }) => {
+      data: ({ mode, nodes, includeDirect, fresh }) => {
         const resources = resourceItems(nodes)
         const hasNodes = resources.some(({ type }) => type === 'node')
         return {
           resources,
+          ...(hasNodes && fresh && { fresh: true }),
           ...(hasNodes && includeDirect && { include_direct: true }),
           ...(hasNodes && mode === 'account_direct' && { include_descendants: false })
         }

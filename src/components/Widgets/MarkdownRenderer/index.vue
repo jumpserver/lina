@@ -1,17 +1,19 @@
 <template>
-  <div
-    v-if="show"
-    ref="root"
-    class="markdown-renderer"
-    v-html="renderedHtml"
-    @click="handleClick"
-  />
+  <div v-if="show" class="markdown-renderer">
+    <div ref="root" v-html="renderedHtml" />
+    <Teleport v-for="(header, index) in codeHeaders" :key="index" :to="header">
+      <CopyButton
+        class="markdown-code-block__copy"
+        :value="header.nextElementSibling?.textContent || ''"
+        >{{ $t('Copy') }}</CopyButton
+      >
+    </Teleport>
+  </div>
 </template>
 
 <script>
 import 'highlight.js/styles/atom-one-light.css'
 import { renderMarkdown } from '@/utils/markdown'
-import { copy } from '@/utils/common/index'
 
 let rendererId = 0
 
@@ -42,6 +44,7 @@ export default {
   },
   data() {
     return {
+      codeHeaders: [],
       headingPrefix: `markdown-${++rendererId}`
     }
   },
@@ -54,7 +57,7 @@ export default {
     renderedHtml() {
       this.decorateContent()
     },
-    '$i18n.locale'() {
+    show() {
       this.decorateContent()
     }
   },
@@ -65,7 +68,10 @@ export default {
     decorateContent() {
       this.$nextTick(() => {
         const root = this.$refs.root
-        if (!root) return
+        if (!root) {
+          this.codeHeaders = []
+          return
+        }
 
         if (this.collectHeadings) {
           const headings = [...root.querySelectorAll('h2, h3')].map((heading, index) => {
@@ -81,40 +87,27 @@ export default {
         }
 
         if (this.copyableCode) {
-          root.querySelectorAll('pre').forEach((pre) => this.decorateCodeBlock(pre))
+          this.codeHeaders = Array.from(root.querySelectorAll('pre'), this.decorateCodeBlock)
         }
       })
     },
     decorateCodeBlock(pre) {
-      if (pre.parentElement?.classList.contains('markdown-code-block')) {
-        const button = pre.parentElement.querySelector('.markdown-code-block__copy')
-        button.textContent = this.$t('Copy')
-        button.setAttribute('aria-label', this.$t('Copy'))
-        return
+      if (pre.previousElementSibling?.classList.contains('markdown-code-block__header')) {
+        return pre.previousElementSibling
       }
 
       const wrapper = document.createElement('div')
       const header = document.createElement('div')
       const language = document.createElement('span')
-      const button = document.createElement('button')
 
       wrapper.className = 'markdown-code-block'
       header.className = 'markdown-code-block__header'
       language.textContent = pre.dataset.language || 'text'
-      button.className = 'markdown-code-block__copy'
-      button.type = 'button'
-      button.textContent = this.$t('Copy')
-      button.setAttribute('aria-label', this.$t('Copy'))
 
       pre.before(wrapper)
-      header.append(language, button)
+      header.append(language)
       wrapper.append(header, pre)
-    },
-    handleClick(event) {
-      const button = event.target.closest('.markdown-code-block__copy')
-      if (!button) return
-      const code = button.closest('.markdown-code-block')?.querySelector('code')?.textContent
-      if (code) copy(code)
+      return header
     }
   }
 }

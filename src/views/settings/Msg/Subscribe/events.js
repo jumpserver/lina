@@ -26,6 +26,11 @@ export function subscriptionEvents(t) {
       category: 'Components',
       name: t('SubscriptionSettings.ComponentHealthAlert'),
       description: t('SubscriptionSettings.ComponentHealthAlertHelp')
+    },
+    WebhookDisabledMessage: {
+      category: 'Webhook',
+      name: t('SubscriptionSettings.WebhookAutoDisabled'),
+      description: t('SubscriptionSettings.WebhookAutoDisabledHelp')
     }
   }
 }
@@ -36,6 +41,7 @@ export function subscriptionCategories(t) {
     Workbench: t('JobCenter'),
     storage: t('SubscriptionSettings.CommandReplayStorage'),
     Authentication: t('SubscriptionSettings.LoginSecurity'),
-    Components: t('SubscriptionSettings.ComponentMonitoring')
+    Components: t('SubscriptionSettings.ComponentMonitoring'),
+    Webhook: t('Webhooks.Webhook')
   }
 }

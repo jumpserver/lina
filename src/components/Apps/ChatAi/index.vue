@@ -43,7 +43,7 @@
               class="assistant-launcher__hide"
               type="button"
               :aria-label="t('ChatAIHideLauncher')"
-              :title="t('ChatAIHideLauncher')"
+              v-button-tooltip="t('ChatAIHideLauncher')"
               @click.stop="hideLauncher"
             >
               <el-icon><Close /></el-icon>
@@ -55,7 +55,7 @@
               :aria-label="t('ChatAIName')"
               aria-haspopup="dialog"
               aria-keyshortcuts="ArrowUp ArrowDown"
-              :title="t('ChatAIName')"
+              v-button-tooltip="t('ChatAIName')"
               @click="handleLauncherClick"
               @pointerdown="startLauncherDrag"
               @keydown="handleLauncherKeyboardMove"
@@ -70,7 +70,7 @@
             class="assistant-launcher-restore"
             type="button"
             :aria-label="t('ChatAIShowLauncher')"
-            :title="t('ChatAIShowLauncher')"
+            v-button-tooltip="t('ChatAIShowLauncher')"
             @click="showLauncher"
           >
             <span class="assistant-launcher-restore__surface">
@@ -129,12 +129,12 @@
                       <small>{{ t('ChatAIIframeMethod') }}</small>
                     </span>
                   </div>
-                  <div class="iframe-assistant__actions">
+                  <div class="iframe-assistant__actions" title="">
                     <button
                       v-if="!mobileViewport"
                       :aria-label="t('RestoreDefault')"
                       :disabled="panelTransitioning || panelVisibilityTransitioning"
-                      :title="t('RestoreDefault')"
+                      v-button-tooltip="t('RestoreDefault')"
                       type="button"
                       @click="resetPanelRect"
                     >
@@ -144,7 +144,7 @@
                       v-if="!mobileViewport"
                       :aria-label="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
                       :disabled="panelTransitioning || panelVisibilityTransitioning"
-                      :title="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
+                      v-button-tooltip="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
                       type="button"
                       @click="setExpanded(!expanded)"
                     >
@@ -153,8 +153,9 @@
                       </el-icon>
                     </button>
                     <button
+                      class="panel-close-button"
                       :aria-label="t('Close')"
-                      :title="t('Close')"
+                      v-button-tooltip="t('Close')"
                       type="button"
                       @click="close"
                     >
@@ -1104,13 +1105,15 @@ onBeforeUnmount(() => {
   z-index: 990;
 }
 
-// Keep the default launcher clear of pagination and documentation.
-:global(
-  body:has(.app-main :is([data-list-layout='viewport'], .sdk-docs-shell))
-    .chat-ai-portal.is-default-position
-) {
-  --list-launcher-size: 34px;
-  --list-launcher-top: calc(100dvh - 39px - env(safe-area-inset-bottom, 0px));
+// Keep :has() on the subject so menu changes don't invalidate every descendant of body.
+:global(body:has(.app-main :is([data-list-layout='viewport'], .sdk-docs-shell))) {
+  --list-launcher-default-size: 34px;
+  --list-launcher-default-top: calc(100dvh - 39px - env(safe-area-inset-bottom, 0px));
+}
+
+.chat-ai-portal.is-default-position {
+  --list-launcher-size: var(--list-launcher-default-size);
+  --list-launcher-top: var(--list-launcher-default-top);
 }
 
 .assistant-launcher-wrap {
@@ -1227,7 +1230,7 @@ onBeforeUnmount(() => {
     &:hover,
     &:focus-visible {
       opacity: 1;
-      color: var(--ai-primary-dark);
+      background: var(--el-fill-color);
       outline: none;
       transform: scale(1);
     }
@@ -1238,12 +1241,7 @@ onBeforeUnmount(() => {
       font-size: 10px;
     }
 
-    &:hover .el-icon,
-    &:focus-visible .el-icon {
-      color: var(--ai-primary-dark);
-    }
-
-    &:focus-visible .el-icon {
+    &:focus-visible:not([data-shortcut-focus]) .el-icon {
       outline: 2px solid var(--el-color-primary-light-7, #a3dfd1);
       outline-offset: 2px;
     }
@@ -1295,7 +1293,7 @@ onBeforeUnmount(() => {
   }
 
   &:hover &__surface,
-  &:focus-visible &__surface {
+  &:focus-visible:not([data-shortcut-focus]) &__surface {
     width: 43px;
     opacity: 1;
     border-radius: 16px 0 0 16px;
@@ -1307,7 +1305,7 @@ onBeforeUnmount(() => {
     outline: none;
   }
 
-  &:focus-visible &__surface {
+  &:focus-visible:not([data-shortcut-focus]) &__surface {
     outline: 2px solid var(--el-color-primary-light-7, #a3dfd1);
     outline-offset: -2px;
   }
@@ -1434,7 +1432,7 @@ onBeforeUnmount(() => {
       place-items: center;
       transition: all 0.18s ease;
 
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled, .panel-close-button) {
         border-color: var(--el-color-primary-light-8, #d1efe8);
         color: var(--ai-primary-dark);
         background: var(--el-color-primary-light-9, #e8f7f3);

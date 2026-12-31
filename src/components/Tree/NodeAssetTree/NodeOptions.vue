@@ -20,15 +20,12 @@
             v-for="option in group.options"
             :key="option.value"
             :class="{ 'is-selected': group.value === option.value }"
+            :aria-current="group.value === option.value"
             :command="{ field: group.field, value: option.value }"
           >
+            <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
             <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
             <span>{{ option.label }}</span>
-            <svg-icon
-              v-if="group.value === option.value"
-              class="x-tree-tools__check"
-              icon-class="tree-check"
-            />
           </el-dropdown-item>
         </template>
       </el-dropdown-menu>

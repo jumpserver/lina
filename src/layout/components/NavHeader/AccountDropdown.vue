@@ -14,7 +14,8 @@
       }}</span>
       <svg-icon class="account-chevron" icon-class="tree-chevron" aria-hidden="true" />
       <template #dropdown>
-        <el-dropdown-menu>
+        <!-- A pointer leaving the closing menu must not steal keyboard focus from the avatar. -->
+        <el-dropdown-menu :inert="restoreFocus">
           <li v-if="!showHeaderName" role="presentation" class="account-summary">
             <el-avatar :size="32" :src="avatarUrl" class="account-summary__avatar" />
             <div class="account-summary__identity">
@@ -48,7 +49,7 @@
             :label="$t('LanguageMenu')"
             :value="currentLanguage"
             :options="languageOptions"
-            @open="$refs.themeMenu.close()"
+            @open="closeSubmenus('languageMenu')"
             @command="changeLanguage"
           />
 
@@ -58,8 +59,18 @@
             :label="$t('ColorMode')"
             :value="currentTheme.value"
             :options="themeOptions"
-            @open="$refs.languageMenu.close()"
+            @open="closeSubmenus('themeMenu')"
             @command="changeTheme"
+          />
+
+          <AccountSubmenu
+            ref="layoutMenu"
+            :icon="`nav-layout-${navigationLayout}`"
+            :label="$t('NavigationLayout.Title')"
+            :value="navigationLayout"
+            :options="layoutOptions"
+            @open="closeSubmenus('layoutMenu')"
+            @command="changeLayout"
           />
 
           <el-dropdown-item command="lock" divided>
@@ -67,7 +78,7 @@
             {{ $t('ScreenLock.LockNow') }}
           </el-dropdown-item>
 
-          <el-dropdown-item command="logout">
+          <el-dropdown-item class="is-danger" command="logout">
             <svg-icon icon-class="nav-logout" />
             {{ $t('Logout') }}
           </el-dropdown-item>
@@ -98,7 +109,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode']),
+    ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode', 'navigationLayout']),
     showHeaderName() {
       return !this.isMobile && !!this.currentUser.name
     },
@@ -117,15 +128,31 @@ export default {
     },
     currentTheme() {
       return getCurrentThemeOption(this.themeOptions, this.themeMode)
+    },
+    layoutOptions() {
+      return [
+        {
+          value: 'sidebar',
+          label: this.$t('NavigationLayout.Sidebar'),
+          icon: 'nav-layout-sidebar'
+        },
+        { value: 'tabs', label: this.$t('NavigationLayout.Tabs'), icon: 'nav-layout-tabs' }
+      ]
     }
   },
   methods: {
+    closeSubmenus(except) {
+      for (const name of ['languageMenu', 'themeMenu', 'layoutMenu']) {
+        if (name !== except) this.$refs[name]?.close()
+      }
+    },
     handleVisibleChange(visible) {
-      if (visible) return
-      this.$refs.languageMenu?.close()
-      this.$refs.themeMenu?.close()
-      if (this.restoreFocus) {
+      if (visible) {
         this.restoreFocus = false
+        return
+      }
+      this.closeSubmenus()
+      if (this.restoreFocus) {
         this.$nextTick(() => this.$refs.accountDropdown?.focusTrigger())
       }
     },
@@ -141,6 +168,10 @@ export default {
     },
     changeTheme(mode, keyboard) {
       this.$store.dispatch('settings/setThemeMode', mode)
+      this.closeMenu(keyboard)
+    },
+    changeLayout(layout, keyboard) {
+      this.$store.commit('users/SET_NAVIGATION_LAYOUT', layout)
       this.closeMenu(keyboard)
     },
     handleClick(val) {
@@ -221,9 +252,9 @@ export default {
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  min-width: min(192px, 100vw - 32px);
-  max-width: min(260px, 100vw - 32px);
-  padding: 4px 20px;
+  min-width: calc(min(192px, 100vw - 32px) - 2 * var(--dropdown-inset));
+  max-width: calc(min(260px, 100vw - 32px) - 2 * var(--dropdown-inset));
+  padding: 4px calc(20px - var(--dropdown-inset));
 
   &__avatar {
     flex: none;
@@ -252,31 +283,6 @@ export default {
       font-weight: 600;
       line-height: 18px;
     }
-  }
-}
-</style>
-
-<style lang="scss">
-// Inset the background while keeping the full row clickable, including the path to submenus.
-.nav-account-dropdown .el-dropdown-menu__item {
-  --el-dropdown-menuItem-hover-fill: transparent;
-  --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
-
-  position: relative;
-  isolation: isolate;
-
-  &.is-active {
-    --el-dropdown-menuItem-hover-color: var(--color-primary);
-  }
-
-  &:not(.is-disabled):is(:hover, :focus)::before {
-    content: '';
-    position: absolute;
-    inset: 0 6px;
-    z-index: -1;
-    border-radius: var(--list-corner-radius, 4px);
-    background: var(--el-fill-color);
-    pointer-events: none;
   }
 }
 </style>

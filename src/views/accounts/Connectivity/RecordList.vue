@@ -13,6 +13,7 @@
 <script>
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
 import { ChoicesFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
+import { taskStatusFormatterMeta } from '@/components/const'
 import { getConnectivityConfigForRow } from './config'
 
 export default {
@@ -89,25 +90,11 @@ export default {
           privileged: {
             label: this.$t('Privileged'),
             width: 120,
-            formatter: ChoicesFormatter,
-            formatterArgs: {
-              showText: false,
-              showFalse: true,
-              hasTips: true,
-              faChoices: { true: 'fa-check-circle', false: 'fa-times-circle', unknown: 'fa-minus' },
-              getKey: ({ cellValue }) => (cellValue == null ? 'unknown' : String(cellValue)),
-              getTips: ({ cellValue }) =>
-                this.$t(cellValue == null ? 'Unknown' : cellValue ? 'Yes' : 'No')
-            }
+            formatter: ChoicesFormatter
           },
           status: {
             label: this.$t('Result'),
-            width: 130,
-            formatter: ChoicesFormatter,
-            formatterArgs: {
-              faChoices: { success: 'fa-check-circle', failed: 'fa-times-circle' },
-              classChoices: { success: 'text-primary', failed: 'text-danger' }
-            }
+            ...taskStatusFormatterMeta
           },
           date_start: { label: this.$t('DateStart'), width: 190 },
           error: {
@@ -155,23 +142,6 @@ export default {
 
 <style lang="scss">
 .tag-search-field-popper.connectivity-record-filter-popper {
-  border-radius: 6px;
-
-  .el-cascader-menu {
-    min-width: 140px;
-  }
-
-  .el-cascader-menu__list {
-    padding: 4px 0;
-  }
-
-  .el-cascader-node,
-  .field-menu-option {
-    height: 32px;
-  }
-
-  .field-menu-option {
-    padding: 0 28px 0 14px;
-  }
+  --field-menu-width: 160px;
 }
 </style>

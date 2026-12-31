@@ -16,8 +16,8 @@
 </template>
 
 <script>
-import { h, resolveComponent } from 'vue'
-import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
+import { h } from 'vue'
+import TableActionButton from '@/components/Table/TableActionButton.vue'
 import DataTable from '@/components/Table/DataTable/index.vue'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import { tableFormatter } from '@/views/assets/Cloud/Strategy/components/const'
@@ -57,24 +57,20 @@ export default {
           },
           {
             prop: 'action',
+            actionColumn: true,
             label: this.$t('Action'),
             align: 'center',
             width: '100px',
             formatter: (row, col, cellValue, index) => {
-              const ElButton = resolveComponent('el-button')
               return h('div', { class: 'input-button' }, [
-                h(ElButton, {
-                  icon: () => h(SvgIcon, { iconClass: 'action-edit' }),
-                  size: 'small',
-                  style: { flexShrink: 0 },
-                  type: 'primary',
+                h(TableActionButton, {
+                  label: this.$t('Edit'),
+                  icon: 'action-edit',
                   onClick: this.handleAttrEdit({ row, col, cellValue, index })
                 }),
-                h(ElButton, {
-                  icon: 'Minus',
-                  size: 'small',
-                  style: { flexShrink: 0 },
-                  type: 'danger',
+                h(TableActionButton, {
+                  label: this.$t('Remove'),
+                  icon: 'action-minus',
                   onClick: this.handleAttrDelete({ row, col, cellValue, index })
                 })
               ])

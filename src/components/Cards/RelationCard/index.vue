@@ -39,14 +39,15 @@
     </table>
     <ul v-if="showHasObjects && iHasObjects.length" class="relation-items">
       <li v-for="obj of iHasObjects" :key="obj.value" class="relation-item">
-        <span class="relation-name" :title="String(obj.label)">{{ obj.label }}</span>
+        <span class="relation-name" v-button-tooltip.verbatim="String(obj.label)">{{
+          obj.label
+        }}</span>
         <el-button
           :disabled="iDisabled"
-          :title="$t('Remove')"
+          v-button-tooltip="$t('Remove')"
           :aria-label="[$t('Remove'), obj.label].join(' · ')"
-          class="relation-remove-button"
+          class="relation-remove-button table-action-btn"
           size="small"
-          type="danger"
           plain
           @click="removeObject(obj)"
         >
@@ -448,6 +449,7 @@ export default {
 }
 
 .relation-item .relation-remove-button {
+  font-size: 14px;
   flex: none;
   width: 24px;
   height: 24px;

@@ -1,6 +1,9 @@
 <template>
   <Drawer
     v-if="drawerComponent"
+    ref="pageDrawer"
+    :key="drawerGeneration"
+    v-bind="formHostProps"
     v-model:visible="drawerVisible"
     :component="drawerComponent"
     :component-key="drawerGeneration"
@@ -11,9 +14,11 @@
     :action="action"
     :class="[action]"
     class="page-drawer"
+    @form-finished="handleFormFinished"
   />
   <Drawer
     v-else-if="invalidLink"
+    :component-listeners="drawerListeners"
     :visible="true"
     :title="$t('Detail')"
     @update:visible="closeInvalidLink"
@@ -23,7 +28,7 @@
 </template>
 
 <script>
-import Drawer from './index.vue'
+import Drawer from './PageDrawer.vue'
 import drawerPageMixin from './pageMixin'
 import { closeDetailDrawer, drawerRouteKey, readDrawerRoute } from './route'
 import { TAB_NAVIGATION_SCOPE } from './context'

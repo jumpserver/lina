@@ -58,6 +58,7 @@
 <script>
 import { createSourceIdCache } from '@/api/common'
 import i18n from '@/i18n/i18n'
+import { orderPlatformOptions } from '@/utils/jms/platformOrder'
 import * as _ from 'lodash-es'
 
 export default {
@@ -243,7 +244,12 @@ export default {
       }
     },
     iAjax() {
+      const platformPicker =
+        (this.url || this.ajax.url || '').split('?')[0] === '/api/v1/assets/platforms/'
       const defaultMakeParams = (params) => {
+        // Use the same complete catalogue as the asset picker. A page sorted
+        // in isolation can put Windows several pages below less common options.
+        if (platformPicker) return _.omit(params, ['page', 'pageSize'])
         const page = params.page || 1
         const offset = (page - 1) * params.pageSize
         const p = {
@@ -279,6 +285,7 @@ export default {
           more = !!data.next
           total = data.count
         }
+        if (platformPicker) results = orderPlatformOptions(results)
         results = results.map(transformOption)
         results = results.filter(filterOption)
         return { results: results, pagination: more, total: total }
@@ -729,8 +736,8 @@ export default {
 }
 
 .el-select-dropdown__header {
-  padding: 10px 20px;
-  border-bottom: solid 1px #ebeef5;
+  padding: 10px calc(20px - var(--dropdown-inset));
+  border-bottom: solid 1px var(--el-border-color-lighter);
 }
 </style>
 

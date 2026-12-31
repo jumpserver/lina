@@ -45,9 +45,10 @@
           v-model="query"
           :disabled="searchDisabled"
           clearable
-          :placeholder="messages.searchPlaceholder || $t('Search')"
-          :title="messages.search || $t('Search')"
+          :placeholder="searchPlaceholder"
           :aria-label="messages.search || $t('Search')"
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
         />
         <slot
           name="search-actions"
@@ -63,7 +64,7 @@
           class="settings-list__icon-button"
           :loading="loading"
           :disabled="busy || pendingIds.length > 0"
-          :title="$t('Refresh')"
+          v-button-tooltip="$t('Refresh')"
           :aria-label="$t('Refresh')"
           @click="refresh"
         >
@@ -114,7 +115,7 @@
               </span>
             </th>
             <th v-if="hasRowActions()" class="settings-list__action" scope="col">
-              {{ $t('Actions') }}
+              <ActionColumnHeader />
             </th>
           </tr>
         </thead>
@@ -187,14 +188,20 @@
                 :id="row.id"
                 :highlighted="highlightedIds.includes(row.id)"
               >
+                <CellActions
+                  v-if="column.key === 'name' && column.label === $t('Name')"
+                  :value="cellText(row.item, column)"
+                  copy
+                />
                 <span
+                  v-else
                   :class="[
                     column.muted ? 'settings-list__description' : 'settings-list__label',
                     {
                       'settings-list__label--highlighted': !index && highlightedIds.includes(row.id)
                     }
                   ]"
-                  :title="cellText(row.item, column)"
+                  v-button-tooltip.verbatim="cellText(row.item, column)"
                   >{{ cellText(row.item, column) }}</span
                 >
               </slot>
@@ -211,9 +218,9 @@
                 <el-button
                   v-if="actionLabel"
                   size="small"
-                  :class="{ 'settings-list__row-icon': actionIcon }"
-                  :text="!!actionIcon"
-                  :title="actionIcon ? actionLabel : undefined"
+                  :class="{ 'table-action-btn': actionIcon }"
+                  :type="actionIcon === 'action-delete' ? 'danger' : ''"
+                  v-button-tooltip="actionIcon ? actionLabel : undefined"
                   :disabled="busy || pendingIds.includes(row.id) || disabled || row.disabled"
                   :loading="!actionLoading && pendingIds.includes(row.id)"
                   :aria-label="`${actionLabel} ${itemLabel(row.item)}`"
@@ -282,6 +289,9 @@
 
 <script>
 import { useLocale } from 'element-plus'
+import CellActions from '@/components/Table/CellActions.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import SettingsSelect from './SettingsSelect.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
 
@@ -293,7 +303,7 @@ const isInteractive = (target) =>
 export default {
   name: 'SettingsList',
   inheritAttrs: false,
-  components: { Icon, SettingsSelect },
+  components: { ActionColumnHeader, CellActions, Icon, SettingsSelect },
   setup() {
     const { t: translateElement } = useLocale()
     return { translateElement }
@@ -368,6 +378,7 @@ export default {
   data() {
     return {
       query: this.initialQuery,
+      searchFocused: false,
       selectedIds: [],
       selectedItemCache: new Map(),
       highlightedIds: [],
@@ -421,15 +432,22 @@ export default {
         this.paginationDisabled || this.busy || this.actionsPending || this.pendingIds.length > 0
       )
     },
+    localSearchFields() {
+      return this.searchFields.length ? this.searchFields : this.columns.map(({ key }) => key)
+    },
+    searchPlaceholder() {
+      if (!this.searchFocused || this.remoteSearch || this.filterMethod) {
+        return this.messages.searchPlaceholder || this.$t('Search')
+      }
+      const labels = new Map(this.columns.map(({ key, label }) => [key, label]))
+      return searchFieldHint(this.localSearchFields.map((key) => labels.get(key)))
+    },
     filteredItems() {
       const query = this.showSearch ? this.query.trim().toLowerCase() : ''
       if (!query || this.remoteSearch) return this.rows
       return this.rows.filter(({ item }) => {
         if (this.filterMethod) return this.filterMethod(item, query)
-        const fields = this.searchFields.length
-          ? this.searchFields
-          : this.columns.map(({ key }) => key)
-        return fields
+        return this.localSearchFields
           .map((key) => String(item[key] ?? ''))
           .join(' ')
           .toLowerCase()
@@ -761,7 +779,7 @@ export default {
   min-height: 0;
   overflow: hidden;
 
-  :deep(.el-button) {
+  :deep(.el-button:not(.table-action-btn)) {
     flex: 0 0 auto;
     height: var(--settings-list-toolbar-height);
     min-height: var(--settings-list-toolbar-height);
@@ -917,12 +935,8 @@ export default {
 
   .settings-list__action {
     width: 1%;
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  th.settings-list__action {
     text-align: center;
+    white-space: nowrap;
   }
 }
 
@@ -1045,9 +1059,13 @@ export default {
 
 .settings-list__action :deep(.el-button) {
   position: relative;
-  height: 26px;
-  min-height: 26px;
-  padding: 0 8px;
+  margin: 0;
+
+  &:not(.table-action-btn) {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 8px;
+  }
 
   // Replace the label visually while pending instead of widening the column.
   &.is-loading {
@@ -1064,31 +1082,12 @@ export default {
   }
 }
 
-.settings-list__action :deep(.el-button.settings-list__row-icon) {
-  aspect-ratio: 1;
-  padding: 0;
-  font-size: 13px;
-}
-
-.settings-list__action :deep(.settings-list__row-icon:enabled:hover) {
-  color: var(--el-color-primary);
-  background-color: var(--el-color-primary-light-9);
-}
-
-.settings-list__action :deep(.settings-list__row-icon--danger:enabled:hover),
-.settings-list--danger .settings-list__action :deep(.el-button:not(.is-disabled):hover) {
+.settings-list--danger
+  .settings-list__action
+  :deep(.el-button:not(.is-disabled, .table-action-btn):hover) {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);
   background-color: var(--el-color-danger-light-9);
-}
-
-.settings-list__action :deep(.settings-list__row-icon:first-child:enabled:not(.is-loading):active) {
-  background-color: var(--el-color-primary-light-8);
-  transition-duration: 0s;
-
-  .settings-list--danger & {
-    background-color: var(--el-color-danger-light-8);
-  }
 }
 
 .settings-list--danger-selection :deep(.el-checkbox__input:not(.is-disabled)) {
@@ -1378,6 +1377,7 @@ export default {
 
 @media (pointer: coarse) {
   .settings-list :deep(.el-button) {
+    --table-row-action-size: 44px;
     min-height: 44px;
   }
 

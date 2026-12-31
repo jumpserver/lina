@@ -31,7 +31,9 @@
       @selection-change="selectedRows = $event"
     />
     <template #footer>
-      <el-button :disabled="submitting" @click="close">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" :disabled="submitting" @click="close">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button
         type="primary"
         :loading="submitting"

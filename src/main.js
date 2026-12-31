@@ -1,6 +1,7 @@
 import './utils/browser-polyfills'
-import { createApp, ref } from 'vue'
+import { createApp, normalizeClass, ref } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
+import 'normalize.css/normalize.css'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -10,21 +11,25 @@ import '@/styles/element-plus-vars.scss'
 // 导入默认主题配置（包含 :root CSS 变量定义）
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
+import '@/styles/fonts/loadSans'
 import App from './App.vue'
+import { installInputModality } from '@/components/Settings/inputModality'
 import store from './store'
 import router from './router'
-import { eventBus } from './utils/vue/eventbus'
-import '@/styles/fonts/loadSans'
+import { eventBus, TOOLTIP_SHOW_DELAY } from './utils/const'
 
 import { installSvgIcon } from '@/icons' // icon
 import { installElementPlusIcons } from '@/icons/element-plus-icons'
 import '@/guards' // permission control
 import { installDirectives } from '@/directive'
+import { createButtonTooltip, tooltipText } from '@/directive/buttonTooltip'
 import i18n, { elementLocale } from './i18n/i18n'
 import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
 import CookiePlugin from '@/libs/cookie'
 import ResourceActivity from '@/components/Apps/ResourceActivity'
+import { createDrawerLayer } from '@/components/Drawer/drawerLayer'
+import CopyButton from '@/components/Common/CopyButton/index.vue'
 import request from '@/utils/request'
 import { message } from '@/utils/vue/message'
 import { toPlainTextMessage } from '@/utils/common/message'
@@ -35,6 +40,7 @@ import DOMPurify from 'dompurify'
 import { ElMessageBox } from 'element-plus'
 
 document.documentElement.lang = getLangCode()
+document.documentElement.style.setProperty('--tooltip-show-delay', `${TOOLTIP_SHOW_DELAY}ms`)
 moment.locale(getMomentLocale(i18n.global.locale.value))
 
 // 构建时间：生产环境为 Docker 构建时刻，开发环境为 dev server 启动时刻（见 vite.config.js）
@@ -55,26 +61,55 @@ function installButtonTooltips(app) {
   }
   document.addEventListener('pointerover', trackPointer, true)
   app.onUnmount(() => document.removeEventListener('pointerover', trackPointer, true))
-  Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', {
-    get: () => store.getters.isMobile || !canHover.value
-  })
+  const hidden = () => store.getters.isMobile || !canHover.value
+  Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', { get: hidden })
+  app.config.globalProperties.$tooltipText = tooltipText
+  app.config.globalProperties.$tooltipShowDelay = TOOLTIP_SHOW_DELAY
+  const tooltip = createButtonTooltip(hidden)
+  app.directive('button-tooltip', tooltip)
+  app.provide('cellOverflowTooltip', tooltip)
+
+  // Element Plus creates these buttons outside the header slot. Bind on first use,
+  // before pointerenter or focusin reaches the button, and read its live sort state.
+  const sortButtons = new WeakSet()
+  const bindSortTooltip = ({ target }) => {
+    if (
+      !target.matches?.('.el-table th.is-sortable button.caret-wrapper') ||
+      sortButtons.has(target)
+    ) {
+      return
+    }
+    sortButtons.add(target)
+    const content = () => {
+      const order = target.closest('th')?.getAttribute('aria-sort')
+      if (order === 'ascending') return i18n.global.t('TableSortAscending')
+      if (order === 'descending') return i18n.global.t('TableSortDescending')
+      return i18n.global.t('TableSortUnsorted')
+    }
+    tooltip.mounted(target, { value: { content, hideOnScroll: true }, modifiers: {} })
+  }
+  for (const event of ['pointerover', 'focusin']) {
+    document.addEventListener(event, bindSortTooltip, true)
+    app.onUnmount(() => document.removeEventListener(event, bindSortTooltip, true))
+  }
 }
 
-// Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。
+// Click menus also use ElTooltip. A delayed blur can hide a menu after it reopens.
 function tooltipDelay(fallback) {
-  return ({ popperClass }) =>
-    typeof popperClass === 'string' && popperClass.split(/\s+/).includes('el-table-filter')
-      ? 0
-      : fallback
+  return ({ popperClass }) => {
+    const classes = normalizeClass(popperClass).split(/\s+/)
+    return classes.includes('el-table-filter') || classes.includes('switch-org') ? 0 : fallback
+  }
 }
 
 async function initApp() {
   // 复制配置以免影响共享这些 prop 的其他组件。
   const { showAfter, hideAfter } = ElTooltip.props
-  ElTooltip.props.showAfter = { ...showAfter, default: tooltipDelay(500) }
+  ElTooltip.props.showAfter = { ...showAfter, default: tooltipDelay(TOOLTIP_SHOW_DELAY) }
   ElTooltip.props.hideAfter = { ...hideAfter, default: tooltipDelay(hideAfter.default) }
 
   const app = createApp(App)
+  installInputModality(app)
 
   // i18n helpers (set immediately to avoid undefined)
   const identityT = (key, ...rest) => {
@@ -99,8 +134,19 @@ async function initApp() {
   app.use(i18n)
   app.use(ElementPlus, {
     locale: elementLocale,
-    size: 'small'
+    size: 'small',
+    // Standalone Element tables and rich cell slots render their own popper.
+    table: {
+      tooltipOptions: {
+        placement: 'bottom',
+        showArrow: false,
+        offset: 4,
+        popperClass: 'table-overflow-tooltip'
+      }
+    }
   })
+  // Templates use the kebab-case tag. The layer renders the original ElDrawer.
+  app.component('el-drawer', createDrawerLayer())
   app.use(CookiePlugin)
   app.use(createContextService({ router }))
 
@@ -120,6 +166,7 @@ async function initApp() {
   installButtonTooltips(app)
   installSvgIcon(app)
   installElementPlusIcons(app)
+  app.component('CopyButton', CopyButton)
 
   // 全局注册动态组件(被 GenericDetailPage submenu 按字符串 name 引用)
   app.component('ResourceActivity', ResourceActivity)
@@ -129,7 +176,11 @@ async function initApp() {
   app.config.globalProperties.$message = message
   app.config.globalProperties.$alert = (msg, title, options = {}) => {
     const plainText = typeof msg === 'string' ? toPlainTextMessage(msg) : msg
-    return ElMessageBox.alert(plainText, title, options)
+    // Cancellable alerts use the same Escape behavior as confirmation boxes.
+    return ElMessageBox.alert(plainText, title, {
+      closeOnPressEscape: !!options.showCancelButton,
+      ...options
+    })
   }
   app.config.globalProperties.$xss = xss
   app.config.globalProperties.$eventBus = eventBus

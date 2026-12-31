@@ -47,7 +47,15 @@ export default {
             name: 'JobHistory'
           }
         ],
-        hasRightSide: false
+        hasRightSide: Boolean(this.$context.getScope('overlay')?.getRowActions),
+        actions: {
+          canUpdate: () => this.$hasPerm('ops.change_job') && !this.$store.getters.currentOrgIsRoot,
+          canDelete: () => this.$hasPerm('ops.delete_job'),
+          updateRoute: ({ object }) => ({
+            name: 'JobUpdate',
+            query: { _type: object.type.value }
+          })
+        }
       }
     }
   }

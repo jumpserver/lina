@@ -74,6 +74,9 @@ import PasswordHistoryDialog from './PasswordHistoryDialog.vue'
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
 import AccountBulkUpdateDialog from '@/components/Apps/AccountListTable/AccountBulkUpdateDialog.vue'
 
+// Related lists can be read-only endpoints. Write changes to the account itself.
+const getAccountUrl = ({ row }) => `/api/v1/accounts/accounts/${row.id}/`
+
 export default {
   name: 'AccountListTable',
   components: {
@@ -177,7 +180,7 @@ export default {
       tableConfig: {
         url: this.url,
         permissions: {
-          app: 'assets',
+          app: 'accounts',
           resource: 'account'
         },
         extraQuery: this.extraQuery,
@@ -213,13 +216,14 @@ export default {
             width: '130px',
             formatterArgs: {
               secretFrom: 'api',
-              hasDownload: false,
-              actionLeft: true
+              hasDownload: false
             }
           },
           connect: {
             label: this.$t('Connect'),
             width: '80px',
+            align: 'left',
+            headerAlign: 'left',
             formatter: AccountConnectFormatter,
             formatterArgs: {
               asset: this.asset,
@@ -274,28 +278,20 @@ export default {
             }
           },
           has_secret: {
-            width: '120px',
-            formatterArgs: {
-              showFalse: false
-            }
+            width: '120px'
           },
           privileged: {
-            width: '120px',
-            formatterArgs: {
-              showText: false,
-              showFalse: true
-            }
+            width: '120px'
           },
-          connectivity: connectivityMeta,
+          connectivity: { ...connectivityMeta, quickFilter: this.showQuickFilters },
+          labels: {
+            formatterArgs: { getEditUrl: getAccountUrl }
+          },
           actions: {
             formatter: ActionsFormatter,
             has: this.showActions,
             formatterArgs: {
-              performDelete: ({ row }) => {
-                const id = row.id
-                const url = `/api/v1/accounts/accounts/${id}/`
-                return this.$axios.delete(url)
-              },
+              performDelete: (params) => this.$axios.delete(getAccountUrl(params)),
               hasUpdate: false, // can set function(row, value)
               hasDelete: true, // can set function(row, value)
               hasClone: false,
@@ -396,7 +392,7 @@ export default {
           {
             name: 'BatchClearSecret',
             title: this.$t('ClearSecret'),
-            type: 'primary',
+            type: 'danger',
             icon: 'action-erase',
             can: ({ selectedRows }) => {
               return (
@@ -454,6 +450,8 @@ export default {
   computed: {
     ...mapGetters(['currentUserIsSuperAdmin']),
     accountCreateUpdateTitle() {
+      if (this.accountOperationFlag === 'copy') return this.$t('CopyToAsset')
+      if (this.accountOperationFlag === 'move') return this.$t('MoveToAsset')
       if (this.addTemplate) {
         return this.$t('AddAccountByTemplate')
       } else if (this.isUpdateAccount) {
@@ -464,6 +462,13 @@ export default {
     }
   },
   watch: {
+    showAddDialog(visible) {
+      if (!visible) {
+        this.accountOperationFlag = null
+        this.isUpdateAccount = false
+        this.addTemplate = false
+      }
+    },
     url(iNew) {
       this.tableConfig['url'] = iNew
       this.headerActions.exportOptions['url'] = iNew.replace(/(.*)accounts/, '$1account-secrets')
@@ -488,8 +493,6 @@ export default {
       Object.assign(this.account, account)
     },
     addAccountSuccess() {
-      this.accountOperationFlag = null
-      this.isUpdateAccount = false
       this.$refs.ListTable.reloadTable()
     },
     async getAssetDetail() {
@@ -520,7 +523,6 @@ export default {
 
       setTimeout(() => {
         this.showAddDialog = false
-        this.accountOperationFlag = null
       }, 800)
 
       setTimeout(() => {

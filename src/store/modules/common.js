@@ -3,6 +3,7 @@ import { optionUrlMeta } from '@/api/common'
 const getDefaultState = () => {
   return {
     isRouterAlive: true,
+    debugDev: false,
     sqlQueryCounter: [],
     showSqlQueryCounter: true,
     confirmDialogVisible: false,
@@ -20,6 +21,9 @@ const mutations = {
   reload: (state) => {
     // 通过切换 key 来强制 router-view 重新渲染，避免使用 v-if 反复销毁/重建根节点导致的 DOM 插入错误
     state.isRouterAlive = !state.isRouterAlive
+  },
+  setDebugDev(state, enabled) {
+    state.debugDev = enabled
   },
   addSQLQueryCounter: (state, { url, count }) => {
     if (count < 5) {
@@ -45,6 +49,13 @@ const actions = {
       return
     }
     let url = resp.config.url
+    // Core only installs SQLCountMiddleware under DEBUG_DEV. Zero is a
+    // valid count. Only refresh the flag from Core settings and metadata.
+    const count = resp.headers['x-jms-sql-count']
+    if (resp.config.method === 'options' || url.startsWith('/api/v1/settings/public/')) {
+      const enabled = count != null
+      if (state.debugDev !== enabled) commit('setDebugDev', enabled)
+    }
     if (url.indexOf('?') > 0) {
       url = url.substring(0, url.indexOf('?'))
     }
@@ -52,8 +63,7 @@ const actions = {
     if (url.endsWith('/')) {
       url = url.substring(0, url.length - 1)
     }
-    let sqlCount = resp.headers['x-jms-sql-count']
-    sqlCount -= 2
+    const sqlCount = count - 2
     if (!sqlCount || sqlCount < 3) {
       return
     }

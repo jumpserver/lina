@@ -9,37 +9,49 @@
       'drawer',
       {
         'drawer__no-footer': !hasFooter,
-        'drawer--custom-header': headerOwner,
+        'drawer--custom-header': headerOwner || !!$slots.heading,
         'drawer--detail': isDetail,
-        'drawer--expanded': expanded,
-        'is-dragging': !!touchResize
+        'drawer--expanded': expanded
       }
     ]"
     :modal="modal"
-    :resizable="resizable && !expanded"
+    :resizable="resizable"
+    :expanded="expanded"
     :size="drawerSize"
     :title="title"
     custom-class="drawer"
     destroy-on-close
     direction="rtl"
-    @pointerdown="startTouchResize"
-    @pointermove="moveTouchResize"
-    @pointerup="finishTouchResize"
-    @pointercancel="finishTouchResize"
-    @lostpointercapture="finishTouchResize"
     @resize-end="handleResizeEnd"
     @update:model-value="handleUpdateModelValue"
   >
     <template #header="{ titleId, titleClass }">
-      <span v-show="!headerOwner" :id="titleId" :class="titleClass" role="heading" aria-level="2">
+      <div
+        v-if="$slots.heading"
+        :id="titleId"
+        class="drawer__header-target"
+        role="heading"
+        aria-level="2"
+      >
+        <slot name="heading" />
+      </div>
+      <span
+        v-else
+        v-show="!headerOwner"
+        :id="titleId"
+        :class="titleClass"
+        role="heading"
+        aria-level="2"
+      >
         {{ title }}
+        <span :id="helpTargetId" class="drawer__title-help" />
       </span>
       <div v-show="headerOwner" :id="headerTargetId" class="drawer__header-target" />
       <button
         v-if="isDetail && resizable"
         class="drawer__expand"
         type="button"
-        :title="expandLabel"
+        v-button-tooltip="expandLabel"
         :aria-label="expandLabel"
         @click="expanded = !expanded"
       >
@@ -66,11 +78,7 @@
 
 <script>
 import { computed } from 'vue'
-import {
-  clampDrawerWidth,
-  getStoredDrawerWidth,
-  useDrawerResize
-} from '@/composables/useDrawerResize'
+import { getStoredDrawerWidth, useDrawerResize } from '@/composables/useDrawerResize'
 import { resolveAsyncComponentCompat } from '@/utils/vue'
 import {
   DRAWER_HEADER_CONTEXT,
@@ -107,6 +115,7 @@ export default {
       ),
       [DRAWER_HEADER_CONTEXT]: {
         targetId: this.headerTargetId,
+        helpTargetId: this.helpTargetId,
         title: computed(() => this.title),
         claim: (owner) => {
           this.headerOwner = owner
@@ -160,10 +169,10 @@ export default {
   data() {
     return {
       expanded: false,
-      touchResize: null,
       formSize: this.size ?? getStoredDrawerWidth(formSizing),
       detailSize: this.size ?? getStoredDrawerWidth(detailSizing),
       headerTargetId: `drawer-header-${this.$.uid}`,
+      helpTargetId: `drawer-title-help-${this.$.uid}`,
       headerOwner: null,
       drawerResize: useDrawerResize(formSizing),
       detailResize: useDrawerResize(detailSizing),
@@ -176,8 +185,6 @@ export default {
       return this.componentProps?.drawerContext?.action === 'detail'
     },
     drawerSize() {
-      if (this.expanded) return '100%'
-      if (this.touchResize?.width != null) return this.touchResize.width
       return this.isDetail ? this.detailSize : this.formSize
     },
     expandLabel() {
@@ -194,59 +201,15 @@ export default {
       this.detailSize = val ?? getStoredDrawerWidth(detailSizing)
     },
     isDetail() {
-      this.touchResize = null
       this.expanded = false
     },
     visible(open) {
-      this.touchResize = null
       if (open) this.expanded = false
     }
   },
   methods: {
     handleUpdateModelValue(val) {
       this.$emit('update:visible', val)
-    },
-    // Element Plus handles the mouse. Capture touch/pen only on its resize edge,
-    // leaving scrolling, selection and controls inside the drawer untouched.
-    startTouchResize(event) {
-      const handle = event.target
-      if (
-        event.pointerType === 'mouse' ||
-        !event.isPrimary ||
-        event.button !== 0 ||
-        this.touchResize ||
-        !handle.classList.contains('el-drawer__dragger') ||
-        handle.parentElement !== event.currentTarget
-      ) {
-        return
-      }
-      event.preventDefault()
-      handle.setPointerCapture(event.pointerId)
-      this.touchResize = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startWidth: event.currentTarget.getBoundingClientRect().width,
-        width: null
-      }
-    },
-    moveTouchResize(event) {
-      const drag = this.touchResize
-      if (!drag || drag.pointerId !== event.pointerId) return
-      const delta = drag.startX - event.clientX
-      if (drag.width === null && Math.abs(delta) < 3) return
-      drag.width = clampDrawerWidth(
-        drag.startWidth + delta,
-        this.isDetail ? detailSizing : formSizing
-      )
-    },
-    finishTouchResize(event) {
-      const drag = this.touchResize
-      if (!drag || drag.pointerId !== event.pointerId) return
-      if (event.type === 'pointerup') {
-        this.moveTouchResize(event)
-        if (drag.width !== null) this.handleResizeEnd(event, drag.width)
-      }
-      this.touchResize = null
     },
     handleResizeEnd(_event, size) {
       if (this.isDetail) this.detailSize = this.detailResize.persistDrawerWidth(size)
@@ -268,35 +231,35 @@ export default {
 </script>
 
 <style lang="scss">
+// Keep the mask in sync with the sliding panel while the detail mounts.
+// Fading the solid backdrop avoids repainting the full viewport on every frame.
+.el-overlay.el-modal-drawer:not(.drawer-layer-nested):has(> .drawer--detail) {
+  &:is(.el-drawer-fade-enter-active, .el-drawer-fade-leave-active) {
+    background-color: transparent;
+    transition-property: opacity;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-color: var(--el-overlay-color-lighter);
+      transition: opacity var(--el-transition-duration);
+    }
+  }
+
+  &:is(.el-drawer-fade-enter-from, .el-drawer-fade-leave-to)::before {
+    opacity: 0;
+  }
+}
+
 .el-drawer.drawer.ltr,
 .el-drawer.drawer.rtl {
   min-width: max(100px, 20vw);
   max-width: min(2000px, 80vw);
 
-  > .el-drawer__dragger {
-    touch-action: none;
-  }
-
   @media (min-width: 720px) and (any-pointer: coarse) {
     max-width: min(2000px, 96vw);
-
-    // Extend into the backdrop so the handle doesn't cover form controls.
-    > .el-drawer__dragger {
-      left: -14px;
-      width: 24px;
-
-      &::before {
-        inset: 50% auto auto 14px;
-        transform: translateY(-50%);
-        height: 40px;
-        border-radius: 2px;
-        background-color: var(--el-border-color-darker);
-      }
-    }
-
-    &.is-dragging > .el-drawer__dragger::before {
-      background-color: var(--el-color-primary);
-    }
   }
 
   &.drawer--detail {
@@ -356,6 +319,11 @@ export default {
     line-height: 1.5;
   }
 
+  .drawer__title-help:not(:empty) {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
   .drawer__expand {
     flex: none;
     display: inline-grid;
@@ -363,20 +331,29 @@ export default {
     margin-inline: 8px 2px;
     width: 32px;
     height: 32px;
+    padding: 0;
     border: 0;
-    border-radius: 4px;
     background: transparent;
-    color: var(--el-text-color-regular);
+    color: var(--el-text-color-secondary);
     font-size: 16px;
     cursor: pointer;
 
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-color-primary);
+    > .el-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--list-corner-radius, 4px);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
+      outline: none;
+    }
+
+    &:is(:hover, :focus-visible, :active) > .el-icon {
+      background-color: var(--el-fill-color);
+    }
+
+    &:active > .el-icon {
+      background-image: var(--button-pressed-overlay);
     }
   }
 

@@ -111,7 +111,7 @@ export default {
                   title: vm.$t('Execute'),
                   name: 'execute',
                   type: 'primary',
-                  order: 1,
+                  primary: true,
                   can: ({ row }) => {
                     return this.$hasPerm('accounts.add_gatheraccountsexecution') && row.is_active
                   },

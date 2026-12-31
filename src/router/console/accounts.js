@@ -23,6 +23,7 @@ export default [
         component: () => import('@/views/accounts/Account/index.vue'),
         meta: {
           title: i18n.t('AssetAccount'),
+          sidebarTabs: 'top',
           showInSearch: true,
           app: 'accounts',
           permissions: ['accounts.view_account']
@@ -32,7 +33,11 @@ export default [
         path: ':id',
         component: () => import('@/views/accounts/Account/AccountDetail/index.vue'),
         name: 'AccountDetail',
-        meta: { title: i18n.t('AssetAccountDetail') },
+        meta: {
+          title: i18n.t('AssetAccountDetail'),
+          activeMenu: '/console/accounts/accounts',
+          activeMenuTab: 'AccountList'
+        },
         hidden: true
       }
     ]
@@ -42,6 +47,8 @@ export default [
     component: empty,
     meta: {
       title: i18n.t('VirtualAccounts'),
+      activeMenu: '/console/accounts/accounts',
+      activeMenuTab: 'VirtualAccountList',
       app: 'accounts',
       permissions: ['accounts.view_virtualaccount']
     },
@@ -54,7 +61,6 @@ export default [
         name: 'VirtualAccountUpdate',
         meta: {
           title: i18n.t('VirtualAccountUpdate'),
-          activeMenu: '/console/accounts/accounts',
           action: 'update'
         },
         hidden: true
@@ -63,10 +69,7 @@ export default [
         path: ':id',
         component: () => import('@/views/accounts/VirtualAccount/VirtualDetail/index.vue'),
         name: 'VirtualAccountDetail',
-        meta: {
-          title: i18n.t('VirtualAccountDetail'),
-          activeMenu: '/console/accounts/accounts'
-        }
+        meta: { title: i18n.t('VirtualAccountDetail') }
       }
     ]
   },

@@ -133,7 +133,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowDown, Check, CircleCheck, Clock, Loading, Lock, View } from '@element-plus/icons-vue'
+import { ArrowDown, CircleCheck, Clock, Loading, Lock, View } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { localizedFieldLabel } from '../../utils/presentation'
 

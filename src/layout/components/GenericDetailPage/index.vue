@@ -75,6 +75,7 @@ import TabPage from '../TabPage'
 import { flashErrorMsg } from '@/utils/request'
 import { getApiPath } from '@/utils/common/index'
 import ActionsGroup from '@/components/Common/ActionsGroup'
+import { orderRowActions } from '@/components/Table/actionMenu'
 import DetailHeading from './DetailHeading.vue'
 import { detailMenuIcon } from './menuIcon'
 import { toSentenceCase } from '@/utils/common/index'
@@ -176,6 +177,7 @@ export default {
   ],
   data() {
     const vm = this
+    const routeName = unref(this.drawerRuntime)?.detailRouteName || getRuntimeRoute(this).name || ''
     const defaultActions = {
       // Delete button
       canDelete: vm.$hasCurrentResAction('delete'),
@@ -183,7 +185,7 @@ export default {
       deleteCallback: function (item) {
         vm.defaultDelete(item)
       },
-      deleteSuccessRoute: String(getRuntimeRoute(this).name || '').replace(/Detail$/, 'List'),
+      deleteSuccessRoute: String(routeName).replace(/Detail$/, 'List'),
       // Update button
       canUpdate: () => {
         return !vm.currentOrgIsRoot && vm.$hasCurrentResAction('change')
@@ -192,7 +194,7 @@ export default {
       updateCallback: function (item) {
         this.defaultUpdate(item)
       },
-      updateRoute: String(getRuntimeRoute(this).name || '').replace(/(Detail|List)$/, 'Update')
+      updateRoute: String(routeName).replace(/(Detail|List)$/, 'Update')
     }
     return {
       defaultActions,
@@ -215,9 +217,7 @@ export default {
         {
           name: 'update',
           title: this.$t('Edit'),
-          type: 'primary',
-          plain: true,
-          icon: 'el-icon-edit',
+          icon: 'action-edit',
           can: this.validActions.canUpdate,
           has: this.validActions.hasUpdate,
           callback: this.validActions.updateCallback.bind(this)
@@ -225,7 +225,8 @@ export default {
         {
           name: 'delete',
           title: this.$t('Delete'),
-          icon: 'el-icon-delete',
+          icon: 'action-delete',
+          type: 'danger',
           can: this.validActions.canDelete,
           has: this.validActions.hasDelete,
           callback: this.validActions.deleteCallback.bind(this)
@@ -249,25 +250,68 @@ export default {
       return this.drawer && !this.inDrawerHeader ? 'headingRightSide' : 'headingActions'
     },
     visiblePageActions() {
-      return this.pageActions.filter((action) =>
+      const actions = this.pageActions.filter((action) =>
         typeof action.has === 'function' ? action.has(action) : (action.has ?? true)
       )
+      const source = unref(this.drawerRuntime)
+      if (!this.drawer || !source?.getRowActions || source.id !== this.object?.id) return actions
+
+      const rowActions = source.getRowActions(this.object)
+      if (!rowActions) return actions
+      const key = (action) => {
+        const name = String(action.name || '').toLowerCase()
+        return name === 'edit' ? 'update' : name
+      }
+      // The detail page owns edit/delete callbacks and confirmation. Respect the row's restrictions.
+      const byName = new Map(rowActions.map((item) => [key(item), item]))
+      const merged = actions
+        .filter((item) => !['update', 'delete'].includes(item.name) || byName.has(item.name))
+        .map((item) => {
+          const rowAction = byName.get(key(item))
+          // A local drawer still has the parent page's route. Its inferred
+          // permissions may describe a different tab or resource.
+          const permission = { update: 'canUpdate', delete: 'canDelete' }[item.name]
+          const useRowPermission = rowAction && permission && this.actions[permission] === undefined
+          const can = useRowPermission
+            ? !rowAction.disabled
+            : typeof item.can === 'function'
+              ? item.can(item)
+              : (item.can ?? true)
+          return {
+            ...item,
+            primary: item.primary || rowAction?.primary,
+            can: rowAction?.disabled ? false : (can ?? false),
+            disabled: rowAction?.disabled || typeof can === 'string' || !can,
+            tip: rowAction?.tip || item.tip
+          }
+        })
+      const seen = new Set([...this.pageActions.map(key), 'detail', 'details'])
+      for (const rowAction of rowActions) {
+        const name = key(rowAction)
+        if (seen.has(name) || !rowAction.callback) continue
+        merged.push({ ...rowAction, can: !rowAction.disabled, divided: false })
+        seen.add(name)
+      }
+      return orderRowActions(merged)
     },
     // Show up to two controls. For three or more actions, keep the first and group the rest.
     primaryActions() {
       const actions = this.visiblePageActions
-      return (actions.length <= 2 ? actions : actions.slice(0, 1)).map((action) =>
-        ['update', 'delete'].includes(action.name) ? { ...action, iconOnly: true } : action
+      return (actions.length <= 2 ? actions : actions.slice(0, 1)).map((action, index) =>
+        action.icon
+          ? {
+              ...action,
+              type: action.type === 'danger' ? 'danger' : '',
+              iconOnly: true,
+              buttonClass: index === 0 ? 'table-action-btn is-lead-action' : 'table-action-btn'
+            }
+          : action
       )
     },
     secondaryActions() {
       const actions = this.visiblePageActions
       if (actions.length <= 2) return []
-      return actions.slice(1).map((action) => ({
-        ...action,
-        plain: false,
-        class: action.name === 'delete' ? 'detail-delete-action' : action.class
-      }))
+      return actions.slice(1)
     },
     moreActionBtn() {
       return {
@@ -275,6 +319,11 @@ export default {
         plain: false,
         title: '',
         name: 'detailMoreActions',
+        icon: 'action-more',
+        buttonClass: 'table-action-btn',
+        popperClass: 'table-row-action-dropdown',
+        placement: 'bottom-end',
+        showArrow: false,
         ariaLabel: this.$t('MoreActions')
       }
     },
@@ -326,6 +375,9 @@ export default {
     }
   },
   watch: {
+    'drawerRuntime.refreshVersion'(version) {
+      if (version && this.drawer && this.hasLoadedObject && !this.detailDisposed) this.getObject()
+    },
     inDrawerHeader: {
       immediate: true,
       handler(value) {
@@ -383,7 +435,8 @@ export default {
         this.emitDrawerAction('reload', 'reload-table')
       } else {
         this.$message.success(this.$tc('DeleteSuccessMsg'))
-        this.$router.push({ name: this.validActions.deleteSuccessRoute })
+        const route = this.validActions.deleteSuccessRoute
+        this.$router.push(typeof route === 'string' ? { name: route } : route)
       }
     },
     defaultDelete() {
@@ -564,9 +617,9 @@ export default {
 }
 
 .header-buttons {
-  --data-actions-gap: 8px;
+  --data-actions-gap: 4px;
 
-  :deep(.el-button.action-item) {
+  :deep(.el-button.action-item:not(.is-icon-only)) {
     min-width: 64px;
     height: 24px;
     padding: 0 8px;
@@ -586,28 +639,5 @@ export default {
   :deep(.action-content .pre-icon + span) {
     margin-left: 0;
   }
-
-  :deep(.el-button.action-item.is-icon-only),
-  :deep(.el-button.more-action) {
-    width: 28px;
-    min-width: 28px;
-    height: 24px;
-    padding: 0;
-    font-size: 15px;
-  }
-
-  :deep(.el-button.delete:not(.is-disabled):is(:hover, :focus-visible)) {
-    --el-button-outline-color: var(--el-color-danger-light-5);
-    color: var(--el-color-danger);
-    border-color: var(--el-color-danger-light-5);
-    background-color: var(--el-color-danger-light-9);
-  }
-}
-</style>
-
-<style lang="scss">
-.action-dropdown .el-dropdown-menu__item.detail-delete-action {
-  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
-  --el-dropdown-menuItem-hover-fill: var(--el-color-danger-light-9);
 }
 </style>

@@ -38,10 +38,6 @@ defineEmits(['change'])
 </script>
 
 <style lang="scss" scoped>
-:global(.permission-count-popper .el-dropdown-menu) {
-  min-width: 168px;
-}
-
 .permission-preview {
   display: flex;
   align-items: flex-start;

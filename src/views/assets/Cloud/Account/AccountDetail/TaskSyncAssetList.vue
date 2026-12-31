@@ -39,7 +39,7 @@ export default {
           'instance_id',
           {
             prop: 'asset_ip',
-            label: this.$t('IP')
+            label: this.$t('assetAddress')
           },
           {
             prop: 'asset_display',

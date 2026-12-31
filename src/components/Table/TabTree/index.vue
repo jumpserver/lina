@@ -37,7 +37,7 @@
                     'is-open': treeViewDropdownVisible,
                     'is-static': !hasMultipleTreeViews
                   }"
-                  :title="activeTreeItem?.title"
+                  v-button-tooltip="!treeViewDropdownVisible && activeTreeItem?.title"
                   class="tree-view-selector"
                   :disabled="!hasMultipleTreeViews"
                   type="button"
@@ -61,9 +61,11 @@
                       v-for="item in tabIndices"
                       :key="item.name"
                       :class="{ 'is-active': item.name === iActiveMenu }"
+                      :aria-current="item.name === iActiveMenu"
                       :command="item.name"
                       :disabled="item.disabled"
                     >
+                      <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
                       <Icon
                         v-if="item.icon"
                         :icon="item.icon"
@@ -72,11 +74,6 @@
                       />
                       <span class="tree-view-menu__label">{{ item.title }}</span>
                       <slot :tab="item.name" name="badge" />
-                      <svg-icon
-                        v-if="item.name === iActiveMenu"
-                        class="x-tree-tools__check"
-                        icon-class="tree-check"
-                      />
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -273,8 +270,12 @@ export default {
       if (this.activeTreeComponentName === 'NodeAssetTree' && setting.showAssets !== false) {
         panel.assetAddressPreferenceKey = `jms.tree.asset-address.${key}`
       }
-      if (setting.showMenuButton || setting.showDragHandle) {
-        panel.nodeActionsPreferenceKey = `jms.tree.node-actions.${key}`
+      if (setting.showDragHandle) {
+        panel.dragHandlePreferenceKey = `jms.tree.drag-handle.${key}`
+        panel.moveConfirmationPreferenceKey = `jms.tree.move-confirmation.${key}`
+      }
+      if (setting.showMenuButton) {
+        panel.menuButtonPreferenceKey = `jms.tree.menu-button.${key}`
       }
       return panel
     },

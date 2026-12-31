@@ -18,10 +18,28 @@
         </template>
       </el-result>
       <router-view v-else :key="isRouterAlive" />
+      <!-- Subscribe after startup has loaded the authenticated settings. -->
+      <template v-if="$route.matched.length">
+        <Announcement
+          :trigger-target="notificationTargets.announcement"
+          :blocked="sessionBlocked"
+        />
+        <SiteMessages :trigger-target="notificationTargets.messages" />
+      </template>
     </div>
     <WebScreenLock />
   </div>
 </template>
+
+<script setup>
+import { provide, shallowReactive } from 'vue'
+import Announcement from '@/components/Widgets/Announcement'
+import SiteMessages from '@/layout/components/NavHeader/SiteMessages.vue'
+
+// Route changes can replace the header. Keep one dialog and one connection per tab.
+const notificationTargets = shallowReactive({ announcement: null, messages: null })
+provide('notificationTargets', notificationTargets)
+</script>
 
 <script>
 import { markRaw } from 'vue'

@@ -5,7 +5,7 @@
       ref="triggerButton"
       :aria-label="buttonTitle"
       :class="{ 'is-active': popoverVisible || selectedNode !== null }"
-      :title="$hideButtonTooltips ? undefined : buttonTitle"
+      v-button-tooltip="!popoverVisible && buttonTitle"
       class="node-search__button table-tool-button"
       size="small"
       @keydown.up="navigateOpenTree"
@@ -64,16 +64,6 @@
         </TabTree>
       </div>
     </el-popover>
-
-    <el-tooltip
-      :content="buttonTitle"
-      :disabled="$hideButtonTooltips || popoverVisible || !triggerElement"
-      :show-after="200"
-      :virtual-ref="triggerElement"
-      placement="top"
-      popper-class="node-search-tooltip"
-      virtual-triggering
-    />
   </span>
 </template>
 
@@ -340,6 +330,9 @@ export default {
       return this.$nextTick()
     },
     handlePopoverAfterEnter() {
+      if (!this.popoverInstant && this.popoverVisible) {
+        this.$refs.nodeTree?.getTree()?.focusSearchInput()
+      }
       this.popoverInstant = false
     },
     navigateOpenTree(event) {
@@ -365,23 +358,25 @@ export default {
       }
       if (treeType === 'asset') {
         dataSourceDefinitions.children = (payload) => this.loadAssetTreeChildren(payload)
-        dataSourceDefinitions.search = ({ keyword, signal }) =>
+        dataSourceDefinitions.search = ({ keyword, limit, signal }) =>
           this.$axios.get(NODE_ASSET_SEARCH_URL, {
             params: {
+              limit,
               search: keyword,
               target: 'node'
             },
             signal
           })
       } else {
-        dataSourceDefinitions.search = ({ keyword, signal }) =>
+        dataSourceDefinitions.search = ({ keyword, limit, signal }) =>
           this.$axios.get(typeTreeStructureUrl(this.typeTreeUrl), {
             params: {
               ...this.getQueryParams(),
               ...(typeTreeStructureUrl(this.typeTreeUrl) !== this.typeTreeUrl
                 ? { count_resource: 'none' }
                 : {}),
-              search: keyword
+              search: keyword,
+              limit
             },
             signal
           })
@@ -471,17 +466,13 @@ export default {
         query: this.getFilterQuery(this.selectedTreeType, this.selectedNode)
       }
     },
-    async applySelectionSnapshot(snapshot) {
-      if (!snapshot?.treeType || !snapshot?.treeKey) {
-        this.clearSelection()
-        return
-      }
-      await this.loadTree(snapshot.treeType)
-      const node = this.findTreeNode(this.treeState[snapshot.treeType]?.data, snapshot.treeKey)
-      if (!node) {
-        this.clearSelection()
-        return
-      }
+    async resolveSelectionSnapshot(snapshot) {
+      if (!['asset', 'type'].includes(snapshot?.treeType) || !snapshot.treeKey) return
+      const nodes = await this.loadTree(snapshot.treeType)
+      return this.findTreeNode(nodes, snapshot.treeKey)
+    },
+    async applySelectionSnapshot(snapshot, node) {
+      if (!node) return this.clearSelection()
       const treeKey = this.getTreeKey(node)
       this.selectedNode = node
       this.selectedNodePath =
@@ -490,7 +481,7 @@ export default {
       this.selectedTreeType = snapshot.treeType
       await this.$nextTick()
       this.syncTreeSelection()
-      const query = snapshot.query || this.getFilterQuery(snapshot.treeType, node)
+      const query = this.getFilterQuery(snapshot.treeType, node)
       this.$emit('nodeSearch', query, this.getSelectionSnapshot())
     },
     getTreeKey(node) {
@@ -834,7 +825,8 @@ export default {
 }
 
 .node-search-popper.el-popper {
-  --node-search-border-radius: 8px;
+  --x-tree-body-inline-padding: var(--dropdown-inset);
+  --node-search-border-radius: var(--dropdown-panel-radius);
 
   max-width: calc(100vw - 24px);
   padding: 0;
@@ -853,8 +845,18 @@ export default {
     justify-content: space-between;
     gap: 12px;
     min-height: 38px;
-    padding: 8px 12px;
+    margin-inline: var(--x-tree-body-inline-padding);
+    padding: 8px calc(12px - var(--x-tree-body-inline-padding));
     border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  .tree-toolbar:not(.has-header-search) {
+    margin-inline: var(--x-tree-body-inline-padding);
+    padding-inline: 0 2px;
+  }
+
+  .tree-search-row {
+    padding-inline: var(--x-tree-body-inline-padding);
   }
 
   .node-search-panel__title {
@@ -877,6 +879,8 @@ export default {
   }
 
   .node-search-panel__tree-switcher > .tree-panel > .x-tree > .x-tree__body {
+    // Only the inner viewport should scroll when focusing a virtual tree row.
+    overflow: clip;
     border-radius: 0 0 var(--node-search-border-radius) var(--node-search-border-radius);
   }
 
@@ -893,12 +897,5 @@ export default {
     height: 100%;
     margin-right: 2px;
   }
-}
-
-.node-search-tooltip.el-popper {
-  max-width: min(320px, calc(100vw - 24px));
-  line-height: 18px;
-  overflow-wrap: anywhere;
-  white-space: normal;
 }
 </style>

@@ -22,7 +22,7 @@
           {{ formatScope(selectedExecution.scope) }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('Duration')">
-          {{ formatDuration(selectedExecution.duration) }}
+          {{ formatDurationColumn(selectedExecution) }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('StartTime')">
           {{ formatDate(selectedExecution.date_start) }}
@@ -49,6 +49,14 @@
           {{ item.region }}: {{ formatBusinessReason(item, item.message) }}
         </div>
       </el-alert>
+      <el-alert
+        v-if="tagWarning"
+        :title="tagWarning"
+        :closable="false"
+        type="warning"
+        show-icon
+        class="region-summary"
+      />
       <GenericListTable
         class="execution-item-table"
         :table-metadata-provider="getExecutionItemMetadata"
@@ -60,17 +68,21 @@
 </template>
 
 <script lang="jsx">
+import { formatDurationColumn } from '@/utils/common/duration'
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import GenericListTable from '@/layout/components/GenericListTable/index'
 import Dialog from '@/components/Dialog/index.vue'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
 import OverflowTooltipFormatter from '@/components/Table/TableFormatters/OverflowTooltipFormatter.vue'
+import TriggerFormatter from '@/components/Table/TableFormatters/TriggerFormatter.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
-import { CLOUD_SYNC_ACTIONS } from '@/views/assets/Cloud/syncStatus'
+import { CLOUD_SYNC_ACTIONS, formatCloudTagWarning } from '@/views/assets/Cloud/syncStatus'
 
 const DIFF_FIELD_I18N_KEYS = Object.freeze({
   name: 'Name',
-  address: 'Address',
+  address: 'AssetPrimaryAddress',
+  extra_addresses: 'AssetSecondaryAddresses',
   platform_id: 'Platform',
   zone_id: 'Zone',
   node_ids: 'Nodes',
@@ -201,7 +213,10 @@ export default {
           {
             prop: 'trigger',
             label: this.$t('TriggerMode'),
-            formatter: (row) => this.formatTrigger(row.trigger)
+            formatter: TriggerFormatter,
+            formatterArgs: {
+              getText: ({ cellValue }) => this.formatTrigger(cellValue)
+            }
           },
           {
             prop: 'scope',
@@ -274,7 +289,8 @@ export default {
           {
             prop: 'duration',
             label: this.$t('Duration'),
-            formatter: (row) => this.formatDuration(row.duration)
+            minWidth: '135px',
+            formatter: formatDurationColumn
           },
           {
             prop: 'actions',
@@ -291,6 +307,7 @@ export default {
               extraActions: [
                 {
                   name: 'Details',
+                  icon: 'action-record',
                   title: this.$t('Details'),
                   type: 'primary',
                   callback: ({ row }) => {
@@ -298,8 +315,8 @@ export default {
                   }
                 },
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'log',
+                  title: this.$t('Log'),
                   type: 'primary',
                   callback: function (val) {
                     openTaskPage(val.row.id)
@@ -310,6 +327,11 @@ export default {
           }
         ]
       }
+    }
+  },
+  computed: {
+    tagWarning() {
+      return formatCloudTagWarning(this.selectedExecution?.summary, this.$t).detail
     }
   },
   methods: {
@@ -374,11 +396,7 @@ export default {
     formatDate(value) {
       return toSafeLocalDateStr(value)
     },
-    formatDuration(seconds) {
-      if (!seconds) return '-'
-      if (seconds < 60) return `${seconds.toFixed(1)}s`
-      return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`
-    },
+    formatDurationColumn,
     formatScope(scope) {
       if (!scope) return '-'
       const regions = scope.regions?.join(', ') || '-'
@@ -396,7 +414,8 @@ export default {
       }
       return this.$t(labels[status] || 'Unknown')
     },
-    stringifyDiffValue(value) {
+    stringifyDiffValue(value, field) {
+      if (field === 'extra_addresses') return formatExtraAddresses(value, this.$t)
       if (value === null || value === undefined || value === '') return '-'
       return typeof value === 'object' ? JSON.stringify(value) : String(value)
     },
@@ -408,15 +427,21 @@ export default {
       if (!row.changed_fields?.length) return '-'
       return (
         <div class="field-diff">
-          {row.changed_fields.map((field) => (
-            <div key={field}>
-              <strong>{this.translateDiffFieldName(field)}</strong>
-              {': '}
-              {this.stringifyDiffValue(row.before?.[field])}
-              {' → '}
-              {this.stringifyDiffValue(row.after?.[field])}
-            </div>
-          ))}
+          {row.changed_fields.map((field) => {
+            // Cloud tag snapshots contain only internal fingerprints.
+            if (field === 'cloud_tags') {
+              return <div key={field}>{this.$t('CloudTagsUpdated')}</div>
+            }
+            return (
+              <div key={field}>
+                <strong>{this.translateDiffFieldName(field)}</strong>
+                {': '}
+                {this.stringifyDiffValue(row.before?.[field], field)}
+                {' → '}
+                {this.stringifyDiffValue(row.after?.[field], field)}
+              </div>
+            )
+          })}
         </div>
       )
     },
@@ -438,6 +463,11 @@ export default {
 
 .execution-item-table {
   margin-bottom: 0;
+
+  :deep(.el-table__body td.el-table__cell .cell .field-diff *) {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
 }
 </style>
 

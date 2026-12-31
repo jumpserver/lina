@@ -120,9 +120,12 @@
       </el-form>
     </div>
     <template #footer>
-      <el-button :disabled="sending" @click="shown = false">{{
-        $t(hasResults ? 'Close' : 'Cancel')
-      }}</el-button>
+      <el-button
+        :class="{ 'dialog-cancel-action': !hasResults }"
+        :disabled="sending"
+        @click="shown = false"
+        >{{ $t(hasResults ? 'Close' : 'Cancel') }}</el-button
+      >
       <el-button
         v-if="pendingEntries.length"
         type="primary"

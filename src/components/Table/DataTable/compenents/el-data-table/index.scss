@@ -40,29 +40,48 @@
   }
 
   :deep(.el-table__header thead > tr > th.el-table__cell),
+  :deep(.el-table--layout-auto .el-table__body > .el-table__body-header > tr::after),
   :deep(.el-table__body-header > tr > th.el-table__cell) {
     background-color: var(--list-table-header-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row--striped > td.el-table__cell) {
+  // Element Plus normally drops this border as soon as the table scrolls.
+  :deep(.el-table .el-table__cell.is-pinned-column.is-last-column) {
+    border-right: var(--el-table-border);
+
+    &.is-column-resizable-header::after {
+      right: -1px;
+    }
+  }
+
+  // Paint the row once. Sticky cells and the trailing spacer inherit that same
+  // opaque color without waiting for Element Plus's delayed hover-row class.
+  :deep(.el-table__body tr.el-table__row > td.el-table__cell:not(.hover-cell)) {
+    background-color: inherit;
+    transition: none;
+  }
+
+  :deep(.el-table__body tr.el-table__row--striped) {
     background-color: var(--list-table-stripe-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.hover-row > td.el-table__cell) {
+  :deep(.el-table__body tr.el-table__row:is(:hover, .hover-fixed-row)) {
     background-color: var(--list-table-row-hover-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row.selected-row > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row > td.el-table__cell) {
+  :deep(.el-table__body tr.el-table__row:is(.selected-row, .current-row)) {
     background-color: var(--list-table-selected-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row.selected-row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.selected-row.hover-row > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row.hover-row > td.el-table__cell) {
+  :deep(
+    .el-table__body tr.el-table__row:is(.selected-row, .current-row):is(:hover, .hover-fixed-row)
+  ) {
     background-color: var(--list-table-selected-hover-bg-color);
+  }
+
+  // Keep a full-size connect button within a standard 40px row.
+  :deep(td.el-table__cell:has(.action-connect)) {
+    padding-block: 3px;
   }
 
   :deep(.el-table__body-wrapper > .el-scrollbar) {
@@ -135,7 +154,8 @@
     }
   }
 
-  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child > .cell) {
+  // Keep the action header and button group centered when the scrollbar appears.
+  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child:not(.action-column) > .cell) {
     padding-right: 20px;
   }
 
@@ -213,6 +233,35 @@
   min-width: 0;
   min-height: 0;
   background-color: var(--el-bg-color, #fff);
+
+  &.is-loading-rows {
+    height: var(--el-data-table-content-height);
+    overflow: hidden;
+
+    > .el-data-table__body {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .table-skeleton {
+      position: absolute;
+      inset: var(--skeleton-header-height) 0 0;
+      z-index: 4;
+      border: 0;
+    }
+
+    // A row refresh leaves the complete header and its open filter menu in place.
+    :deep(.el-table__body > tbody),
+    :deep(.el-table__empty-block),
+    :deep(.el-scrollbar__bar),
+    :deep(.el-table__footer-wrapper) {
+      visibility: hidden;
+    }
+    :deep(.el-table__body-wrapper .el-scrollbar__wrap) {
+      overflow-y: hidden;
+    }
+  }
 
   &.is-empty {
     :deep(.el-table__body-wrapper .el-scrollbar__view),
@@ -296,6 +345,10 @@ html.dark .el-data-table__surface {
     border: 1px solid var(--panel-border-color, var(--el-border-color));
     border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
+
+    &.is-loading-rows.is-initial-load {
+      --el-data-table-horizontal-scrollbar-height: 0px;
+    }
   }
 
   > .el-data-table__surface > .el-data-table__body {

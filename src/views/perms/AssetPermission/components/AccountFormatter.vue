@@ -4,8 +4,8 @@
       <el-radio-group v-model="realRadioSelected" @change="handleRadioChanged">
         <el-radio v-for="i in iRealChoices" :key="i.label" :disabled="i.disabled" :value="i.value">
           {{ i.label }}
-          <el-tooltip v-if="i.tip" :content="i.tip" :show-after="500" placement="top">
-            <i class="fa fa-question-circle-o" />
+          <el-tooltip v-if="i.tip" :content="$tooltipText(i.tip)">
+            <svg-icon icon-class="nav-help" />
           </el-tooltip>
         </el-radio>
       </el-radio-group>
@@ -51,8 +51,8 @@
             :value="i.value"
           >
             {{ i.label }}
-            <el-tooltip :content="i.tip" :show-after="500" placement="top">
-              <i class="fa fa-question-circle-o" />
+            <el-tooltip :content="$tooltipText(i.tip)">
+              <svg-icon icon-class="nav-help" />
             </el-tooltip>
           </el-option>
         </el-select>

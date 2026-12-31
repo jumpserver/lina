@@ -57,7 +57,7 @@ Lina 不能独立运行，需要可访问的 JumpServer API 服务器。Lina 随
 
 ### 前置条件
 
-- Node.js `24.x` 和 Yarn `4.13.0`（通过 Corepack 启用）
+- Node.js `24.x` 和 Yarn `4.19.0`（通过 Corepack 启用）
 - 一个正在运行、且开发服务器可以访问的 JumpServer API 服务器
 - 可选：使用相关功能时需要可访问的终端与 AI 服务（KoKo、Luna、Kael）
 

@@ -2,17 +2,14 @@
   <details class="web-script-example">
     <summary>{{ $t('WebScriptExampleTitle') }}</summary>
     <p>{{ $t('WebScriptExampleHelp') }}</p>
-    <el-button text type="primary" native-type="button" @click="copy(example)">
-      <el-icon><CopyDocument /></el-icon>
+    <CopyButton as="el-button" text type="primary" native-type="button" :value="example">
       {{ $t('Copy') }}
-    </el-button>
+    </CopyButton>
     <pre><code>{{ example }}</code></pre>
   </details>
 </template>
 
 <script>
-import { copy } from '@/utils/common/index'
-
 const example = JSON.stringify(
   [
     { step: 1, command: 'type', target: 'id=username', value: '{USERNAME}' },
@@ -29,8 +26,7 @@ export default {
   name: 'WebScriptExample',
   data() {
     return { example }
-  },
-  methods: { copy }
+  }
 }
 </script>
 

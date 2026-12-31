@@ -18,3 +18,8 @@ export function getAssetUrl(path) {
 export function getAssetUrlOr(path, fallbackPath) {
   return getAssetUrl(path) || getAssetUrl(fallbackPath)
 }
+
+export function getAuthLogo(provider) {
+  const extension = provider === 'wecom' ? 'png' : 'svg'
+  return getAssetUrl(`img/auth/${provider}_logo.${extension}`)
+}

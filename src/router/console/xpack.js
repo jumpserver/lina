@@ -19,7 +19,8 @@ const clouds = {
       component: () => import('@/views/assets/Cloud'),
       hidden: true,
       meta: {
-        title: i18n.t('CloudSync')
+        title: i18n.t('CloudSync'),
+        sidebarTabIcon: 'tree-cloud'
       }
     },
     {

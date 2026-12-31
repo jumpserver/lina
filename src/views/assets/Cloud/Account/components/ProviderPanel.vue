@@ -15,7 +15,9 @@
       </div>
     </div>
     <div class="buttons">
-      <el-button size="small" @click="handleCancel">{{ $tc('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" size="small" @click="handleCancel">{{
+        $tc('Cancel')
+      }}</el-button>
       <el-button size="small" type="primary" @click="handleNext">
         {{ $tc('Next') }}
       </el-button>

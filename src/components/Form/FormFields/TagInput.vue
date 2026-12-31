@@ -38,9 +38,16 @@
     >
       <i :class="[isCheckShowPassword ? 'fa-eye-slash' : 'fa-eye']" class="fa" />
     </span>
-    <span v-if="!disabled && filterTags.length > 0" class="clear-icon" @click="handleClearAll">
-      <el-icon :title="$t('Clear')"><CircleClose /></el-icon>
-    </span>
+    <button
+      v-if="!disabled && filterTags.length > 0"
+      v-button-tooltip="$t('Clear')"
+      type="button"
+      class="clear-icon"
+      :aria-label="$t('Clear')"
+      @click="handleClearAll"
+    >
+      <el-icon><CircleClose /></el-icon>
+    </button>
   </div>
 </template>
 
@@ -360,7 +367,10 @@ export default {
 
 .clear-icon {
   display: inherit;
-  padding-right: 6px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   cursor: pointer;
   color: #c0c4cc;
 

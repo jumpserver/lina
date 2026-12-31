@@ -1,4 +1,5 @@
 import { getCategoryTypes as apiGetCategoryTypes } from '@/api/asset'
+import { orderPlatformOptions } from '@/utils/jms/platformOrder'
 import request from '@/utils/request'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 
@@ -16,12 +17,18 @@ const state = {
   assetCategoriesDropdown: [],
   assetCategoriesCascader: [],
   platforms: [],
-  platformGetting: false,
   recentPlatformIds: getRecentPlatforms()
 }
 
 let categoryRequest = null
-let isFetchingPlatforms = false
+let platformRequest = null
+
+const getters = {
+  recentPlatforms(state) {
+    const platforms = new Map(state.platforms.map((item) => [String(item.id), item]))
+    return state.recentPlatformIds.map((id) => platforms.get(String(id))).filter(Boolean)
+  }
+}
 
 const mutations = {
   SET_CATEGORIES: (state, categories) => {
@@ -68,46 +75,32 @@ const actions = {
     }
     return categoryRequest
   },
-  getPlatforms({ commit, dispatch, state }) {
-    return new Promise((resolve, reject) => {
-      if (state.platforms.length > 0) {
-        // 如果已有数据，直接返回
-        resolve(state.platforms)
-        return
-      }
-
-      if (isFetchingPlatforms) {
-        // 如果正在请求中，等待之前的请求完成后再返回
-        const checkInterval = setInterval(() => {
-          if (!isFetchingPlatforms) {
-            clearInterval(checkInterval)
-            resolve(state.platforms)
-          }
-        }, 50)
-        return
-      }
-
-      // 设置标志位，表示正在请求中
-      isFetchingPlatforms = true
-
-      request
-        .get('/api/v1/assets/platforms/')
+  getPlatforms({ state }, { silent = false } = {}) {
+    if (state.platforms.length) return state.platforms
+    if (!platformRequest) {
+      // The create menu, picker and column filter share one catalogue request.
+      const pending = request
+        .get('/api/v1/assets/platforms/', { disableFlashErrorMsg: silent })
         .then((data) => {
-          state.platforms = data
-          isFetchingPlatforms = false // 请求完成，重置标志位
-          resolve(data)
+          const platforms = orderPlatformOptions(data)
+          if (platformRequest === pending) state.platforms = platforms
+          return platforms
         })
-        .catch((error) => {
-          isFetchingPlatforms = false // 请求失败也要重置标志位
-          reject(error)
+        .finally(() => {
+          if (platformRequest === pending) platformRequest = null
         })
-    })
+      platformRequest = pending
+    }
+    return platformRequest
   },
-  cleanPlatforms({ commit, dispatch, state }) {
+  cleanPlatforms({ state }) {
+    platformRequest = null
     state.platforms = []
   },
   addToRecentPlatforms({ commit, display, state }, platform) {
-    const recentPlatformIds = state.recentPlatformIds.filter((i) => i !== platform.id)
+    const recentPlatformIds = state.recentPlatformIds.filter(
+      (id) => String(id) !== String(platform.id)
+    )
     recentPlatformIds.unshift(platform.id)
     if (recentPlatformIds.length > 8) {
       recentPlatformIds.pop()
@@ -115,24 +108,16 @@ const actions = {
     state.recentPlatformIds = [...recentPlatformIds]
     localStorage.setItem('recentPlatforms', JSON.stringify(recentPlatformIds))
   },
-  getRecentPlatforms({ commit, dispatch, state }) {
-    const recentPlatformIds = state.recentPlatformIds
-    return new Promise((resolve) => {
-      dispatch('getPlatforms').then((platforms) => {
-        const platformsMap = {}
-        platforms.forEach((p) => {
-          platformsMap[p.id] = p
-        })
-        const recentPlatforms = recentPlatformIds.map((id) => platformsMap[id]).filter((p) => p)
-        resolve(recentPlatforms)
-      })
-    })
+  async getRecentPlatforms({ dispatch, getters }) {
+    await dispatch('getPlatforms')
+    return getters.recentPlatforms
   }
 }
 
 export default {
   namespaced: true,
   state,
+  getters,
   mutations,
   actions
 }

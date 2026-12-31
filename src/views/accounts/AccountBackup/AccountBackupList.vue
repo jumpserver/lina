@@ -85,7 +85,7 @@ export default {
               extraActions: [
                 {
                   title: vm.$t('Execute'),
-                  order: 1,
+                  primary: true,
                   name: 'execute',
                   type: 'primary',
                   can: ({ row }) => {

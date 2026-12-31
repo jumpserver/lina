@@ -1,4 +1,5 @@
 @use './mixin';
+@use './dropdown-menu' as dropdown;
 @use './variables' as *;
 //@import './transition.scss';
 @use './sidebar';
@@ -7,6 +8,11 @@
 @use './page-card-layout';
 @use './list-layout';
 @use './compact-loading';
+
+:root {
+  --dropdown-inset: #{dropdown.$padding-x};
+  --dropdown-panel-radius: 8px;
+}
 
 body {
   min-height: 100%;
@@ -32,14 +38,59 @@ label {
 
 html {
   --dialog-corner-radius: 4px;
+  // Match the Element Plus submenu collapse (e.g. Access Control).
+  --panel-slide: var(--el-transition-duration, 300ms) ease-in-out;
+  --page-heading-height: 50px;
+  --page-heading-font-size: 16px;
+  --page-heading-font-weight: 500;
+  --page-heading-title-color: #000;
+  // Plain page titles and regular tabs share the same navigation text.
+  --page-nav-font-size: 14px;
+  --page-nav-font-weight: 400;
+  --page-nav-text-color: color-mix(
+    in srgb,
+    var(--el-text-color-primary) 75%,
+    var(--el-text-color-regular)
+  );
+  --page-title-icon-size: 16px;
+  --page-heading-icon-size: 16px;
+  --page-heading-icon-inset: 10px;
+  --page-heading-icon-gap: 8px;
+  --page-heading-icon-color: color-mix(
+    in srgb,
+    var(--el-text-color-regular) 55%,
+    var(--el-text-color-primary, #303133)
+  );
   --page-heading-hover-bg: #f4f4f4;
+  --table-row-action-size: 28px;
+  --table-action-hover-bg: #edf0f4;
+  --table-action-fill: 10%;
+  --table-action-edge: 20%;
+  --table-action-hover-tint: 6%;
+  --table-action-pressed-tint: 15%;
+  --dropdown-hover-bg: var(--sidebar-hover-bg);
+  --dropdown-pressed-bg: rgb(128 128 128 / 22%);
+  --button-pressed-overlay: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+  --solid-primary-bg: var(--el-color-primary);
+  --solid-primary-text: #fff;
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
   color-scheme: light dark;
 
+  @supports not (color: color-mix(in srgb, black, white)) {
+    --page-heading-icon-color: var(--el-text-color-regular);
+    --page-nav-text-color: var(--el-text-color-regular);
+  }
+
   &.dark {
+    --page-heading-title-color: #fff;
+    --page-nav-text-color: var(--page-heading-icon-color);
     --page-heading-hover-bg: var(--el-fill-color-light);
+    --table-action-hover-bg: #35383f;
+    --table-action-fill: 14%;
+    --table-action-edge: 26%;
+    --solid-primary-bg: var(--color-primary-light-1);
   }
 }
 
@@ -234,6 +285,138 @@ textarea {
   padding: 20px;
 }
 
+// ECharts mounts the empty element before the first hover.
+.lina-chart-tooltip:not(:empty) {
+  animation: chart-tooltip-reveal 0s var(--tooltip-show-delay) backwards;
+}
+
+@keyframes chart-tooltip-reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+// Compact popups can show action hints outside their borders.
+.button-tooltip,
+.el-popper.is-dark.table-overflow-tooltip {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: #252a30;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: text;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.el-popper.is-dark.table-overflow-tooltip {
+  max-width: min(360px, calc(100vw - 12px));
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.button-tooltip {
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(360px, var(--tooltip-width, 100vw));
+  max-height: var(--tooltip-height, 100vh);
+
+  > span {
+    display: block;
+    max-height: calc(var(--tooltip-height, 100vh) - 10px);
+    overflow: auto;
+    scrollbar-width: thin;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  > span > kbd {
+    @include mixin.shortcut-hint;
+    vertical-align: top;
+    margin-inline-start: 8px;
+  }
+
+  > .button-tooltip__details {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: 2px 8px;
+
+    > span:nth-child(odd) {
+      grid-column: 1;
+      opacity: 0.72;
+      font-size: 11px;
+    }
+
+    // Keep both captions flush against the same separator column.
+    &:has(> .has-prefix) {
+      column-gap: 4px;
+    }
+
+    > span:has(+ .has-prefix) {
+      white-space: nowrap;
+      text-align: end;
+    }
+
+    // Keep a leading separator out of the text's wrapping column.
+    .has-prefix {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: inherit;
+      align-items: start;
+    }
+
+    .button-tooltip__suffix {
+      display: inline-block;
+      white-space: nowrap;
+    }
+  }
+
+  &[popover] {
+    margin: 0;
+    border: 0;
+    right: auto;
+    bottom: auto;
+    overflow: visible;
+  }
+
+  // Cover the 4px gap so the pointer can travel slowly onto the text.
+  &::before {
+    content: '';
+    position: absolute;
+  }
+  &[data-side='bottom']::before {
+    inset: -4px 0 100%;
+  }
+  &[data-side='top']::before {
+    inset: 100% 0 -4px;
+  }
+  &[data-side='right']::before {
+    inset: 0 100% 0 -4px;
+  }
+  &[data-side='left']::before {
+    inset: 0 -4px 0 100%;
+  }
+
+  html.dark & {
+    background: var(--el-text-color-primary);
+    color: var(--el-bg-color);
+  }
+}
+
 // 文字提示相关
 .el-tooltip__popper.is-light {
   background-color: var(--el-fill-color-light, #ebeef5) !important;
@@ -282,7 +465,7 @@ input[type='file'] {
 }
 
 .el-pagination {
-  --el-pagination-border-radius: var(--list-compact-radius, 3px);
+  --el-pagination-border-radius: var(--list-corner-radius, 4px);
   overflow: auto;
 
   .el-pagination__sizes .el-select__wrapper {
@@ -290,16 +473,43 @@ input[type='file'] {
   }
 }
 
+// Target the panel and its painted surface, keeping controls and menu items at 4px.
+.el-popper:is(
+  .el-dropdown__popper,
+  .el-select__popper,
+  .el-autocomplete__popper,
+  .el-cascader__dropdown,
+  .el-picker__popper,
+  .el-color-picker__panel,
+  .el-mention__popper,
+  .el-table-filter,
+  .dropdown-panel
+) {
+  --el-popper-border-radius: var(--dropdown-panel-radius);
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-dropdown__popper .el-dropdown-menu,
+.el-select__popper .el-select-dropdown,
+.el-autocomplete__popper .el-autocomplete-suggestion,
+.el-picker__popper .el-time-panel {
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-popper.el-cascader__dropdown,
+.el-cascader__dropdown .el-cascader-panel {
+  --el-cascader-menu-radius: var(--dropdown-panel-radius);
+}
+
 .el-popper.list-page-size-options {
   --page-size-option-height: 26px;
-  border-radius: 6px;
 
   @media (any-pointer: coarse) {
     --page-size-option-height: 32px;
   }
 
   .el-select-dropdown__list {
-    padding: 4px;
+    padding: 4px var(--dropdown-inset);
   }
 
   .el-select-dropdown__item {
@@ -307,14 +517,14 @@ input[type='file'] {
     line-height: var(--page-size-option-height);
     padding-inline: 8px;
     font-size: var(--table-pagination-font-size);
-    border-radius: var(--list-compact-radius, 3px);
-
-    &.is-selected {
-      font-weight: 400;
-      color: color-mix(in srgb, var(--el-color-primary) 55%, var(--el-text-color-primary));
-      background-color: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-bg-color-overlay));
-    }
   }
+}
+
+.el-popper:is(.list-page-size-options, .settings-page-size-options)
+  .el-select-dropdown__item.is-selected:not(.is-disabled) {
+  color: var(--el-text-color-regular);
+  font-weight: 400;
+  background-color: var(--dropdown-item-bg);
 }
 
 // Only dropdown panels share the slim scrollbar. Table and tree viewports keep their own sizes.
@@ -337,11 +547,16 @@ input[type='file'] {
   }
 }
 
-// These menus scroll natively instead of using ElScrollbar.
+// Native scrolling menus and resource pickers share the same slim thumb.
+.switch-org .org-choices,
 .el-table-filter,
 .search-history-menu,
+.condition-bar__items,
 .column-settings__list,
+.table-info-popover__body,
+.account-info-popover .detail-content,
 .label-filter__list,
+.label-resources .resource-group__options,
 .x-tree-context-menu,
 .platform-icon-grid,
 .settings-color-picker-panel {
@@ -368,6 +583,8 @@ input[type='file'] {
 }
 
 .el-table-filter.el-popper {
+  @include dropdown.colors;
+  --el-dropdown-menuItem-hover-color: var(--dropdown-text-color);
   --el-transition-fade-linear: opacity 70ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
@@ -379,87 +596,214 @@ input[type='file'] {
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--el-border-color-light);
-  border-radius: var(--list-corner-radius, 4px);
   background: var(--el-bg-color-overlay);
   box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
 
   .el-table-filter__list {
     min-width: 120px;
-    padding: 6px 4px;
+    padding: 6px var(--dropdown-inset);
+  }
+
+  .el-table-filter__checkbox-group {
+    padding-inline: var(--dropdown-inset);
+
+    .el-checkbox {
+      margin-inline: 0;
+      padding-inline: calc(15px - var(--dropdown-inset));
+    }
+  }
+
+  .el-table-filter__bottom {
+    margin-inline: var(--dropdown-inset);
+    padding-inline: calc(15px - var(--dropdown-inset));
   }
 
   .el-table-filter__list-item {
-    position: relative;
     display: flex;
+    justify-content: flex-start;
+    text-align: start;
     align-items: center;
+    gap: 10px;
     min-height: 32px;
-    padding-block: 6px;
-    padding-inline: 10px 34px;
-    border-radius: var(--list-corner-radius, 4px);
-    color: var(--el-text-color-regular);
+    padding: 6px 10px;
+    color: var(--dropdown-text-color);
     background: transparent;
-    font-size: 12px;
+    font-family: dropdown.$font-family;
+    font-size: dropdown.$font-size;
+    font-weight: 400;
     line-height: 1.5;
     white-space: normal;
     overflow-wrap: anywhere;
 
-    &.is-active {
-      color: var(--el-color-primary);
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline-end: 8px;
-        width: 16px;
-        height: 16px;
-        background: currentColor;
-        mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
-      }
+    .option-icon {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      color: var(--el-text-color-secondary);
+      object-fit: contain;
     }
 
-    &:is(:hover, :focus-visible) {
-      background-color: var(--page-heading-hover-bg);
+    &::after {
+      content: '';
+      flex: 0 0 16px;
+      height: 16px;
+      margin-inline-start: auto;
     }
+
+    &.is-active::after {
+      @include mixin.check-mark;
+    }
+
+    &:is(:hover, :focus-visible, :active) {
+      background-color: var(--dropdown-item-bg);
+    }
+  }
+}
+
+// Inset the list once so rows, group headings and dividers share both edges.
+.el-dropdown-menu,
+.el-select-dropdown:where(:not(.switch-org)) .el-select-dropdown__list,
+.el-cascader__dropdown :is(.el-cascader-menu__list, .el-cascader__suggestion-list),
+.el-autocomplete-suggestion .el-autocomplete-suggestion__wrap {
+  padding-inline: var(--dropdown-inset);
+}
+
+// Select2's nested select-all header already gets the list inset.
+.el-select-dropdown:not(.switch-org)
+  > :is(.el-select-dropdown__header, .el-select-dropdown__footer),
+.el-autocomplete-suggestion
+  :is(.el-autocomplete-suggestion__header, .el-autocomplete-suggestion__footer),
+.el-cascader__dropdown :is(.el-cascader__header, .el-cascader__footer) {
+  margin-inline: var(--dropdown-inset);
+}
+
+// Preserve the text and checkmark positions within the original 20px gutter.
+.el-select-dropdown:where(:not(.switch-org))
+  :is(.el-select-dropdown__item, .el-select-group__title),
+.el-autocomplete-suggestion li {
+  padding-inline-start: calc(20px - var(--dropdown-inset));
+}
+
+.el-select-dropdown:where(:not(.switch-org)) .el-select-dropdown__item {
+  padding-inline-end: calc(32px - var(--dropdown-inset));
+}
+
+.el-select-dropdown.is-multiple .el-select-dropdown__item.is-selected::after {
+  @include mixin.check-mark;
+  width: 16px;
+  height: 16px;
+  right: calc(18px - var(--dropdown-inset));
+}
+
+// Font Awesome names also come from table column definitions and action metadata.
+.fa-check::before {
+  @include mixin.check-mark;
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+// Element Plus renders these icons internally, bypassing the global Check component.
+.el-cascader-node__prefix,
+.el-cascader__suggestion-item.is-checked > .el-icon:last-child,
+.el-step__head.is-success .el-step__icon-inner.is-status,
+.el-progress:is(.el-progress--circle, .el-progress--dashboard).is-success
+  .el-progress__text
+  > .el-icon,
+.el-icon--upload-success.el-icon--check {
+  @include mixin.check-mark;
+
+  > svg {
+    visibility: hidden;
+  }
+}
+
+.el-popper.switch-org {
+  box-sizing: border-box;
+  width: 250px;
+  max-width: calc(100vw - 24px);
+
+  &.el-zoom-in-top-enter-active {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  &.el-zoom-in-top-leave-active {
+    transition: none;
   }
 }
 
 .el-select-dropdown.switch-org {
-  width: 240px;
+  --org-menu-row-height: 32px;
+  --org-panel-padding: 4px;
+  --org-inset: calc(var(--dropdown-inset) + 2px);
+  --org-section-gap: 8px;
+  --org-gap: 10px;
+  --org-icon-size: 14px;
+  --org-check-size: 16px;
+  --org-row-padding: 20px;
+  --org-field-padding: calc(var(--org-row-padding) - var(--org-inset));
+  --sidebar-row-start: var(--org-inset);
+  --sidebar-row-end: var(--org-inset);
+  --sidebar-row-inset: 1px;
 
-  .el-select-dropdown__wrap {
-    // Allow space for management actions, built-in organizations and at least three more.
-    max-height: min(360px, calc(100dvh - 100px));
-  }
+  width: 100%;
+  padding-block: var(--org-panel-padding);
+  // Element Plus sets the trigger width as an inline minimum, including in a wide sidebar.
+  min-width: 0 !important;
 
-  &:has(.el-select-dropdown__header) .el-select-dropdown__wrap {
-    max-height: min(360px, calc(100dvh - 144px));
-  }
+  .el-select-dropdown__header {
+    margin-inline: var(--org-inset);
+    padding: var(--org-section-gap) 0 0;
+    border-bottom: 0;
 
-  // Element Plus otherwise shows the bar only on mousemove.
-  @media (any-pointer: coarse), (hover: none) {
-    .el-scrollbar__bar.is-vertical {
-      display: block !important;
-      --el-scrollbar-opacity: 0.65;
-      --el-scrollbar-hover-opacity: 0.8;
+    .el-input {
+      --el-input-height: 28px;
+    }
+
+    .el-input__wrapper {
+      padding-inline: var(--org-field-padding);
+    }
+
+    .el-input__inner::placeholder {
+      font-size: inherit;
+    }
+
+    .el-input__prefix .el-icon {
+      font-size: var(--org-icon-size);
+      margin-inline-end: var(--org-gap);
     }
   }
-}
 
-@media screen and (max-width: 992px) {
-  .el-popper.switch-org {
-    min-width: min(204px, calc(100vw - 24px));
+  .el-select-dropdown__wrap {
+    max-height: none;
   }
 
-  .el-select-dropdown.switch-org {
-    width: auto;
-    max-width: min(350px, calc(100vw - 24px));
-  }
-}
+  .el-select-dropdown__list {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 112px - 2 * var(--org-panel-padding));
+    container-type: inline-size;
 
-@media screen and (min-width: 992px) {
-  .el-select-dropdown.switch-org {
-    left: 220px !important;
-    max-width: 400px;
+    // Native scrollbars reduce the available width inside the rows.
+    .org-choices {
+      --org-scrollbar-width: max(0px, 100cqi - 100%);
+      --sidebar-row-end: max(0px, var(--org-inset) - var(--org-scrollbar-width));
+    }
+  }
+
+  // Keep three organization rows visible above the actions on short screens.
+  @media (max-height: 344px) {
+    --org-section-gap: 4px;
+
+    .el-select-dropdown__list {
+      padding-block: 4px;
+      max-height: calc(100dvh - 88px - 2 * var(--org-panel-padding));
+    }
   }
 }
 
@@ -546,6 +890,7 @@ input[type='file'] {
 
     .caret-wrapper,
     .el-table__column-filter-trigger {
+      cursor: pointer;
       height: 22px;
       border-radius: var(--list-corner-radius, 4px);
 
@@ -568,20 +913,47 @@ input[type='file'] {
         color: inherit;
         font-size: 12px;
       }
-
-      &:focus-visible,
-      &[aria-expanded='true'] {
-        color: var(--el-color-primary);
-      }
     }
 
+    button.el-table__column-filter-trigger {
+      padding: 0;
+      margin: 0;
+      margin-inline-start: 4px;
+      background: transparent;
+      border: none;
+    }
+
+    // Both Element Plus and the list picker mark a filter with a solid funnel.
+    &.el-table__cell > .cell.highlight {
+      color: inherit;
+    }
+
+    .el-table__column-filter-trigger.is-filtered,
     .cell.highlight > .el-table__column-filter-trigger {
-      color: var(--el-color-primary);
+      --column-filter-fill: currentColor;
     }
   }
 
   td {
     padding: 6px 0;
+  }
+
+  td.amount-link-column .el-link:not(.is-disabled) {
+    @include mixin.cell-link-hit-area;
+
+    // Keep the value's own popover target above the extended click area.
+    .el-link__inner {
+      position: relative;
+    }
+
+    &::after {
+      display: none;
+    }
+
+    &:is(:hover, :focus-visible) .el-link__inner {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
 
   th:not(:first-child):not(:last-child) > .cell,
@@ -633,7 +1005,6 @@ input[type='file'] {
       @media (prefers-reduced-motion: no-preference) {
         transition:
           opacity 120ms ease,
-          background-color 120ms ease,
           transform 160ms ease-out;
       }
     }
@@ -650,14 +1021,48 @@ input[type='file'] {
     }
 
     &[data-divider='active']::after {
-      width: 2px;
-      background-color: var(--el-color-primary);
       transform: scaleY(1);
     }
 
     &[data-divider='active'],
     &[data-divider='active'] + th {
       cursor: col-resize;
+    }
+  }
+
+  &[data-reordering-columns] {
+    // Match the sticky header used for long tables. WebKit ignores relative
+    // positioning on thead, which would leave the line behind hovered cells.
+    &:not(.el-table--scrollable-y) .el-table__body-header {
+      position: sticky;
+      top: 0;
+      z-index: calc(var(--el-table-index) + 2);
+    }
+
+    th.is-column-resizable-header:not([data-column-drop])::after {
+      visibility: hidden;
+    }
+
+    th.el-table__cell[data-column-drop] {
+      overflow: visible;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 1px;
+        height: var(--column-drop-height);
+        background-color: var(--el-color-primary);
+        pointer-events: none;
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      &[data-column-drop='after']::after {
+        right: 0;
+        left: auto;
+      }
     }
   }
 
@@ -690,7 +1095,7 @@ input[type='file'] {
         }
       }
 
-      & > div > span {
+      & > div > span:not(.cell-tag-strip) {
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
@@ -715,9 +1120,45 @@ input[type='file'] {
   text-overflow: ellipsis !important;
 }
 
-// 统一所有 Select 下拉选项字体大小为 13px（下拉面板 teleport 到 body，需全局声明）
+// Teleported menus and nested menus share the same option states.
+.el-dropdown-menu__item,
+.el-select-dropdown .el-select-dropdown__item,
+.el-cascader__dropdown :is(.el-cascader-node, .el-cascader__suggestion-item),
+.el-autocomplete-suggestion:not(.is-loading) li,
+.el-table-filter__list-item,
+.el-table-filter__checkbox-group .el-checkbox,
+.el-picker-panel:not(.is-disabled) .el-picker-panel__shortcut,
+.el-time-spinner__item {
+  @include mixin.dropdown-item;
+}
+
+.el-dropdown-menu__item {
+  --el-dropdown-menuItem-hover-fill: var(--dropdown-item-bg);
+}
+
+.el-cascader__dropdown :is(.el-cascader-node, .el-cascader__suggestion-item) {
+  --el-cascader-node-background-hover: var(--dropdown-item-bg);
+}
+
+// Organization options draw an inset background on their pseudo-element.
+.el-select-dropdown:where(:not(.switch-org))
+  .el-select-dropdown__item:not(.is-disabled):is(.is-hovering, :active),
+.el-autocomplete-suggestion:not(.is-loading) li:is(:hover, .highlighted, :active),
+.el-table-filter__checkbox-group .el-checkbox:not(.is-disabled):is(:hover, :focus-within, :active),
+.el-picker-panel:not(.is-disabled)
+  .el-picker-panel__shortcut:enabled:is(:hover, :focus-visible, :active),
+.el-time-spinner__wrapper:not(.is-arrow)
+  .el-time-spinner__item:not(.is-disabled):is(:hover, :active) {
+  background-color: var(--dropdown-item-bg);
+}
+
 .el-select-dropdown .el-select-dropdown__item {
   font-size: 13px;
+}
+
+// Dark list links share the lead action's stroke and active page fill.
+html.dark .el-table__body .el-link {
+  --color-link: var(--el-color-primary);
 }
 
 a.el-link.el-link--info,
@@ -744,9 +1185,130 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   line-height: 24px;
 }
 
+// Keep the previous drawer laid out so its scroll, form and tab state survive.
+.drawer-layer-covered {
+  visibility: hidden;
+  pointer-events: none;
+  // Descendants with their own transitions can outlive inherited visibility.
+  opacity: 0;
+  transition: none !important;
+}
+
+// Element Plus transitions "all", including visibility inherited from the
+// overlay. Restore a covered panel in the same frame as the outgoing panel.
+.el-drawer.rtl[data-drawer-layer] {
+  transition-property: transform, width;
+}
+
+.drawer-layer-nested {
+  // Vue still applies the fade classes for two frames without a transition.
+  // Match the normal mask, and leave non-modal drawers unmasked.
+  &.el-overlay:is(.el-drawer-fade-enter-from, .el-drawer-fade-leave-to) {
+    background-color: var(--el-overlay-color-lighter) !important;
+  }
+
+  // Swap panels in place instead of sliding a second sheet over the first.
+  &,
+  > .el-drawer.rtl {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  > .el-drawer.rtl {
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    transform: none !important;
+
+    @media (max-width: 600px) {
+      min-width: 100vw !important;
+      > .el-drawer__dragger {
+        display: none;
+      }
+    }
+
+    @media (max-width: 719px) {
+      &.drawer--detail {
+        min-width: 100vw !important;
+      }
+    }
+  }
+}
+
+// Keep the touch target's center on screen even after inheriting full width.
+@media (min-width: 720px) and (any-pointer: coarse) {
+  .el-drawer.drawer.rtl > .el-drawer__dragger,
+  .drawer-layer-nested > .el-drawer.rtl > .el-drawer__dragger {
+    left: -10px;
+    width: 24px;
+
+    &::before {
+      left: 10px;
+    }
+  }
+}
+
 .el-drawer.rtl,
 .drawer-panel {
-  border-radius: 5px 0 0 5px;
+  border-radius: var(--list-corner-radius, 4px) 0 0 var(--list-corner-radius, 4px);
+}
+
+// The visible line straddles the panel edge. Keep the hit area wider than the line.
+.tree-resizer > .tree-resize-handle,
+.el-drawer.rtl > .el-drawer__dragger {
+  position: absolute;
+  inset: 0 auto 0 -6px;
+  width: 11px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 4px;
+    width: 3px;
+    border-radius: 3px;
+    background-color: transparent;
+    transition: background-color 0.15s;
+  }
+
+  &:hover::before {
+    background-color: var(--el-border-color-darker);
+  }
+}
+
+.tree-table-content.is-resizing .tree-resize-handle::before,
+.tree-resizer:focus-visible > .tree-resize-handle::before,
+.el-drawer.rtl.is-dragging > .el-drawer__dragger::before {
+  background-color: var(--el-color-primary);
+}
+
+.el-drawer.rtl {
+  box-shadow:
+    -1px 0 0 rgb(31 35 40 / 8%),
+    -6px 0 18px -5px rgb(31 35 40 / 20%);
+
+  html.dark & {
+    box-shadow:
+      -1px 0 0 var(--el-border-color),
+      -8px 0 20px -6px rgb(0 0 0 / 60%);
+  }
+
+  // Round the outer surfaces without clipping the dragger outside the drawer.
+  > .el-drawer__header,
+  &:not(:has(> .el-drawer__header)) > .el-drawer__body {
+    border-top-left-radius: inherit;
+  }
+
+  > .el-drawer__footer,
+  &:not(:has(> .el-drawer__footer)) > .el-drawer__body {
+    border-bottom-left-radius: inherit;
+  }
+
+  &.is-dragging {
+    cursor: col-resize;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 .el-select-group__title {
@@ -757,62 +1319,77 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   --dropdown-item-font-size: 12px;
 
   .el-dropdown-menu {
-    padding: 8px 0;
-    border-radius: 4px;
+    padding: 8px var(--dropdown-inset);
   }
 
   .el-dropdown-menu__item {
     display: flex;
     align-items: center;
+    gap: 8px;
     height: 32px;
     line-height: 1.5;
-    padding: 0 20px;
+    padding: 0 calc(20px - var(--dropdown-inset));
     font-size: var(--dropdown-item-font-size);
   }
 }
 
-.nav-account-dropdown .svg-icon,
+.nav-header-dropdown .svg-icon,
 .switch-org .org-option-icon {
   flex: 0 0 auto;
   font-size: 14px;
 }
 
-.nav-account-dropdown.el-dropdown__popper .el-dropdown-menu__item,
-.action-dropdown.el-dropdown__popper .dropdown-item__content {
-  gap: 8px;
+.el-dropdown__popper:is(
+  .nav-header-dropdown,
+  .table-row-action-dropdown,
+  .table-bulk-action-dropdown
+) {
+  min-width: min(144px, calc(100vw - 16px));
+
+  &.nav-account-dropdown {
+    min-width: min(160px, calc(100vw - 16px));
+  }
+
+  &.account-submenu {
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+  }
+
+  .el-dropdown-menu__item {
+    --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
+    gap: 10px;
+    padding-inline: calc(20px - var(--dropdown-inset));
+
+    &.is-danger {
+      --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+    }
+  }
+}
+
+:is(.action-dropdown, .table-bulk-action-dropdown)
+  .el-dropdown-menu__item.is-danger:not(.is-disabled) {
+  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+  color: var(--el-color-danger);
+}
+
+:is(.table-row-action-dropdown, .table-bulk-action-dropdown, .nav-account-dropdown)
+  .el-dropdown-menu__item.is-danger:not(.is-disabled):is(:hover, :focus-visible) {
+  background-color: var(--el-color-danger);
+  color: var(--el-color-white);
+
+  .dropdown-item__help {
+    color: inherit;
+  }
 }
 
 .action-dropdown.el-dropdown__popper {
   --dropdown-icon-size: 14px;
 
-  &:is(.table-row-action-dropdown, .table-bulk-action-dropdown) {
-    min-width: min(144px, calc(100vw - 16px));
-
-    .el-dropdown-menu__item {
-      --el-dropdown-menuItem-hover-fill: var(--page-heading-hover-bg);
-      --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
-      margin-inline: 4px;
-      padding-inline: 16px;
-      border-radius: var(--list-corner-radius, 4px);
-
-      &.is-danger {
-        --el-dropdown-menuItem-hover-color: var(--el-color-danger);
-      }
-    }
-
-    .dropdown-item__content {
-      gap: 10px;
-    }
-
-    .more-batch-processing {
-      margin-inline: 4px;
-      padding-inline: 16px;
-    }
-  }
-
   .dropdown-item__content {
     display: flex;
     align-items: center;
+    gap: inherit;
     width: 100%;
     min-width: 0;
   }
@@ -915,51 +1492,36 @@ $tooltip-arrow-color: #c2d1e1;
   }
 }
 
-.el-button.help-msg-btn,
-.el-button.el-button--default.help-msg-btn,
-.el-tooltip__trigger .help-msg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 13px;
-  min-height: 13px;
-  padding: 0;
-  border: none;
-  background: transparent !important;
-  box-shadow: none;
-  vertical-align: middle;
+.page-help-toggle {
+  @include mixin.search-input-action(var(--el-text-color-regular), transparent);
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  font-size: inherit;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover,
-  &:focus,
-  &:active {
-    background: transparent !important;
-    border-color: transparent !important;
+  .svg-icon {
+    font-size: 11px;
+    color: var(--el-text-color-regular);
   }
 
-  .el-icon,
-  .el-icon svg,
-  i {
-    width: 13px;
-    height: 13px;
-    font-size: 13px;
-    color: var(--color-info);
-    opacity: 1;
+  // The banner state changes the action, not the icon color.
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .svg-icon {
+      color: var(--page-help-color, var(--el-color-info));
+    }
   }
 }
 
-.page-heading .help-msg-btn,
+.page-heading-left > .page-help-toggle {
+  margin-inline-start: 2px;
+}
+
 .page-heading .el-tooltip__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-}
-
-.page-help-content {
-  padding: 8px;
-  font-weight: 500;
-  font-size: 13px;
 }
 
 .help-tips {
@@ -988,6 +1550,32 @@ li.rmenu i.fa {
   align-items: center;
 }
 
+// Keep danger selections free to override the standard fill and border.
+html:where(.dark) .el-checkbox {
+  --el-checkbox-checked-bg-color: var(--solid-primary-bg);
+  --el-checkbox-checked-input-border-color: var(--solid-primary-bg);
+  --el-checkbox-input-border-color-hover: var(--solid-primary-bg);
+}
+
+html.dark .el-checkbox-button {
+  --el-checkbox-button-checked-bg-color: var(--solid-primary-bg);
+  --el-checkbox-button-checked-border-color: var(--solid-primary-bg);
+}
+
+// Element Plus draws the radio circle directly with the primary color.
+html.dark .el-radio {
+  --el-color-primary: var(--solid-primary-bg);
+}
+
+html.dark .el-radio-button {
+  --el-radio-button-checked-bg-color: var(--solid-primary-bg);
+  --el-radio-button-checked-border-color: var(--solid-primary-bg);
+}
+
+html.dark .el-switch {
+  --el-switch-on-color: var(--solid-primary-bg);
+}
+
 .el-checkbox__input {
   display: inline-flex;
   align-items: center;
@@ -1010,24 +1598,33 @@ li.rmenu i.fa {
   flex: 0 0 auto;
   width: 16px !important;
   height: 16px !important;
-
-  &::after {
-    width: 3px !important;
-    top: 50% !important;
-    left: 50% !important;
-    height: 8px !important;
-    margin: 0 !important;
-    transform: translate(-45%, -60%) rotate(45deg) scaleY(0) !important;
-  }
 }
 
-.el-checkbox__input.is-checked .el-checkbox__inner::after {
-  transform: translate(-45%, -60%) rotate(45deg) scaleY(1) !important;
+.el-checkbox .el-checkbox__input .el-checkbox__inner::after {
+  @include mixin.checkbox-mark(var(--el-checkbox-checked-icon-color));
+  // Override Element Plus' fixed tick dimensions, including small bordered controls.
+  min-width: 100%;
+  min-height: 100%;
+  border: 0;
+  transform: scaleY(0);
+}
+
+.el-checkbox .el-checkbox__input.is-checked .el-checkbox__inner::after {
+  transform: scaleY(1);
+}
+
+.el-checkbox__input.is-disabled .el-checkbox__inner::after {
+  background-color: var(--el-checkbox-disabled-checked-icon-color);
 }
 
 .el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
   top: 50% !important;
-  transform: translateY(-50%) scale(0.5);
+  // Half the outer width, including the checkbox's 1px border.
+  width: calc(50% + 1px);
+  margin-inline: auto;
+  height: 2px;
+  border-radius: 1px;
+  transform: translateY(-50%);
 }
 
 .el-table .el-table-column--selection .cell {
@@ -1062,8 +1659,7 @@ li.rmenu i.fa {
 @media (forced-colors: none) {
   .cm-panel.cm-search input[type='checkbox'] {
     appearance: none;
-    display: inline-grid;
-    place-content: center;
+    position: relative;
     width: 15px;
     height: 15px;
     border: 1px solid var(--el-border-color);
@@ -1072,28 +1668,26 @@ li.rmenu i.fa {
     vertical-align: middle;
 
     &:checked {
-      border-color: var(--el-color-primary);
-      background-color: var(--el-color-primary);
+      border-color: var(--solid-primary-bg);
+      background-color: var(--solid-primary-bg);
 
       &::after {
-        content: '';
-        width: 4px;
-        height: 8px;
-        border: solid var(--el-color-white);
-        border-width: 0 1.5px 1.5px 0;
-        transform: translateY(-1px) rotate(45deg);
+        @include mixin.checkbox-mark;
       }
     }
   }
 }
 
 // Esc restores focus to the opener. Keep the focus ring for keyboard navigation.
-.el-data-table--pointer :is(.table-action-trigger, .table-action-btn):focus,
+.el-data-table--pointer
+  :is(.table-action-trigger, .table-action-btn, .el-table__column-filter-trigger):focus,
 .table-action--pointer .table-action__toolbar .el-button:focus {
   outline: none;
 }
 
-.el-table td.el-table__cell .el-button:not(.is-link, .is-text, .is-circle, .is-round) {
+.el-table
+  td.el-table__cell
+  .el-button:not(.is-link, .is-text, .is-circle, .is-round, .table-action-btn) {
   border-radius: var(--list-corner-radius, 4px);
 }
 
@@ -1150,9 +1744,8 @@ li.rmenu i.fa {
   transform: translateY(-50%);
 }
 
-// Heading notices and the phone tree overlay clip anything outside their bounds.
-.page-head > :is(.el-alert, .sql-query-tip),
-.tree-table-content.is-tree-overlay .base-list-alert {
+// Heading notices clip anything outside their bounds.
+.page-head > :is(.el-alert, .sql-query-tip) {
   --notice-close-offset: 2px;
 }
 
@@ -1161,28 +1754,25 @@ li.rmenu i.fa {
 :is(
   :is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
   :is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
-  .el-alert:is(.page-alert, .tab-page-alert, .base-list-alert, .announcement),
+  .el-alert:is(.page-alert, .tab-page-alert),
   .page-head > .sql-query-tip
 ) {
-  &:not(:where(.el-form, .el-dialog, .el-drawer) *):has(
+  // Detail drawers can contain a TabPage. Only its page notices use the floating close button.
+  &:where(.page-alert, .tab-page-alert, :not(.el-form *, .el-dialog *, .el-drawer *)):has(
       > .el-alert__content > .el-alert__close-btn:not(.is-customed),
-      > .el-alert__content > .el-alert__title > .announcement-close,
       > .sql-query-tip__close
     ) {
     position: relative;
     overflow: visible;
 
-    // The announcement already reserves space in its title, above the body.
-    &:not(.announcement) {
-      padding-right: 28px;
-    }
+    padding-right: 28px;
 
     > .el-alert__content {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+    :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
       @include mixin.search-input-action($hover-bg: transparent);
       position: absolute;
       top: var(--notice-close-offset, -8px);
@@ -1219,11 +1809,52 @@ li.rmenu i.fa {
       }
     }
 
+    &:not(.page-alert, .tab-page-alert) {
+      :is(.el-alert__close-btn, .sql-query-tip__close):is(:hover, :focus-visible) {
+        color: var(--el-text-color-secondary);
+      }
+    }
+
+    // Center the control on the intersection of the two 1px border strokes.
+    &:is(.page-alert, .tab-page-alert) > .el-alert__content > .el-alert__close-btn {
+      top: 0;
+      right: 0;
+      transform: translate(calc(50% + 0.5px), calc(-50% - 0.5px));
+
+      // Even sizes keep the circle and chevron on the same pixel grid.
+      > svg {
+        width: 14px;
+        height: 14px;
+        fill: transparent;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--el-bg-color);
+        mask: url('@/icons/svg/tree-chevron.svg') center / contain no-repeat;
+        transform: rotate(-90deg) scale(0.875);
+      }
+    }
+
     @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
       &:not(:hover, :focus-within) {
-        :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+        :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
           opacity: 0;
           pointer-events: none;
+        }
+      }
+    }
+
+    // On touch screens the heading or tab button also dismisses the help banner.
+    @media (width < 768px), (hover: none), (any-pointer: coarse) {
+      &:is(.page-alert, .tab-page-alert) {
+        padding: var(--el-alert-padding);
+
+        > .el-alert__content > .el-alert__close-btn {
+          display: none;
         }
       }
     }
@@ -1277,6 +1908,93 @@ body .el-message-box {
   --el-messagebox-border-radius: var(--dialog-corner-radius);
 }
 
+// Only dim modal dialogs. Drawers and non-modal panels keep their own surfaces.
+html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
+  background-color: var(--el-overlay-color-light);
+
+  > .el-overlay-dialog > .el-dialog,
+  > .el-overlay-message-box > .el-message-box {
+    background-color: var(--el-bg-color-overlay);
+    box-shadow:
+      0 0 0 var(--dialog-outline-width, 1px) var(--el-border-color-light),
+      0 12px 36px rgb(0 0 0 / 45%),
+      0 2px 8px rgb(0 0 0 / 24%);
+
+    // These panels already have a border.
+    &:is(.search-modal, .announcement-dialog) {
+      --dialog-outline-width: 0px;
+    }
+  }
+}
+
+// Drawer and custom panel buttons sit in the header flow, unlike dialog buttons.
+.el-drawer__close-btn,
+.panel-close-button {
+  position: relative;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+// Only the hover surface changes. Override Element Plus' themed close icon.
+.el-dialog .el-dialog__headerbtn,
+.el-message-box .el-message-box__headerbtn,
+.el-drawer .el-drawer__close-btn {
+  &,
+  &:is(:hover, :focus, :active) {
+    > :is(.el-dialog__close, .el-message-box__close, .el-drawer__close) {
+      color: var(--el-text-color-secondary);
+    }
+  }
+}
+
+// Center the icon and the smaller hover surface without shrinking the hit area.
+.el-dialog__headerbtn,
+.el-message-box__headerbtn,
+.el-drawer__close-btn,
+.panel-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  > .el-icon svg path {
+    stroke: currentColor;
+    stroke-width: 0.75px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// Notices use a bare icon rather than a button wrapping the icon.
+.el-dialog__headerbtn,
+.el-message-box__headerbtn,
+.el-drawer__close-btn,
+.panel-close-button,
+.el-message__closeBtn,
+.el-notification__closeBtn,
+.el-alert:not(.page-alert, .tab-page-alert) .el-alert__close-btn:not(.is-customed),
+.sql-query-tip__close {
+  isolation: isolate;
+
+  &:not(:disabled, .is-disabled, [aria-disabled='true']) {
+    &:is(:hover, :active, :focus-visible)::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      margin: auto;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--list-corner-radius, 4px);
+      background-color: var(--el-fill-color);
+      pointer-events: none;
+    }
+
+    &:active::before {
+      background-image: var(--button-pressed-overlay);
+    }
+  }
+}
+
 //.link-btn {
 //  span {
 //    color: var(--color-link);
@@ -1312,42 +2030,42 @@ body .el-message-box {
   width: 100%;
 }
 
-.el-button.el-button--default {
-  &:focus,
-  &:hover {
-    //background-color: #fff;
-  }
+// Deepen the existing surface without replacing theme colors or focus rings.
+.el-button:not(
+    :disabled,
+    .is-disabled,
+    .is-loading,
+    .is-link,
+    .is-text,
+    [aria-disabled='true']
+  ):active {
+  background-image: var(--button-pressed-overlay);
+  transition-duration: 0s;
 }
 
 // Transparent button variants retain the component text colors.
-.el-button--primary:not(:where(.is-link, .is-text)),
-.el-button--primary:not(:where(.is-link, .is-text)) > span,
-.el-button--primary:not(:where(.is-link, .is-text)):hover,
-.el-button--primary:not(:where(.is-link, .is-text)):hover > span,
-.el-button--primary:not(:where(.is-link, .is-text)):focus,
-.el-button--primary:not(:where(.is-link, .is-text)):focus > span,
-.el-button--primary:not(:where(.is-link, .is-text)):active,
-.el-button--primary:not(:where(.is-link, .is-text)):active > span {
-  color: #fff;
+.el-button--primary:not(:where(.is-link, .is-text, .table-action-btn)) {
+  &,
+  &:is(:hover, :focus, :active) {
+    &,
+    > span {
+      color: var(--solid-primary-text);
+    }
+  }
 }
 
-.el-button--primary.is-plain {
+.el-button--primary.is-plain:where(:not(.table-action-btn)) {
   color: var(--color-primary);
   background-color: var(--el-color-primary-light-9);
   border-color: var(--el-color-primary-light-5);
 
-  > span {
-    color: inherit;
-  }
-
+  > span,
   i,
   .el-icon {
     color: inherit;
   }
 
-  &:hover:not(.is-disabled),
-  &:focus:not(.is-disabled, .table-first-action, :where(.el-data-table--pointer .table-action-btn)),
-  &:active:not(.is-disabled) {
+  &:is(:hover, :focus, :active):not(.is-disabled) {
     color: #fff;
     background-color: var(--color-primary);
     border-color: var(--color-primary);
@@ -1360,25 +2078,89 @@ body .el-message-box {
   }
 }
 
-// Keep the leading row action tinted while other icon buttons retain their own styles.
-.el-button.table-first-action:enabled:not(.is-disabled, .is-loading) {
-  @include mixin.table-action-button(color-mix(in srgb, currentColor 12%, transparent));
+// Share icon colors and hit areas without tinting inline text actions.
+:is(.el-button, a).table-action-btn {
+  --el-button-text-color: var(--el-text-color-regular);
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-active-text-color: var(--el-button-text-color);
+  --el-button-bg-color: transparent;
+  --el-button-hover-bg-color: transparent;
+  --el-button-disabled-text-color: var(--el-text-color-disabled);
+  --el-button-disabled-bg-color: transparent;
+  --el-button-disabled-border-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--table-row-action-size);
+  height: var(--table-row-action-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-button-text-color);
+  background-color: transparent;
+  box-shadow: none;
+  font-size: var(--table-row-action-icon-size, 16px);
 
-  @each $type in primary, success, warning, danger, info {
-    &.el-button--#{$type} {
-      --el-button-text-color: var(--el-color-#{$type});
-      --el-button-bg-color: var(--el-color-#{$type}-light-9);
-      --el-button-border-color: var(--el-color-#{$type}-light-5);
-      --el-button-hover-text-color: var(--el-color-#{$type}-dark-2);
-      --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
-      --el-button-hover-border-color: var(--el-color-#{$type}-light-3);
+  &.is-compact {
+    --table-row-action-size: 25px;
+  }
+
+  .el-table__row &:where(:not(.is-text-action)) {
+    @include mixin.table-action-colors;
+    --table-action-hover-bg: var(--action-bg);
+    --el-button-disabled-bg-color: var(--action-bg);
+    background-color: var(--action-bg);
+
+    // A stable edge keeps the button from appearing to grow on hover.
+    box-shadow: inset 0 0 0 1px var(--action-edge);
+
+    &:where(.more-action, .is-neutral-action) {
+      --action-edge: var(--el-border-color);
+      --action-fill: var(--action-surface);
+    }
+
+    // Only compact rows use a 23px surface inside an odd-sized 25px hit area.
+    &:where(.is-compact, .table-actions-formatter.is-compact *) {
+      border: 1px solid transparent;
+      background-clip: padding-box;
+      border-radius: calc(var(--list-corner-radius, 4px) + 1px);
+
+      > :only-child {
+        margin: 0 1px 1px 0;
+        translate: 0.5px 0.5px;
+      }
     }
   }
 
+  // Custom table cells may render their icon buttons directly without ActionsFormatter.
+  &.is-lead-action,
+  :where(.cell, .input-button, .settings-list__action) > &:first-child {
+    --el-button-text-color: var(--el-color-primary);
+  }
+
+  &.el-button--danger {
+    --el-button-text-color: var(--el-color-danger);
+  }
+
   > span,
+  .pre-icon,
   i,
   .el-icon {
     color: inherit;
+  }
+
+  &:is(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
+    &,
+    &:is(:hover, :focus, :active) {
+      color: var(--el-button-disabled-text-color);
+      background-color: var(--el-button-disabled-bg-color);
+    }
+  }
+
+  &:not(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
+    @include mixin.table-action-feedback {
+      background-color: var(--table-action-hover-bg);
+    }
   }
 }
 
@@ -1390,6 +2172,38 @@ body .el-message-box {
   font-weight: 400;
   font-size: 13px;
   white-space: nowrap;
+}
+
+// Use the action marker for dialog footers with custom button order.
+// Element Plus renders a message box's optional cancel before its confirm.
+.el-dialog .el-button.dialog-cancel-action,
+.el-message-box .el-message-box__btns > .el-button:first-child:not(:only-child) {
+  --settings-action-font-weight: 400;
+  --el-button-text-color: var(--el-text-color-regular);
+  --el-button-hover-text-color: var(--el-text-color-primary);
+  --el-button-active-text-color: var(--el-text-color-primary);
+  border: none;
+  box-shadow: none;
+  font-weight: 400;
+
+  &,
+  &:is(:hover, :focus, :active, :disabled, .is-disabled) {
+    background: transparent;
+  }
+
+  &:enabled:not(.is-disabled, .is-loading, [aria-disabled='true']) {
+    color: var(--el-text-color-regular);
+
+    &:is(:hover, :focus-visible, :active) {
+      color: var(--el-text-color-primary);
+    }
+
+    &:hover > span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+  }
 }
 
 .el-message-box.tree-move-confirm {
@@ -1412,10 +2226,6 @@ body .el-message-box {
     width: 32px;
     height: 32px;
     border-radius: var(--list-corner-radius, 4px);
-
-    &:not(:hover, :focus-visible) .el-message-box__close {
-      color: var(--el-text-color-secondary);
-    }
   }
 
   .el-message-box__content {
@@ -1470,6 +2280,10 @@ div.el-loading-parent--relative {
 
 .el-message {
   z-index: 999999 !important;
+
+  .el-message__closeBtn {
+    --el-message-close-hover-color: var(--el-message-close-icon-color);
+  }
 }
 
 .el-notification {
@@ -1494,6 +2308,7 @@ div.el-loading-parent--relative {
   }
 
   .el-notification__closeBtn {
+    --el-notification-close-hover-color: var(--el-notification-close-color);
     top: 14px;
   }
 }

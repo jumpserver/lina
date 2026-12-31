@@ -57,8 +57,12 @@ async function loadResource(loader) {
   }
 }
 
+export function normalizeLocale(locale) {
+  return Object.prototype.hasOwnProperty.call(localeLoaders, locale) ? locale : 'en'
+}
+
 export async function loadLocaleBundle(locale) {
-  const normalized = Object.prototype.hasOwnProperty.call(localeLoaders, locale) ? locale : 'en'
+  const normalized = normalizeLocale(locale)
   const [enMessages, activeMessages, activeElementLocale] = await Promise.all([
     loadResource(localeLoaders.en.messages),
     normalized === 'en' ? null : loadResource(localeLoaders[normalized].messages),

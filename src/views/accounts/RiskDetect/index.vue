@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { riskTabs } from '@/views/accounts/menuTabs'
 import { TabPage } from '@/layout/components'
 import { mapGetters } from 'vuex'
 
@@ -19,32 +20,7 @@ export default {
     return {
       config: {
         activeMenu: 'AccountRisks',
-        submenu: [
-          {
-            title: this.$t('DetectResults'),
-            name: 'AccountRisks',
-            hidden: !this.$hasPerm('accounts.view_accountrisk'),
-            component: () => import('@/views/accounts/RiskDetect/AccountRiskList.vue')
-          },
-          {
-            title: this.$t('DetectTasks'),
-            name: 'AccountCheckTask',
-            hidden: !this.$hasPerm('accounts.view_checkaccountautomation'),
-            component: () => import('./AccountCheckTaskList.vue')
-          },
-          {
-            title: this.$t('ExecutionHistory'),
-            name: 'AccountCheckExecution',
-            hidden: !this.$hasPerm('accounts.view_checkaccountexecution'),
-            component: () => import('./AccountCheckExecutionList.vue')
-          },
-          {
-            title: this.$t('DetectEngines'),
-            name: 'AccountCheckEngine',
-            hidden: !this.$hasPerm('accounts.view_checkaccountengine'),
-            component: () => import('@/views/accounts/RiskDetect/AccountCheckEngine.vue')
-          }
-        ]
+        submenu: riskTabs(this)
       }
     }
   },

@@ -438,19 +438,41 @@
 .el-dialog
   .el-dialog__footer
   .el-button.el-button--primary:not(.is-link, .is-text, .is-plain, .is-circle, .is-round) {
-  --el-button-hover-bg-color: var(--el-color-primary-dark-2);
-  --el-button-active-bg-color: var(--el-button-hover-bg-color);
-  --el-button-hover-border-color: var(--el-button-border-color);
-  --el-button-active-border-color: var(--el-button-border-color);
   border-radius: var(--list-corner-radius, 4px);
   font-weight: var(--settings-action-font-weight, 600);
+}
 
-  &:active:not(.is-disabled, .is-loading) {
-    background-image: var(
-      --settings-control-active-overlay,
-      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
-    );
-    transition-duration: 0s;
+// Some dialogs put their submit actions inside the form instead of the footer.
+.el-dialog :is(.el-dialog__footer, .form-buttons, .import-footer),
+.el-message-box .el-message-box__btns {
+  .el-button:is(
+      .el-button--primary,
+      .el-button--danger,
+      .el-button--warning,
+      .el-button--success,
+      .el-button--info
+    ):enabled:not(
+      .dialog-cancel-action,
+      .is-disabled,
+      .is-loading,
+      [aria-disabled='true'],
+      .is-link,
+      .is-text,
+      .is-plain,
+      .is-dashed,
+      .is-circle
+    ) {
+    // Message boxes autofocus the confirm button. Keep its resting fill until hover.
+    --button-interaction-bg: var(--el-button-bg-color);
+    background-color: var(--button-interaction-bg);
+
+    &:hover {
+      --button-interaction-bg: color-mix(in srgb, var(--el-button-bg-color) 88%, black);
+    }
+
+    &:active {
+      --button-interaction-bg: color-mix(in srgb, var(--el-button-bg-color) 82%, black);
+    }
   }
 }
 

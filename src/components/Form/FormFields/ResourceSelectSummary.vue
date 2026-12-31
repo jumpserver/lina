@@ -15,9 +15,8 @@
         :content="countText"
         :disabled="!namesOverflowing"
         :hide-after="0"
-        placement="top-start"
+        placement="bottom-start"
         popper-class="resource-select-summary__count-tooltip"
-        :show-after="200"
       >
         <div
           :aria-disabled="disabled"
@@ -443,7 +442,8 @@ export default {
 </style>
 
 <style lang="scss">
-.resource-select-summary__count-tooltip[data-popper-placement^='top'] {
+.resource-select-summary__count-tooltip[data-popper-placement^='top'],
+.resource-select-summary__count-tooltip[data-popper-placement^='bottom'] {
   .el-popper__arrow {
     left: 16px !important;
     transform: none !important;

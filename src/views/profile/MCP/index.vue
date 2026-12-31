@@ -1,10 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :title="$t('AgentMCP')"
-    :submenu="submenu"
-    :help-message="activeMenu === 'MyMCPClients' ? $t('MCPUserClientHelp') : ''"
-  >
+  <TabPage v-model:active-menu="activeMenu" :title="$t('AgentMCP')" :submenu="submenu">
     <template v-if="activeMenu === 'MyMCPClients'">
       <el-alert
         v-if="!settings.MCP_ENABLED"
@@ -21,6 +16,7 @@
 </template>
 
 <script>
+import { mcpTabs } from '@/views/profile/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import MCPConnectionGuide from '@/components/Apps/MCPConnectionGuide'
 import MCPUserClients from '@/components/Apps/MCPUserClients'
@@ -35,10 +31,7 @@ export default {
       return this.$store.getters.publicSettings
     },
     submenu() {
-      return [
-        { name: 'MyMCPClients', title: this.$t('MyMCPClients') },
-        { name: 'MCPDocumentation', title: this.$t('MCPAccessDocumentation') }
-      ]
+      return mcpTabs(this)
     }
   }
 }

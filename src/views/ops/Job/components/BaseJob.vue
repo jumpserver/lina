@@ -25,6 +25,7 @@
 </template>
 
 <script>
+import { formatDuration } from '@/utils/common/duration'
 import JobRunDialog from '@/views/ops/Job/JobRunDialog'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
@@ -109,9 +110,8 @@ export default {
             }
           },
           average_time_cost: {
-            formatter: (row) => {
-              return row.average_time_cost.toFixed(2) + 's'
-            }
+            minWidth: '135px',
+            formatter: (row) => formatDuration(row.average_time_cost) || '-'
           },
           asset_amount: {
             label: this.$t('AssetsOfNumber'),
@@ -140,18 +140,31 @@ export default {
                 {
                   title: this.$t('Run'),
                   name: 'run',
-                  order: 5,
+                  primary: true,
                   type: 'primary',
                   can:
                     this.$hasPerm('ops.add_jobexecution') && !this.$store.getters.currentOrgIsRoot,
                   callback: ({ row }) => {
                     this.item = row
                     if (row?.use_parameter_define && row?.parameters_define) {
-                      const params = JSON.parse(row.parameters_define)
-                      if (Object.keys(params).length > 0) {
-                        this.showJobRunDialog = true
+                      let params = row.parameters_define
+                      if (typeof params === 'string') {
+                        try {
+                          params = JSON.parse(params)
+                        } catch {
+                          return this.$message.error(this.$t('InvalidJson'))
+                        }
                       }
-                    } else if (row?.variable?.length) {
+                      if (!params || typeof params !== 'object' || Array.isArray(params)) {
+                        return this.$message.error(this.$t('InvalidJson'))
+                      }
+                      if (Object.keys(params).length > 0) {
+                        this.item = { ...row, parameters_define: params }
+                        this.showJobRunDialog = true
+                        return
+                      }
+                    }
+                    if (row?.variable?.length) {
                       this.showVariableDialog = true
                     } else {
                       this.runJob(row)

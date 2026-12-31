@@ -7,6 +7,7 @@
       :table-config="tableConfig"
       :tree-setting="treeSetting"
       @active-tree-ready="$refs.AssetTreeTable.restoreTreeSelection($event)"
+      @loaded="normalizePendingStatus"
     />
     <RepeatedAccountsDrawer
       v-if="repeatedRisk"
@@ -15,9 +16,11 @@
       @close="repeatedRisk = null"
     />
     <BatchResolveDialog
-      v-bind="batchResolveDialog"
-      v-if="batchResolveDialog.visible"
+      v-if="batchResolveDialog.risks.length"
       v-model:visible="batchResolveDialog.visible"
+      :risks="batchResolveDialog.risks"
+      @closed="batchResolveDialog.risks = []"
+      @refresh="$refs.AssetTreeTable.reloadTable()"
     />
     <RiskScanDialog
       v-if="detectDialog.visible"
@@ -28,14 +31,17 @@
 </template>
 
 <script lang="jsx">
-import { ArrowRight } from '@element-plus/icons-vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import RiskHandleFormatter from './RiskHandlerFormatter/index.vue'
+import { riskStatus } from './RiskHandlerFormatter/const'
 import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter/BatchResolveDialog.vue'
 import RiskScanDialog from './RiskScanDialog.vue'
 import RepeatedAccountsDrawer from './RepeatedAccountsDrawer.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { createAccountTreeSetting } from '@/views/accounts/Account/assetTreeDataSource'
+
 export default {
   components: {
     RepeatedAccountsDrawer,
@@ -83,18 +89,21 @@ export default {
       quickSummary: [
         {
           title: this.$t('DateLastWeek'),
+          help: this.$t('QuickFilterHelp.CreatedWithinDays', { days: 7 }),
           filter: {
             days: '7'
           }
         },
         {
           title: this.$t('DateLastMonth'),
+          help: this.$t('QuickFilterHelp.CreatedWithinDays', { days: 30 }),
           filter: {
             days: '30'
           }
         },
         {
           title: this.$t('Pending'),
+          help: this.$t('QuickFilterHelp.RiskPending'),
           filter: {
             status: '0'
           }
@@ -132,42 +141,55 @@ export default {
           },
           risk: {
             formatter: (row) => {
-              if (row.risk.value === 'repeated_password') {
-                return (
-                  <el-button
-                    class="repeated-risk-link"
-                    type="danger"
-                    size="small"
-                    plain
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                      vm.repeatedRisk = row
-                    }}
-                  >
-                    {row.risk.label}
-                    <el-icon aria-hidden="true">
-                      <ArrowRight />
-                    </el-icon>
-                  </el-button>
-                )
-              }
-              return (
+              const repeated = row.risk.value === 'repeated_password'
+              const tag = (
                 <el-tag size="small" type="danger" effect="plain">
                   {row.risk.label}
+                  {repeated && <SvgIcon iconClass="tree-chevron" class="risk-chevron" />}
                 </el-tag>
+              )
+              if (!repeated) return tag
+              return (
+                <button
+                  v-button-tooltip={this.$t('PasswordPeers.ViewAccounts')}
+                  class="repeated-risk-link"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    vm.repeatedRisk = row
+                  }}
+                >
+                  {tag}
+                </button>
               )
             }
           },
           status: {
-            label: vm.$t('Pending'),
-            width: '120px',
-            formatter: RiskHandleFormatter,
-            el: {
-              'show-overflow-tooltip': false
+            label: vm.$t('Status'),
+            minWidth: '120px',
+            align: 'left',
+            formatterArgs: riskStatus,
+            formatter: (row) => {
+              const value = row.status?.value ?? row.status
+              const icon = riskStatus.faChoices[value]
+              if (!icon) return row.status?.label || '-'
+              return (
+                <span
+                  class="risk-status"
+                  v-button-tooltip={value === '0' && vm.$t('QuickFilterHelp.RiskPending')}
+                >
+                  <StatusIcon
+                    icon={icon}
+                    class={riskStatus.classChoices[value]}
+                    aria-hidden="true"
+                  />
+                  {riskStatus.choiceLabels[value]}
+                </span>
+              )
             }
           },
           actions: {
-            has: false
+            formatter: RiskHandleFormatter
           }
         }
       },
@@ -177,14 +199,14 @@ export default {
         extraMoreActions: [
           {
             name: 'resolveSelected',
-            title: this.$t('ResolveSelected'),
-            icon: 'el-icon-check',
+            title: this.$t('RiskBatch.Process'),
+            icon: 'nav-shield-alert',
+            has: () =>
+              vm.$hasPerm('accounts.change_accountrisk') && !vm.$store.getters.currentOrgIsRoot,
+            can: ({ selectedRows }) => selectedRows.length > 0 || vm.$t('SelectRisk'),
             callback: function ({ selectedRows }) {
-              vm.batchResolveDialog.risks = selectedRows
+              vm.batchResolveDialog.risks = selectedRows.slice()
               vm.batchResolveDialog.visible = true
-            },
-            can: function ({ selectedRows }) {
-              return selectedRows.length > 0 && vm.$hasPerm('accounts.change_accountrisk')
             }
           }
         ]
@@ -232,16 +254,52 @@ export default {
         }
       }
     }
+  },
+  methods: {
+    normalizePendingStatus({ data }) {
+      // The pending filter also returns older risks with an empty status.
+      for (const row of data) {
+        if ((row.status?.value ?? row.status) === '') {
+          row.status = { value: '0', label: this.$t('Pending') }
+        }
+      }
+    }
   }
 }
 </script>
 
 <style scoped>
-:deep(.repeated-risk-link) {
-  height: 24px;
-  padding-inline: 8px;
+:deep(.risk-status) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  white-space: nowrap;
 }
-:deep(.repeated-risk-link .el-icon) {
-  margin-inline-start: 4px;
+:deep(.repeated-risk-link) {
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  vertical-align: middle;
+  background: transparent;
+  cursor: pointer;
+}
+:deep(.repeated-risk-link .el-tag__content) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:deep(.repeated-risk-link .risk-chevron) {
+  font-size: 8px;
+}
+:deep(.repeated-risk-link:hover .el-tag) {
+  background-color: var(--el-color-danger-light-9);
+}
+:deep(.repeated-risk-link:active .el-tag) {
+  background-color: var(--el-color-danger-light-8);
+}
+:deep(.repeated-risk-link:focus-visible) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
 }
 </style>

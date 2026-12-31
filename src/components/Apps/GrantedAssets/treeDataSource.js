@@ -90,6 +90,18 @@ function typedResources(nodes) {
   return resources
 }
 
+function nodeSearchDefinition(user, view) {
+  return {
+    url: userPermissionUrl(user, 'assets/'),
+    params: ({ keyword, limit }) => ({
+      tree_view: view,
+      tree_target: 'node',
+      tree_search: keyword,
+      tree_limit: limit
+    })
+  }
+}
+
 function metricsDefinition(user, tree) {
   return {
     method: 'post',
@@ -135,6 +147,7 @@ export function createUserAuthorizationTreeDataSource(request, user) {
           parentKey: parent.treeKey
         })
     },
+    search: nodeSearchDefinition(user, 'authorization'),
     metrics: metricsDefinition(user, 'authorization')
   })
 }
@@ -158,10 +171,65 @@ function favoriteFolderMutationResult(folder) {
   }
 }
 
+function favoriteParentId(node) {
+  const id = nodeResourceId(node)
+  return id === FAVORITE_ROOT_ID ? null : id
+}
+
+function favoriteFolderUrl({ node }) {
+  return `/api/v1/assets/favorite-folders/${nodeResourceId(node)}/`
+}
+
+function favoriteFolderEdits({ onMutated, newFolderName }) {
+  const transform = (response, { operation }) => {
+    onMutated?.(operation, response)
+    return favoriteFolderMutationResult(response)
+  }
+  return {
+    create: {
+      method: 'post',
+      url: '/api/v1/assets/favorite-folders/',
+      data: ({ parent, tree }) => {
+        // A previous inline edit may have kept the default name. Include filtered-out siblings.
+        const original = tree?.searchMode && tree.findTreeNodeIn(tree.getAllNodes(), parent.id)
+        const siblings = (original || parent).children || []
+        const names = new Set(siblings.map((child) => child.name.toLowerCase()))
+        let name = newFolderName
+        for (let i = 2; names.has(name.toLowerCase()); i++) name = `${newFolderName} ${i}`
+        return { name, parent: favoriteParentId(parent) }
+      },
+      transform
+    },
+    update: {
+      method: 'patch',
+      url: favoriteFolderUrl,
+      data: ({ value }) => ({ name: value }),
+      transform
+    }
+  }
+}
+
+export function createFavoriteFolderPickerDataSource(request, edits) {
+  return createXTreeDataSource(request, {
+    root: {
+      url: userPermissionUrl('self', 'favorite-tree/'),
+      params: { include_assets: false, recursive: true, include_asset_count: true }
+    },
+    metrics: metricsDefinition('self', 'favorite'),
+    ...(edits && favoriteFolderEdits(edits))
+  })
+}
+
 export function createUserFavoriteTreeDataSource(
   request,
   user,
-  { editable = false, onMutated, newFolderName = 'New folder' } = {}
+  {
+    editable = false,
+    movable = false,
+    authorizedOnly = false,
+    onMutated,
+    newFolderName = 'New folder'
+  } = {}
 ) {
   const treeUrl = userPermissionUrl(user, 'favorite-tree/')
   const definitions = {
@@ -176,40 +244,29 @@ export function createUserFavoriteTreeDataSource(
         parent_id: nodeResourceId(parent)
       })
     },
+    search: nodeSearchDefinition(user, 'favorites'),
     metrics: metricsDefinition(user, 'favorite')
   }
 
-  if (editable) {
-    definitions.create = {
-      method: 'post',
-      url: '/api/v1/assets/favorite-folders/',
-      data: ({ parent }) => {
-        const parentId = nodeResourceId(parent)
-        return {
-          name: newFolderName,
-          parent: parentId === FAVORITE_ROOT_ID ? null : parentId
-        }
-      },
-      transform: (response) => {
-        onMutated?.('create', response)
-        return favoriteFolderMutationResult(response)
-      }
-    }
-    definitions.update = {
-      method: 'patch',
-      url: ({ node }) => `/api/v1/assets/favorite-folders/${node.meta.data.id}/`,
-      data: ({ value }) => ({ name: value }),
-      transform: (response) => {
-        onMutated?.('update', response)
-        return favoriteFolderMutationResult(response)
-      }
-    }
+  if (authorizedOnly) definitions.metrics.params = { authorized_only: 1 }
+  if (editable && user === 'self') {
+    Object.assign(definitions, favoriteFolderEdits({ onMutated, newFolderName }))
     definitions.remove = {
       method: 'delete',
-      url: ({ node }) => `/api/v1/assets/favorite-folders/${node.meta.data.id}/`,
+      url: favoriteFolderUrl,
       transform: (response, { node }) => {
         onMutated?.('remove', node?.meta?.data)
         return response
+      }
+    }
+    if (movable) {
+      // Only the workbench tree can reparent folders. XTree selects the new
+      // parent after a successful write, which also refreshes the asset list.
+      definitions.move = {
+        method: 'patch',
+        url: favoriteFolderUrl,
+        data: ({ target }) => ({ parent: favoriteParentId(target) }),
+        options: { disableFlashErrorMsg: true }
       }
     }
   }

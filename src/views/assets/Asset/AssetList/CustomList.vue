@@ -1,5 +1,5 @@
 <template>
-  <CategoryList v-bind="config" :help-message="helpMessage" />
+  <CategoryList v-bind="config" />
 </template>
 
 <script>
@@ -23,16 +23,6 @@ export default {
           }
         }
       }
-    }
-  },
-  computed: {
-    helpMessage() {
-      const hasPlatform = this.$store.state.assets.platforms.some(
-        (platform) => platform.category.value === 'custom'
-      )
-      return hasPlatform
-        ? this.$t('CustomHelpMessage')
-        : this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
     }
   }
 }

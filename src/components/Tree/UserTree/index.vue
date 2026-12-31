@@ -6,10 +6,12 @@
       'is-search-visible': treeSetting.showSearch && searchVisible
     }"
     class="user-tree"
+    data-tooltip-boundary
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
       ref="toolsDropdown"
+      :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
       :show-menu="hasToolsMenu"
@@ -60,9 +62,12 @@
           ref="searchInput"
           aria-keyshortcuts="T"
           v-model="searchKeyword"
-          :placeholder="searchPlaceholder"
+          :aria-label="searchPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
           class="user-tree__search-control"
           clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
           @input="handleSearchInput"
           @keydown.enter.prevent="handleSearchEnter"
           @keydown.esc.stop.prevent="toggleSearch"
@@ -102,12 +107,14 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
 import PermissionCountMenu from '@/components/Tree/PermissionCountMenu.vue'
 import { permissionCountMixin, initialPermissionCounts } from '@/components/Tree/permissionCounts'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
 import TreeSettingsSubmenu from '@/components/Tree/TreeSettingsSubmenu.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
@@ -261,7 +268,7 @@ export default {
     'url-change'
   ],
   setup({ setting }) {
-    return useTreeSearchVisibility(setting)
+    return { innerTree: useTemplateRef('tree'), ...useTreeSearchVisibility(setting) }
   },
   data() {
     const cached = readCachedSettings(this.setting)
@@ -296,6 +303,9 @@ export default {
     }
   },
   computed: {
+    structureLoading() {
+      return this.$refs.tree?.structureLoading
+    },
     treeSetting() {
       return createXTreeSetting({
         showCollapse: true,
@@ -308,7 +318,6 @@ export default {
         height: '100%',
         minHeight: '360px',
         childrenLimit: 100,
-        searchLimit: 1000,
         ...this.setting,
         loadMode: this.setting.loadMode || X_TREE_LOAD_MODES.LAZY
       })
@@ -354,6 +363,15 @@ export default {
       if (this.displayMode === 'groups') return this.$t('TreeMenu.SearchGroups')
       if (this.displayMode === 'users') return this.$t('TreeMenu.SearchUsers')
       return this.$t('UserTreeSearchPlaceholder')
+    },
+    visibleSearchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      const fields = []
+      if (this.displayMode !== 'users') fields.push(this.$t('UserGroup'))
+      if (this.displayMode !== 'groups') {
+        fields.push(this.$t('TreeMenu.UserName'), this.$t('Username'))
+      }
+      return searchFieldHint(fields)
     },
     userOrderOptions() {
       return USER_TREE_ORDER_VALUES.map((value) => ({
@@ -511,11 +529,10 @@ export default {
       if (typeof this.provider.search !== 'function') {
         return []
       }
-      const boundedLimit = Math.min(Math.max(1, Number(limit) || 1000), 1000)
       const response = await this.provider.search({
         display: this.displayMode,
         keyword,
-        limit: boundedLimit,
+        limit,
         order: this.userOrder,
         signal
       })
@@ -570,7 +587,8 @@ export default {
       })
       return responseWithResults(response, results)
     },
-    handleSearchInput() {
+    handleSearchInput(value) {
+      if (!value.trim()) return this.handleSearchEnter()
       this.debouncedSearch()
     },
     handleSearchEnter() {
@@ -716,6 +734,7 @@ export default {
     },
     async refresh() {
       this.clearSelection('refresh')
+      this.debouncedSearch.cancel()
       this.searchKeyword = ''
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()

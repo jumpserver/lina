@@ -271,13 +271,6 @@ export default {
         hasExport: false,
         hasRefresh: false,
         hasLabelSearch: true,
-        labelSearchConfig: {
-          alignToBoundaryEnd: true,
-          boundaryEndGap: 5,
-          boundarySelector: '.resource-select-dialog.el-dialog',
-          maxWidth: 640,
-          placement: 'bottom-end'
-        },
         hasNodeSearch: Boolean(this.nodeFilter),
         nodeSearchConfig: {
           ...(typeof this.nodeFilter === 'object' ? this.nodeFilter : {}),
@@ -443,7 +436,6 @@ export default {
             width: '60px',
             formatterArgs: {
               compact: true,
-              squareButtons: true,
               hasUpdate: false,
               hasDelete: false,
               hasClone: false,
@@ -476,7 +468,6 @@ export default {
             width: '60px',
             formatterArgs: {
               compact: true,
-              squareButtons: true,
               hasUpdate: false,
               hasDelete: false,
               hasClone: false,
@@ -485,7 +476,6 @@ export default {
                   name: 'remove',
                   title: this.$t('Remove'),
                   showTip: false,
-                  hoverType: 'danger',
                   callback: ({ row }) => this.removeResources([row])
                 }
               ]
@@ -1111,10 +1101,6 @@ export default {
 
   .el-dialog__body .table-action .table-action__toolbar .search {
     gap: 8px;
-
-    &.has-label-filter .search-primary {
-      margin-left: 0;
-    }
   }
 
   .resource-select-action-column {

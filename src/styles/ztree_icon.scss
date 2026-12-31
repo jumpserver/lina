@@ -105,7 +105,7 @@
   }
 
   &.website_ico_docu {
-    background: url('./icons/website.png') no-repeat center left transparent;
+    background: url('@/assets/img/icons/website.svg') no-repeat center left / 16px 16px transparent;
   }
 
   &.chatgpt_ico_docu {

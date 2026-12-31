@@ -80,7 +80,7 @@ export default {
               }
             },
             {
-              label: this.$t('NoResource'),
+              label: this.$t('PermissionFilter.Incomplete'),
               help: this.$t('PermissionFilter.NoResourceHelp'),
               filter: {
                 is_no_resource: true
@@ -102,8 +102,9 @@ export default {
         settingsCacheKey: 'asset-permission',
         showPermissionScope: true,
         ...permissionCountSettings(this),
+        // Count all rules on the asset tree when it is independent of the list.
+        unlinkedAmountFilters: {},
         defaultMetricMode: 'permission_effective',
-        searchLimit: 1000,
         dataSource: createAssetPermissionTreeDataSource(this.$axios),
         callback: {
           onSelected: (event, treeNode, context) => {
@@ -125,7 +126,6 @@ export default {
             showUserOrder: true,
             ...permissionCountSettings(this, true),
             settingsCacheKey: 'asset-permission',
-            searchLimit: 1000,
             childrenLimit: 100,
             childrenPagination: true,
             dataSource: createAssetPermissionUserTreeDataSource(this.$axios),
@@ -192,7 +192,7 @@ export default {
         }
       },
       headerActions: {
-        searchConfig: { excludeFields: ['include_inherited'] },
+        searchConfig: { getUrlQuery: true, excludeFields: ['all', 'include_inherited'] },
         hasLabelSearch: true,
         hasBulkDelete: true,
         hasBulkUpdate: true,

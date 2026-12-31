@@ -53,6 +53,7 @@
             v-if="tool === 'search' && searchable"
             :query="query"
             :placeholder="searchPlaceholder || title"
+            :search-fields="searchFields"
             :width="searchWidth"
             :collapsible-search="collapsibleSearch"
             :search-shortcut="searchShortcut"
@@ -190,6 +191,7 @@ export default {
     query: { type: String, default: '' },
     searchable: { type: Boolean, default: true },
     searchPlaceholder: { type: String, default: '' },
+    searchFields: { type: Array, default: () => [] },
     searchShortcut: Boolean,
     collapsibleSearch: Boolean,
     showShortcutHint: Boolean,

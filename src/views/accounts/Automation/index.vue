@@ -60,7 +60,6 @@ export default {
         }
       },
       headerActions: {
-        hasSearch: false,
         hasLeftActions: false,
         hasRightActions: false
       }

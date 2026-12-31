@@ -40,9 +40,11 @@
 </template>
 
 <script lang="jsx">
+import { ElButton } from 'element-plus'
 import { ListTable } from '@/components'
 import Drawer from '@/components/Drawer'
 import CopyableFormatter from '@/components/Table/TableFormatters/CopyableFormatter.vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import {
   choiceValue,
@@ -67,7 +69,8 @@ export default {
       wizardBusy: false,
       summary: this.object.access_readiness || null,
       headerActions: {
-        has: !this.embedded,
+        hasLeftActions: !this.embedded,
+        hasRightActions: !this.embedded,
         hasCreate: this.showWizard && this.canGenerate,
         canCreate: () => this.canGenerate,
         createTitle: this.$t('AccessWizard'),
@@ -76,8 +79,7 @@ export default {
         hasMoreActions: false,
         hasImport: false,
         hasExport: false,
-        hasSearch: !this.embedded,
-        searchConfig: { getUrlQuery: false }
+        searchConfig: { getUrlQuery: false, excludeFields: ['application', 'credential'] }
       },
       tableConfig: {
         url: '/api/v1/accounts/credential-client-instances/',
@@ -133,19 +135,20 @@ export default {
             prop: 'actions',
             label: this.$t('Actions'),
             width: 100,
-            formatter: (row) =>
-              this.$hasPerm('accounts.change_credentialclientinstance') ? (
-                <el-button
-                  plain
-                  size="small"
-                  type={row.is_active ? 'danger' : 'primary'}
+            formatter: (row) => {
+              if (!this.$hasPerm('accounts.change_credentialclientinstance')) return '-'
+              const label = this.$t(row.is_active ? 'Disable' : 'Enable')
+              return (
+                <ElButton
+                  class="table-action-btn"
+                  v-button-tooltip={label}
+                  aria-label={label}
                   onClick={() => this.toggleInstance(row)}
                 >
-                  {this.$t(row.is_active ? 'Disable' : 'Enable')}
-                </el-button>
-              ) : (
-                '-'
+                  <SvgIcon iconClass={row.is_active ? 'action-disable' : 'action-activate'} />
+                </ElButton>
               )
+            }
           }
         ]
       }
@@ -212,20 +215,23 @@ export default {
         .join(', ')
       return (
         <div class="account-usage-cell">
-          <div class="usage-accounts" title={used.join(', ')}>
+          <div class="usage-accounts" v-button-tooltip_verbatim={used.join(', ')}>
             {report
               ? used.join(', ') || this.$t('ApplicationNoAccountsInUse')
               : this.$t('ApplicationUsageNotReported')}
           </div>
           {row.date_status_reported && (
-            <div class="usage-detail" title={toSafeLocalDateStr(row.date_status_reported)}>
+            <div
+              class="usage-detail"
+              v-button-tooltip_verbatim={toSafeLocalDateStr(row.date_status_reported)}
+            >
               {this.$t(row.online ? 'ApplicationUsageReportedAt' : 'ApplicationUsageLastKnownAt', {
                 date: toSafeLocalDateStr(row.date_status_reported)
               })}
             </div>
           )}
           {progress && (
-            <div class="usage-detail" title={progress}>
+            <div class="usage-detail" v-button-tooltip_verbatim={progress}>
               {this.$t('ApplicationConnectionProgress')}: {progress}
             </div>
           )}

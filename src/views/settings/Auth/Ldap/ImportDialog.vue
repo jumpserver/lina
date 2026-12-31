@@ -23,22 +23,16 @@
       @selection-change="selectedRows = $event"
     >
       <template #search-before>
-        <SettingsDialogTooltip
-          :content="$t('LdapSettings.SyncListHelp')"
-          :show-after="250"
-          placement="bottom-start"
-          popper-class="ldap-sync-list-hint"
+        <el-button
+          v-button-tooltip="$t('LdapSettings.SyncListHelp')"
+          class="ldap-import-dialog__sync"
+          :loading="!!syncing"
+          :disabled="!!pending || !canSync"
+          @click="refreshUsers"
         >
-          <el-button
-            class="ldap-import-dialog__sync"
-            :loading="!!syncing"
-            :disabled="!!pending || !canSync"
-            @click="refreshUsers"
-          >
-            <template #icon><Refresh /></template>
-            {{ $t('SyncUser') }}
-          </el-button>
-        </SettingsDialogTooltip>
+          <template #icon><Refresh /></template>
+          {{ $t('SyncUser') }}
+        </el-button>
       </template>
     </ListTable>
     <template #footer>
@@ -73,7 +67,6 @@
 </template>
 
 <script>
-import SettingsDialogTooltip from '@/components/Settings/SettingsDialogTooltip.vue'
 import { markRaw } from 'vue'
 import { SettingsDialog, SettingsSelect } from '@/components/Settings'
 import ListTable from '@/components/Table/ListTable'
@@ -84,10 +77,7 @@ import { requestLdap, syncLdapUsers } from './request'
 
 export default {
   name: 'ImportDialog',
-  components: { SettingsDialogTooltip, ListTable, SettingsDialog, ImportOrgPicker },
-  provide() {
-    return { tableTooltip: SettingsDialogTooltip }
-  },
+  components: { ListTable, SettingsDialog, ImportOrgPicker },
   props: {
     visible: Boolean,
     category: { type: String, required: true }
@@ -102,7 +92,7 @@ export default {
       selectedRows: [],
       orgIds: [DEFAULT_ORG_ID],
       headerActions: {
-        searchConfig: { fieldMenuClass: 'ldap-import-filter-popper', closeOnSingleChoice: true },
+        searchConfig: { fieldMenuClass: 'ldap-import-filter-popper' },
         hasLeftActions: false,
         hasExport: false,
         hasImport: false
@@ -237,12 +227,8 @@ export default {
 </script>
 
 <style lang="scss">
-.tag-search-field-popper.ldap-import-filter-popper .el-cascader-menu {
-  min-width: 136px;
-
-  & + .el-cascader-menu {
-    min-width: 88px;
-  }
+.tag-search-field-popper.ldap-import-filter-popper {
+  --field-menu-width: 156px;
 }
 
 .el-dialog.dialog.settings-dialog.ldap-import-dialog {

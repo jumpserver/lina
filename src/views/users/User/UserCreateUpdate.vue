@@ -191,7 +191,8 @@ export default {
           }
         },
         phone: {
-          component: PhoneInput
+          component: PhoneInput,
+          el: { searchableCode: true }
         },
         is_active: {
           label: this.$t('IsActive'),

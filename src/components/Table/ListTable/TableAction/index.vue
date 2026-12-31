@@ -33,7 +33,6 @@
           :class="[
             searchClass,
             {
-              'has-label-filter': hasLabelSearch,
               'has-extra-filters':
                 hasDatePicker || $slots['search-before'] || $slots['search-after']
             }
@@ -41,85 +40,95 @@
           class="search"
         >
           <slot name="search-before" />
-          <AutoDataSearch
-            v-bind="iSearchTableConfig"
-            v-if="hasSearch"
-            ref="autoDataSearch"
-            :get-table-metadata="getTableMetadata"
-            class="right-side-item action-search search-primary"
-            @conditions-change="handleTagConditionsChange"
-            @ready="handleSearchReady"
-            @tag-search="handleTagSearch"
-          />
-          <el-popover
-            v-if="savedSearchPresets.length"
-            :key="historyInMenu"
-            v-model:visible="searchHistoryVisible"
-            :fallback-placements="historyInMenu ? ['top-end'] : ['bottom-end']"
-            :popper-options="searchHistoryPopperOptions"
-            :show-arrow="false"
-            placement="bottom-end"
-            popper-class="search-history-popper"
-            :trigger="historyInMenu ? [] : 'click'"
-            :trigger-keys="historyInMenu ? [] : undefined"
-            :virtual-triggering="historyInMenu"
-            :virtual-ref="historyInMenu ? $refs.toolbar : null"
+          <div
+            v-if="hasSearch || hasFilterMenu"
+            ref="searchGroup"
+            :class="hasSearch ? 'right-side-item action-search search-primary' : 'search-filter'"
           >
-            <template v-if="!historyInMenu" #reference>
-              <el-button
-                :aria-label="$t('SavedSearchConditions')"
-                :class="{ 'is-active': searchHistoryVisible }"
-                :title="
-                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
-                "
-                class="search-history-button search-filter table-tool-button"
-                size="small"
-              >
-                <component
-                  :is="tableTooltip"
-                  v-if="tableTooltip"
-                  :disabled="$hideButtonTooltips"
-                  :content="$t('SavedSearchConditions')"
-                  :show-after="300"
+            <AutoDataSearch
+              v-bind="iSearchTableConfig"
+              v-if="hasSearch"
+              ref="autoDataSearch"
+              :local-data="localData"
+              :node-field="nodeField"
+              :get-table-metadata="getTableMetadata"
+              @focusin="filterMenuVisible = false"
+              @fields-change="handleSearchFields"
+              @commit="rememberSearch"
+              @edit="editingGroup = $event"
+              @conditions-change="handleTagConditionsChange"
+              @ready="handleSearchReady"
+              @tag-search="handleTagSearch"
+            />
+            <el-popover
+              v-if="hasFilterMenu"
+              v-model:visible="filterMenuVisible"
+              @show="$refs.filterMenu?.focusOnOpen()"
+              :reference-el="
+                filterInOverflow ? $refs.toolbar : filterOpensRight ? null : $refs.searchGroup
+              "
+              :popper-options="filterPopperOptions"
+              :show-arrow="false"
+              :hide-after="0"
+              :fallback-placements="
+                filterOpensRight ? ['bottom-end', 'top-start', 'top-end'] : ['top-end']
+              "
+              :placement="filterOpensRight ? 'bottom-start' : 'bottom-end'"
+              :popper-class="[
+                'list-filter-popper',
+                { 'has-label-tab': hasLabelSearch && hasQuickFilter }
+              ]"
+              trigger="click"
+              :trigger-keys="[]"
+              persistent
+            >
+              <template #reference>
+                <el-button
+                  v-show="!filterInOverflow"
+                  ref="filterButton"
+                  @mousedown="device === 'mobile' && $event.preventDefault()"
+                  @keydown.down.prevent.stop="openFilterMenu('item')"
+                  @keydown.enter.space.prevent.stop="openFilterMenu('section')"
+                  v-button-tooltip="
+                    !filterMenuVisible && {
+                      content: $t('MoreSearch'),
+                      shortcut: hasSearch && moreSearchShortcut.label
+                    }
+                  "
+                  :aria-keyshortcuts="hasSearch ? moreSearchShortcut.aria : undefined"
+                  :aria-label="$t('MoreSearch')"
+                  :aria-expanded="filterMenuVisible"
+                  :class="{ 'is-active': filterMenuVisible, 'table-tool-button': !hasSearch }"
+                  class="quick-filter-toggle"
                 >
-                  <svg-icon icon-class="nav-history" />
-                </component>
-                <svg-icon v-else icon-class="nav-history" />
-              </el-button>
-            </template>
-            <div class="search-history-menu">
-              <div class="search-history-menu__header">
-                {{ $t('SavedSearchHistoryHint') }}
-              </div>
-              <el-tooltip
-                v-for="preset in savedSearchPresets"
-                :key="preset.id"
-                :disabled="$hideButtonTooltips"
-                :content="getSearchPresetDisplayTitle(preset)"
-                :show-after="300"
-                placement="top-start"
-                popper-class="search-history-detail-popper"
+                  <svg-icon icon-class="nav-sliders" aria-hidden="true" />
+                </el-button>
+              </template>
+              <FilterMenu
+                ref="filterMenu"
+                :has-quick-filter="hasQuickFilter"
+                :has-label-search="hasLabelSearch"
+                :active-preset="matchedPreset?.name"
+                :saved="savedSearchPresets"
+                :recent="recentSearches"
+                @apply="applySearchPreset"
+                @remove="removeSearchPreset"
+                @forget="forgetSearch"
+                @replay="replaySearch"
+                @close="closeFilterMenu"
               >
-                <div
-                  class="search-history-menu__item"
-                  role="button"
-                  tabindex="0"
-                  @click="applySearchPreset(preset)"
-                  @keydown.enter.prevent="applySearchPreset(preset)"
-                >
-                  <span class="search-history-menu__name">{{ preset.name }}</span>
-                  <button
-                    :aria-label="$t('Delete')"
-                    class="search-history-menu__delete"
-                    type="button"
-                    @click.stop="removeSearchPreset(preset.id)"
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </button>
-                </div>
-              </el-tooltip>
-            </div>
-          </el-popover>
+                <slot name="quick-filter" />
+                <template #labels="{ active }">
+                  <LabelSearch
+                    v-if="hasLabelSearch"
+                    :visible="filterMenuVisible && active"
+                    :model-value="labelSelection"
+                    @update:model-value="handleLabelSearch"
+                  />
+                </template>
+              </FilterMenu>
+            </el-popover>
+          </div>
           <NodeSearch
             v-bind="nodeSearchConfig"
             v-if="hasNodeSearch"
@@ -129,45 +138,14 @@
             class="search-filter"
             @node-search="handleNodeSearch"
           />
-          <LabelSearch
-            v-bind="labelSearchConfig"
-            v-if="hasLabelSearch"
-            v-show="!overflowTools.includes('labelFilter')"
-            ref="labelSearch"
-            v-model="labelSelection"
-            :menu-anchor="overflowTools.includes('labelFilter') ? $refs.toolbar : null"
-            class="search-filter"
-          />
           <slot name="search-after" />
           <DatetimeRangePicker
             v-bind="datePicker"
+            ref="datePicker"
             v-if="hasDatePicker"
             class="datepicker search-filter"
             @date-change="handleDateChange"
           />
-          <!-- Wide toolbars show the label, so the tooltip only serves the icon-only button. -->
-          <el-tooltip
-            v-if="hasQuickFilter && !overflowTools.includes('quickFilter')"
-            :disabled="$hideButtonTooltips || (!compactTools && toolbarMode !== 'narrow')"
-            :content="quickFilterLabel"
-            :show-after="300"
-            placement="top"
-          >
-            <el-button
-              :aria-label="quickFilterLabel"
-              :aria-expanded="quickFilterExpand"
-              :aria-pressed="quickFilterExpand"
-              :class="{ 'is-active': quickFilterExpand }"
-              class="quick-filter-toggle search-filter table-tool-button"
-              @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
-            >
-              <svg-icon icon-class="list-filter" />
-              <span class="filter-label">{{ $t('Filter') }}</span>
-              <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
-                {{ quickFilterCount }}
-              </span>
-            </el-button>
-          </el-tooltip>
         </div>
         <RightSide
           v-bind="$attrs"
@@ -184,179 +162,62 @@
       </slot>
     </div>
 
-    <div v-if="activeSearchConditions.length || activeQuickFilters.length" class="condition-bar">
-      <div
-        v-if="activeSearchConditions.length || activeQuickFilters.length"
-        class="condition-bar__active"
-      >
-        <el-tag
-          v-for="option in activeQuickFilters"
-          :key="`quick-${option.category}-${option.label}`"
-          :title="$hideButtonTooltips ? undefined : option.help"
-          class="condition-chip condition-chip--quick"
-          closable
-          disable-transitions
-          effect="plain"
-          @close="$emit('remove-quick-filter', option)"
-        >
-          <span class="condition-chip__text">
-            <span
-              v-if="option.category && option.category !== 'summary'"
-              class="condition-chip__key"
-            >
-              {{ option.category }}:
-            </span>
-            <span class="condition-chip__value">{{ option.label }}</span>
-          </span>
-        </el-tag>
-        <el-tag
-          v-for="condition in activeSearchConditions"
-          :key="condition.id"
-          :title="isEditingTagCondition(condition) ? '' : condition.title"
-          :class="{
-            'is-editing': isEditingTagCondition(condition),
-            'is-value-hovered': isConditionValueHovered(condition)
-          }"
-          class="condition-chip"
-          closable
-          disable-transitions
-          effect="plain"
-          @close="removeSearchCondition(condition)"
-        >
-          <span v-if="isEditingTagCondition(condition)" class="condition-chip__editor" @click.stop>
-            <span v-if="condition.displayKey" class="condition-chip__key">
-              {{ condition.displayKey }}
-              <span v-if="!condition.displayOperator">:</span>
-            </span>
-            <span v-if="condition.displayOperator" class="condition-chip__operator">
-              {{ condition.displayOperator }}
-            </span>
-            <el-select
-              v-if="conditionEditorConfig.type === 'select'"
-              v-model="conditionEditorValue"
-              :collapse-tags="conditionEditorConfig.multiple"
-              :max-collapse-tags="1"
-              :multiple="conditionEditorConfig.multiple"
-              :show-arrow="false"
-              class="condition-chip__select"
-              popper-class="tag-search-field-popper condition-chip-value-popper"
-              @change="handleConditionSelectChange"
-              @keydown.esc.stop.prevent="cancelTagConditionEdit"
-              @visible-change="handleConditionSelectVisibleChange"
-            >
-              <el-option
-                v-for="option in conditionEditorConfig.options"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              >
-                <span
-                  :class="conditionEditorConfig.multiple ? 'has-checkbox' : 'has-radio'"
-                  class="field-menu-option"
-                >
-                  <span
-                    v-if="conditionEditorConfig.multiple"
-                    :class="{ 'is-checked': isConditionEditorOptionSelected(option.value) }"
-                    aria-hidden="true"
-                    class="choice-value-checkbox"
-                  />
-                  <span
-                    v-else
-                    :class="{ 'is-checked': isConditionEditorOptionSelected(option.value) }"
-                    aria-hidden="true"
-                    class="choice-value-radio"
-                  />
-                  <span class="field-menu-option__label">{{ option.label }}</span>
-                </span>
-              </el-option>
-            </el-select>
-            <el-input
-              v-else
-              v-model="conditionEditorValue"
-              class="condition-chip__input"
-              @blur="commitTagConditionEdit"
-              @keydown.esc.stop.prevent="cancelTagConditionEdit"
-              @keydown.enter.stop="handleConditionEditorEnter"
-            />
-          </span>
-          <span v-else class="condition-chip__text">
-            <span v-if="condition.displayKey" class="condition-chip__key">
-              {{ condition.displayKey }}
-              <span v-if="!condition.displayOperator">:</span>
-            </span>
-            <span v-if="condition.displayOperator" class="condition-chip__operator">
-              {{ condition.displayOperator }}
-            </span>
-            <span
-              :class="{ 'is-editable': condition.source === 'tag' }"
-              class="condition-chip__value"
-              @click.stop="startEditingTagCondition(condition)"
-              @mouseenter="handleConditionValueHover(condition, true)"
-              @mouseleave="handleConditionValueHover(condition, false)"
-            >
-              <span>{{ condition.displayValue }}</span>
-              <el-icon v-if="condition.source === 'tag'" class="condition-chip__edit-icon">
-                <EditPen />
-              </el-icon>
-            </span>
-          </span>
-        </el-tag>
-        <button
-          v-if="activeSearchConditions.length"
-          class="condition-bar__action"
-          type="button"
-          @click="clearAllSearchConditions"
-        >
-          {{ $t('SearchConditionsClear') }}
-        </button>
-        <el-popover
-          v-if="activeSearchConditions.length"
-          v-model:visible="presetSaveVisible"
-          :width="320"
-          placement="bottom-start"
-          popper-class="search-preset-popper"
-          trigger="click"
-          @show="handlePresetSaveShow"
-        >
-          <template #reference>
-            <button class="condition-bar__action" type="button">
-              {{ $t('SearchConditionsSave') }}
-            </button>
-          </template>
-          <div class="search-preset-editor">
-            <el-input
-              ref="presetNameInput"
-              v-model="presetName"
-              :placeholder="$t('SearchPresetNamePlaceholder')"
-              clearable
-              @keyup.enter="saveSearchPreset"
-            />
-            <el-button
-              :disabled="!presetName.trim()"
-              class="search-preset-editor__save"
-              type="primary"
-              @click="saveSearchPreset"
-            >
-              {{ $t('SearchConditionsSave') }}
-            </el-button>
-          </div>
-        </el-popover>
-      </div>
-    </div>
+    <ConditionBar
+      v-if="activeSearchConditions.length"
+      :conditions="activeSearchConditions"
+      :preset="matchedPreset"
+      :pinned="pinned"
+      :aria-busy="searchBusy"
+      :save-disabled="!canSaveSearch"
+      @toggle-pin="toggleSearchPin"
+      @edit="editSearchCondition"
+      @remove="removeSearchCondition"
+      @clear="clearAllSearchConditions"
+      @save="saveSearchPreset"
+      @delete-preset="removeSearchPreset"
+    />
   </div>
 </template>
-
 <script>
 import * as _ from 'lodash-es'
+import { computed, shallowRef } from 'vue'
 import inputModality from '@/components/Settings/inputModality'
+import {
+  canUseSearchShortcut,
+  clearSearchShortcut,
+  isVisible,
+  moreSearchShortcut
+} from '@/components/Settings/searchShortcut'
+import {
+  conflictKeys,
+  fieldKey,
+  fieldKeys,
+  formatExpression,
+  validSearchConditions
+} from '../../TagSearch/expression'
+import ConditionBar from './ConditionBar.vue'
+import FilterMenu from './FilterMenu.vue'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
 import DatetimeRangePicker from '@/components/Form/FormFields/DatetimeRangePicker.vue'
 import { getRecentDateRange } from '@/utils/common/time'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
+import { labelCondition, labelTitle } from '../../labelSelector'
+import { searchScope } from '../../searchScope'
+import { filterPopperOptions } from '../../actionMenu'
+import { usePageSearch } from '../../usePageSearch'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
-import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
+import { conditionScope, globalSearchItem, orderConditions, tagItems } from './conditions'
+import {
+  loadPinnedSearch,
+  loadPresets,
+  loadRecent,
+  presetCriteria,
+  storePinnedSearch,
+  storePresets,
+  storeRecent
+} from './searchPresets'
 
 const defaultTrue = { type: Boolean, default: true }
 const defaultFalse = { type: Boolean, default: false }
@@ -365,10 +226,11 @@ export default {
   name: 'TableAction',
   mixins: [inputModality],
   inject: {
-    tableTooltip: { default: null },
     registerTreeToolbar: { default: null }
   },
   components: {
+    ConditionBar,
+    FilterMenu,
     LabelSearch,
     NodeSearch,
     LeftSide,
@@ -376,9 +238,23 @@ export default {
     AutoDataSearch,
     DatetimeRangePicker
   },
-  emits: ['update:quick-filter-expand', 'done', 'remove-quick-filter'],
+  emits: [
+    'fields-change',
+    'done',
+    'remove-quick-filter',
+    'change-quick-scope',
+    'remove-column-filter',
+    'edit-column-filter',
+    'remove-tree-filter',
+    'edit-tree-filter',
+    'select-tree-filter'
+  ],
   props: {
-    // Quick filters applied while their panel is collapsed.
+    pageSearch: { type: Object, default: null },
+    columnConditions: { type: Array, default: () => [] },
+    restoreListFilters: { type: Function, default: null },
+    treeCondition: { type: Object, default: null },
+    nodeField: { type: Object, default: null },
     activeQuickFilters: {
       type: Array,
       default: () => []
@@ -387,17 +263,9 @@ export default {
       type: Function,
       default: null
     },
-    quickFilterExpand: {
-      type: Boolean,
-      default: true
-    },
-    // Number of quick filters applied, whether or not their panel is open.
-    quickFilterCount: {
-      type: Number,
-      default: 0
-    },
     hasLeftActions: defaultTrue,
     hasSearch: defaultTrue,
+    localData: defaultFalse,
     hasRightActions: defaultTrue,
     hasDatePicker: defaultFalse,
     hasLabelSearch: defaultFalse,
@@ -412,10 +280,6 @@ export default {
       default: () => getRecentDateRange(7)
     },
     searchConfig: {
-      type: Object,
-      default: () => ({})
-    },
-    labelSearchConfig: {
       type: Object,
       default: () => ({})
     },
@@ -444,6 +308,13 @@ export default {
       default: () => []
     }
   },
+  setup(props) {
+    const standalone = !props.pageSearch && usePageSearch(() => props.tableUrl)
+    return {
+      searchPage: computed(() => props.pageSearch || standalone.value),
+      pinnedSnapshot: shallowRef(null)
+    }
+  },
   data() {
     return {
       keyword: '',
@@ -460,34 +331,38 @@ export default {
       iHasLeftActions: this.hasLeftActions,
       leftSideRenderVersion: 0,
       tagSearchQuery: {},
+      controlTagQuery: {},
       tagConditions: [],
+      activeSearchConditions: [],
       labelSelection: [],
       nodeSearchQuery: {},
       nodeCondition: null,
       nodeSelectionSnapshot: null,
       savedSearchPresets: [],
+      inactive: false,
+      pageDefaults: null,
+      globalSearch: null,
+      temporaryGlobal: false,
+      linkedSearch: false,
       applyingSearchPreset: false,
-      presetSaveVisible: false,
-      presetName: '',
-      searchHistoryVisible: false,
-      editingTagConditionKey: '',
-      conditionEditorConfig: {
-        type: 'text',
-        multiple: false,
-        options: []
-      },
-      conditionEditorValue: '',
-      hoveredTagValueId: '',
+      moreSearchShortcut,
+      filterMenuVisible: false,
+      activePreset: null,
+      recentSearches: [],
+      pendingSearch: null,
+      searchStatus: 'confirmed',
+      searchFields: null,
+      dateSelection: null,
+      editingGroup: null,
       initializationDone: false
     }
   },
   computed: {
-    historyInMenu() {
-      return this.overflowTools.includes('searchHistory')
+    filterInOverflow() {
+      return this.overflowTools.includes('quickFilter')
     },
-    quickFilterLabel() {
-      const label = this.$t('Filter')
-      return this.quickFilterCount ? `${label} (${this.quickFilterCount})` : label
+    filterCount() {
+      return this.activeSearchConditions.length
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0
@@ -515,6 +390,9 @@ export default {
     searchClass() {
       return this.iHasLeftActions || this.$slots['search-before'] ? 'right' : 'left'
     },
+    filterOpensRight() {
+      return this.hasSearch && this.searchClass === 'left'
+    },
     searchPresetStorageKey() {
       try {
         return new URL(this.tableUrl || this.$route.path, 'http://jumpserver.local').pathname
@@ -522,59 +400,129 @@ export default {
         return this.tableUrl || this.$route.path || 'default'
       }
     },
+    scopedStorageKey() {
+      return searchScope(this.$route, this.$store.getters) + ':' + this.searchPresetStorageKey
+    },
+    pinned() {
+      return !!this.pinnedSnapshot
+    },
+    searchBusy() {
+      return (
+        !this.initializationDone ||
+        this.applyingSearchPreset ||
+        !!this.pendingSearch ||
+        this.searchStatus === 'pending'
+      )
+    },
+    validSearch() {
+      return (
+        !this.searchBusy &&
+        this.searchStatus === 'confirmed' &&
+        (!this.tagConditions.length || validSearchConditions(this.tagConditions, this.searchFields))
+      )
+    },
+    canSaveSearch() {
+      return this.activeSearchConditions.length > 0 && this.validSearch
+    },
+    hasFilterMenu() {
+      return !!(
+        this.hasQuickFilter ||
+        this.hasLabelSearch ||
+        this.hasSearch ||
+        this.savedSearchPresets.length ||
+        this.activeSearchConditions.length
+      )
+    },
+    matchedPreset() {
+      if (!this.activeSearchConditions.length || !this.savedSearchPresets.length) return null
+      const current = presetCriteria(this.getSearchPresetPayload(), this.searchFields)
+      const matches = (preset) => _.isEqual(presetCriteria(preset, this.searchFields), current)
+      // If several names share a query, prefer the one just applied.
+      const active = this.savedSearchPresets.find((item) => item.id === this.activePreset?.id)
+      if (active && matches(active)) return active
+      return this.savedSearchPresets.find(matches) || null
+    },
+    summary() {
+      return this.activeSearchConditions
+        .map((item) => [item.text, item.scopeLabel].filter(Boolean).join(' · '))
+        .join(' · ')
+    },
     labelConditions() {
-      return this.labelSelection.map(([key, value]) => {
-        const displayValue =
-          value === '*'
-            ? `${this.$t('LabelFilterKeyLabel')} ${key}`
-            : `${this.$t('LabelFilterKeyLabel')} ${key}/${this.$t(
-                'LabelFilterValueLabel'
-              )} ${value}`
+      const selections = this.labelSelection.map(([key, value, color]) => ({
+        id: 'label:' + key + ':' + value,
+        source: 'label',
+        editable: true,
+        ...labelCondition(this.$t, key, value, color),
+        labelKey: value === '*' ? key : undefined,
+        title: labelTitle(this.$t, key, value),
+        value: [key, value]
+      }))
+      // Core intersects label keys, but matches any of a key's values.
+      // Group before ordering so removing one value never moves the others.
+      const byKey = new Map()
+      for (const item of selections) {
+        const [key] = item.value
+        if (!byKey.has(key)) byKey.set(key, [])
+        byKey.get(key).push(item)
+      }
+      return Array.from(byKey, ([key, alternatives]) => ({
+        id: alternatives[0].id,
+        source: 'label',
+        key,
+        alternatives,
+        text: alternatives.map((item) => item.text).join(' ' + this.$t('SearchJoinOr') + ' ')
+      }))
+    },
+    conditionItems() {
+      const { items: tags, consumedTree } = tagItems(
+        this.tagConditions,
+        this.searchFields,
+        this.treeCondition,
+        this.editingGroup,
+        this.$t
+      )
+      const quick = this.activeQuickFilters.map((option) => {
+        const filters = Object.entries(option.filter).map(([key, value]) => {
+          const scope = this.searchFields?.get(key)?.scope
+          return { key, value, scopeValue: scope && option.filter[scope.key] }
+        })
+        const scope = conditionScope(filters, this.searchFields)
+        const category =
+          option.category && !['summary', this.$t('QuickFilter')].includes(option.category)
+            ? option.category
+            : ''
         return {
-          id: `label:${key}:${value}`,
-          source: 'label',
-          displayKey: this.$t('Label'),
-          displayValue,
-          value: `${key}:${value}`,
-          title: `${this.$t('Label')}: ${displayValue}`
+          id: 'quick:' + _.sortBy(Object.keys(option.filter)).join(','),
+          source: 'quick',
+          option,
+          editable: true,
+          ...scope,
+          text: category && scope ? category : [category, option.label].filter(Boolean).join(': '),
+          title: option.help
         }
       })
-    },
-    activeSearchConditions() {
+      const date = this.dateSelection && {
+        id: 'date',
+        source: 'date',
+        text:
+          this.$t('Date') +
+          ': ' +
+          this.dateSelection.map((value) => new Date(value).toLocaleDateString()).join(' – ')
+      }
       return [
-        ...this.tagConditions.map((condition) => {
-          const fieldLabel =
-            condition.label ||
-            (condition.key?.startsWith('search') ? this.$t('Search') : condition.key)
-          return {
-            ...condition,
-            id: `tag:${condition.conditionKey || condition.key}`,
-            source: 'tag',
-            displayKey: fieldLabel,
-            displayOperator: this.getConditionOperatorLabel(condition),
-            displayValue:
-              condition.valueLabel !== '' && condition.valueLabel != null
-                ? condition.valueLabel
-                : condition.value
-          }
-        }),
+        this.globalSearch && globalSearchItem(this.globalSearch, this.$t),
+        !consumedTree && this.treeCondition,
+        ...quick,
+        ...this.columnConditions,
+        ...tags,
         ...this.labelConditions,
-        ...(this.nodeCondition ? [this.nodeCondition] : [])
-      ]
+        this.nodeCondition,
+        date
+      ].filter(Boolean)
     },
     filterActions() {
       const actions = []
       // Match the visible order in .search so the rightmost tools move into More first.
-      if (this.savedSearchPresets.length) {
-        actions.push({
-          name: 'searchHistory',
-          title: this.$t('SavedSearchConditions'),
-          icon: 'nav-history',
-          callback: () => {
-            this.searchHistoryVisible = true
-          }
-        })
-      }
       if (this.hasNodeSearch) {
         actions.push({
           name: 'nodeFilter',
@@ -584,22 +532,13 @@ export default {
           callback: () => this.$refs.nodeSearch.showPopover()
         })
       }
-      if (this.hasLabelSearch) {
-        actions.push({
-          name: 'labelFilter',
-          title: this.$t('LabelFilterTitle'),
-          icon: 'nav-tag',
-          checked: this.labelConditions.length > 0,
-          callback: () => this.$refs.labelSearch.showPopover()
-        })
-      }
-      if (this.hasQuickFilter) {
+      if (this.hasFilterMenu && !this.hasSearch) {
         actions.push({
           name: 'quickFilter',
-          title: this.$t('QuickFilter'),
-          icon: 'list-filter',
-          checked: this.quickFilterExpand,
-          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
+          title: this.$t('MoreSearch'),
+          icon: 'nav-sliders',
+          checked: this.filterCount > 0,
+          callback: () => this.openFilterMenu()
         })
       }
       return actions
@@ -607,35 +546,49 @@ export default {
     menuFilters() {
       return this.filterActions.filter((action) => this.overflowTools.includes(action.name))
     },
-    searchHistoryPopperOptions() {
-      if (this.historyInMenu) {
-        return {
-          modifiers: [
-            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
-          ]
+    filterPopperOptions() {
+      return filterPopperOptions({
+        getMinWidth: (placement) => {
+          // A left-hand trigger can flip to end alignment on a narrow screen.
+          if (!this.hasSearch || this.filterInOverflow || !placement.endsWith('-end')) return
+          return this.$refs.searchGroup?.getBoundingClientRect().width
         }
-      }
-      return {
-        modifiers: [
-          {
-            name: 'flip',
-            enabled: false
-          },
-          {
-            name: 'preventOverflow',
-            options: {
-              mainAxis: false,
-              altAxis: false,
-              tether: false
-            }
-          }
-        ]
-      }
+      })
     }
   },
   watch: {
-    labelSelection() {
-      this.searchWithFilters()
+    treeCondition(current, previous) {
+      const label = current?.snapshot?.label
+      if (label && !_.isEqual(label, previous?.snapshot?.label) && this.labelSelection.length) {
+        // The tree and the picker encode labels differently in the URL.
+        // Replace just this key. "Untagged" conflicts with every label.
+        const remaining = label.untagged
+          ? []
+          : this.labelSelection.filter(([key]) => key !== label.key)
+        if (remaining.length !== this.labelSelection.length) this.handleLabelSearch(remaining)
+      }
+      const stale = this.tagConditions.filter(
+        (tag) => tag.node && tag.node.id !== current?.snapshot.id
+      )
+      if (stale.length) {
+        this.$refs.autoDataSearch?.removeConditions(stale.map((tag) => tag.conditionKey))
+      }
+    },
+    hasFilterMenu() {
+      this.scheduleSearchLayout()
+    },
+    conditionItems: {
+      // Wait for the previous control to clear and its replacement to emit.
+      flush: 'post',
+      immediate: true,
+      handler(items) {
+        this.activeSearchConditions = orderConditions(items, this.activeSearchConditions)
+        // A user may remove the imported group before their own additions.
+        if (this.temporaryGlobal && !items.length && !this.applyingSearchPreset && !this.inactive) {
+          return this.clearAllSearchConditions()
+        }
+        if (this.localData || !this.tableUrl) this.syncPinnedSearch()
+      }
     },
     selectedRows: {
       handler() {
@@ -643,7 +596,7 @@ export default {
       },
       deep: true
     },
-    searchPresetStorageKey: {
+    scopedStorageKey: {
       handler() {
         this.loadSavedSearchPresets()
       },
@@ -653,24 +606,40 @@ export default {
   mounted() {
     this.treeLayout = this.registerTreeToolbar?.(this.$refs.toolbar, this.onTreeToggle)
     this.toolbarMedia = window.matchMedia('(max-width: 719px)')
-    this.phoneMedia = window.matchMedia('(max-width: 719px) and (pointer: coarse)')
     // Also fit the toolbar when dragging the tree changes only the list width.
     window.addEventListener('resize', this.onWindowResize)
+    // Claim ⌘/ for the foreground list before the header's settings shortcut.
+    document.addEventListener('keydown', this.handleSlashShortcut, true)
+    document.addEventListener('keydown', this.handleClearShortcut)
     this.$nextTick(this.updateSearchLayout)
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
       this.observeToolbarLayout()
     }
     if (!this.hasSearch) {
-      this.completeInitialization()
+      return this.completeInitialization()
     }
   },
   activated() {
     this.scheduleSearchLayout()
+    if (!this.inactive) return
+    this.inactive = false
+    if (this.initializationDone) {
+      const snapshot =
+        this.linkedSearch && !this.pinned ? null : loadPinnedSearch(this.searchPage.key)
+      return this.restorePageSearch(snapshot)
+    }
+  },
+  deactivated() {
+    this.inactive = true
+    this.filterMenuVisible = false
+    this.$refs.autoDataSearch?.clearDraft(false)
   },
   beforeUnmount() {
     this.treeLayout?.release()
     window.removeEventListener('resize', this.onWindowResize)
+    document.removeEventListener('keydown', this.handleSlashShortcut, true)
+    document.removeEventListener('keydown', this.handleClearShortcut)
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -717,34 +686,9 @@ export default {
     onWindowResize() {
       this.$nextTick(this.updateSearchLayout)
     },
-    async onTreeToggle() {
-      const { toolbar, search } = this.$refs
-      const input = this.$refs.autoDataSearch?.$el
-      const before = input?.getBoundingClientRect()
-      // Wait for v-show and the teleported toggle, then fit the tools before paint.
-      await this.$nextTick()
-      this.updateSearchLayout()
-      if (!before?.width || !this.iHasLeftActions || this.phoneMedia.matches) return
-      await this.$nextTick()
-      if (!toolbar?.isConnected || !toolbar.classList.contains('single-search-row')) return
-      const after = input.getBoundingClientRect()
-      const offset = before.left - after.left
-      if (
-        Math.abs(offset) < 1 ||
-        before.width !== after.width ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        return
-      }
-
-      // Move the adjacent buttons with the input so they never cross it.
-      const adjacent = toolbar.querySelector(offset < 0 ? '.left-side' : '.right-side')
-      for (const element of [search, adjacent]) {
-        element?.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], {
-          duration: 150,
-          easing: 'ease-out'
-        })
-      }
+    onTreeToggle() {
+      // Fit the tools after the tree and its teleported toggle have switched.
+      this.$nextTick(this.updateSearchLayout)
     },
     scheduleSearchLayout() {
       if (this.toolbarResizeFrame !== null) {
@@ -760,7 +704,7 @@ export default {
     },
     updateSearchLayout() {
       const { toolbar, search, rightTools } = this.$refs
-      const input = this.$refs.autoDataSearch?.$el
+      const input = this.hasSearch && this.$refs.searchGroup
       if (!toolbar?.isConnected || !toolbar.clientWidth || !search) return
 
       const visibleChildren = (element) =>
@@ -782,7 +726,7 @@ export default {
       const width = toolbar.getBoundingClientRect().width
       const searchGap = parseFloat(getComputedStyle(search).columnGap) || 0
 
-      // Refresh stays visible. The remaining tools form a left-to-right sequence.
+      // Keep Filter beside the search field and Refresh at the end of the toolbar.
       const actions = rightTools?.availableActions.map((item) => item.name) || []
       const filters = this.filterActions.map((item) => item.name)
       const hasRefresh = actions.includes('actionRefresh')
@@ -806,7 +750,8 @@ export default {
       const searchWidth = parseFloat(style.getPropertyValue('--table-search-width'))
       const minSearch = parseFloat(style.getPropertyValue('--table-search-min-width'))
       const slotWidth = toolSize + gap
-      const compactWidth = (hasRefresh ? slotWidth : 0) + (secondary.length ? slotWidth : 0)
+      const fixedSlots = Number(hasRefresh) // More search now fits inside the input.
+      const compactWidth = (fixedSlots + Number(secondary.length > 0)) * slotWidth
       const right = rightTools.$el
       const leading = toolbarChildren.filter((child) => child !== search && child !== right)
       const leadingWidth =
@@ -826,7 +771,7 @@ export default {
       }
       // Give even a touch viewport a single row until the field, operator and
       // search buttons would leave no usable text input.
-      if (this.iHasLeftActions && remaining < 140) {
+      if (this.iHasLeftActions && remaining < 120) {
         this.toolbarMode = 'stacked'
         this.compactTools = true
         this.setOverflowTools(secondary)
@@ -842,7 +787,7 @@ export default {
         searchGap * (searchChildren.length - 1) +
         gap
       // Measure the complete toolset so hiding buttons cannot make them reappear.
-      const key = [this.hasQuickFilter && this.quickFilterLabel, hasRefresh, ...secondary].join('|')
+      const key = [this.hasFilterMenu, hasRefresh, ...secondary].join('|')
       if (this.compactTools && key !== this.toolbarToolsKey) {
         this.compactTools = false
         this.overflowTools = []
@@ -873,335 +818,494 @@ export default {
       }
 
       // The icon buttons all share one size. More needs a slot only if something overflows.
-      const slots = Math.floor(toolSpace / slotWidth) - Number(hasRefresh)
+      const slots = Math.floor(toolSpace / slotWidth) - fixedSlots
       const visible = slots >= secondary.length ? secondary.length : Math.max(0, slots - 1)
       this.setOverflowTools(this.compactActions ? secondary : secondary.slice(visible))
     },
-    completeInitialization() {
-      if (this.initializationDone) {
-        return
+    async completeInitialization() {
+      if (this.initializationDone) return
+      try {
+        // Quick filters and URL tags may mount in different ticks. Defaults
+        // belong to the page, including an explicit link to a filtered list.
+        const snapshot = this.searchPage.initial
+        if (!this.hasSearch && snapshot?.columnFilters?.length) await this.getTableMetadata?.()
+        await this.$nextTick()
+        this.pageDefaults = _.cloneDeep(this.getSearchPresetPayload())
+        this.linkedSearch =
+          this.searchPage.linkedTree ||
+          !!(this.searchConfig.getUrlQuery && this.tagConditions.length)
+        const incoming = this.searchPage.incoming
+        if (incoming) {
+          this.temporaryGlobal = await this.applySearchPreset(snapshot)
+          if (this.temporaryGlobal && this.$route.query._globalSearch === incoming.raw) {
+            // A refresh or a later visit should use the actual pin or defaults.
+            const query = { ...this.$route.query }
+            delete query._globalSearch
+            void this.$router.replace({ query, hash: this.$route.hash })
+          }
+        } else if (snapshot && !this.linkedSearch) {
+          await this.restorePageSearch(snapshot)
+          await this.$nextTick()
+        }
+      } finally {
+        this.initializationDone = true
+        this.$emit('done')
       }
-      this.initializationDone = true
-      this.$emit('done')
     },
     handleSearchReady() {
-      this.completeInitialization()
+      return this.completeInitialization()
     },
     focusSearch() {
       return this.$refs.autoDataSearch?.focusSearch()
     },
+    setSearchValues(values) {
+      this.$refs.autoDataSearch?.setValues(values)
+    },
+    editColumn(key, value) {
+      this.$refs.autoDataSearch?.editGroup([{ key, value, choice: true }], null)
+    },
     closeNodeSearch() {
       return this.$refs.nodeSearch?.closePopover()
     },
-    handleTagSearch(val) {
+    handleTagSearch(val, controls, submitted) {
       this.tagSearchQuery = val || {}
-      this.searchWithFilters()
+      this.controlTagQuery = controls || {}
+      this.searchWithFilters(submitted)
     },
     handleTagConditionsChange(conditions) {
       this.tagConditions = conditions || []
+      const pending = this.pendingSearch
+      if (!pending) return
+      const groupId = pending.conditions[0]?.groupId
+      const current = this.tagConditions.filter((tag) => tag.groupId === groupId)
+      if (formatExpression(current) !== pending.text) this.pendingSearch = null
     },
-    removeConflictingSearchConditions(fields) {
-      const conflicts = this.activeSearchConditions.filter(
-        ({ source, key }) =>
-          source === 'tag' && fields.includes(key) && Object.hasOwn(this.tagSearchQuery, key)
+    handleSearchFields(fields, keyword) {
+      this.searchFields = new Map(fields.map((field) => [field.value, field]))
+      // Validate mixed OR in history and presets without adding "search" to the field menu.
+      if (keyword) this.searchFields.set(keyword.value, keyword)
+      this.updateRecentSearches(this.recentSearches)
+      this.$emit('fields-change', fields)
+    },
+    rememberSearch(conditions) {
+      const node = conditions.find((tag) => tag.node)?.node
+      if (node) this.$emit('select-tree-filter', node)
+      else if (this.tagConditions.some((tag) => tag.groupId === this.editingGroup && tag.node)) {
+        this.$emit('remove-tree-filter')
+      }
+      this.pendingSearch = {
+        text: formatExpression(conditions),
+        conditions: _.cloneDeep(conditions)
+      }
+      if (this.localData || !this.tableUrl) this.finishSearch()
+      this.removeConflictingSearchConditions(
+        conditions.map((tag) => tag.key),
+        'tag'
       )
-      for (const condition of conflicts) this.removeSearchCondition(condition)
-      return conflicts.length > 0
+    },
+    // Quick, column and tree filters do not create a recent-search entry.
+    // They still need the same confirmation as a submitted expression.
+    startSearch() {
+      this.searchStatus = 'pending'
+    },
+    finishSearch(error) {
+      const item = this.pendingSearch
+      this.pendingSearch = null
+      this.searchStatus = error ? 'failed' : 'confirmed'
+      if (error) return
+      // Remote tables only finish the latest request. Wait for the toolbar
+      // to reflect its final condition order, including a deliberate clear.
+      if (this.pinned) this.$nextTick(this.syncPinnedSearch)
+      if (!item) return
+      this.updateRecentSearches([
+        item,
+        ...this.recentSearches.filter((entry) => entry.text !== item.text)
+      ])
+    },
+    openFilterMenu(focus) {
+      this.filterMenuVisible = true
+      if (focus) this.$nextTick(() => this.$refs.filterMenu?.focus(focus))
+    },
+    closeFilterMenu() {
+      this.filterMenuVisible = false
+      const button = this.filterInOverflow
+        ? this.$refs.toolbar.querySelector('.list-tools-more')
+        : this.$refs.filterButton?.$el
+      button?.focus({ preventScroll: true })
+    },
+    updateRecentSearches(entries) {
+      this.recentSearches = storeRecent(this.scopedStorageKey, entries, this.searchFields)
+    },
+    forgetSearch(text) {
+      this.updateRecentSearches(this.recentSearches.filter((entry) => entry.text !== text))
+    },
+    async replaySearch(item) {
+      const tag = item.conditions.find((condition) => condition.node)
+      if (tag && this.nodeField?.prepare) {
+        const node = await this.nodeField.prepare({
+          ...tag.node,
+          name: tag.node.name || tag.valueLabel?.[0]
+        })
+        if (!node) return this.$message.warning(this.$t('SearchInvalidChoice'))
+      }
+      this.$refs.autoDataSearch?.submitGroup(item.conditions)
+    },
+    removeConflictingSearchConditions(fields, except) {
+      const keys = new Set(conflictKeys(fields, this.searchFields?.values()))
+      const tags =
+        except === 'tag'
+          ? []
+          : this.tagConditions.filter((tag) => !tag.compound && keys.has(fieldKey(tag.key)))
+      const clearNode =
+        except !== 'node' && fieldKeys(this.nodeSearchQuery).some((key) => keys.has(key))
+      const clearLabel = except !== 'label' && keys.has('labels') && this.labelSelection.length
+      if (!tags.length && !clearNode && !clearLabel) return false
+      const previous = this.applyingSearchPreset
+      this.applyingSearchPreset = true
+      try {
+        if (tags.length) {
+          this.$refs.autoDataSearch?.removeConditions(tags.map((tag) => tag.conditionKey))
+        }
+        if (clearNode) this.$refs.nodeSearch?.clearSelection()
+        if (clearLabel) this.labelSelection = []
+      } finally {
+        this.applyingSearchPreset = previous
+      }
+      // The initiating control submits its own change after conflicts are removed.
+      if (!except) this.searchWithFilters()
+      return true
     },
     handleDateChange(val) {
+      this.dateSelection = val.map((value) => value.toISOString())
       this.datePick(val)
     },
+    setDateSelection(values) {
+      const picker = this.$refs.datePicker
+      if (!picker || (!values && !this.dateSelection)) return
+      const dates = (values || [this.datePicker.dateStart, this.datePicker.dateEnd]).map(
+        (value) => new Date(value)
+      )
+      if (dates.length !== 2 || dates.some((date) => Number.isNaN(date.getTime()))) return
+      picker.value = dates
+      this.dateSelection = values || null
+      this.datePick(dates, this.applyingSearchPreset)
+    },
+    handleLabelSearch(selection) {
+      const label = this.treeCondition?.snapshot?.label
+      if (label && selection.some(([key]) => label.untagged || key === label.key)) {
+        this.$emit('remove-tree-filter')
+      }
+      this.labelSelection = selection
+      if (selection.length) this.removeConflictingSearchConditions(['labels'], 'label')
+      this.searchWithFilters()
+    },
     handleNodeSearch(val, snapshot) {
-      this.nodeSearchQuery = val || {}
+      this.nodeSearchQuery = _.pickBy(val, (value) => value !== '' && value != null)
       this.nodeSelectionSnapshot = snapshot || null
       this.nodeCondition = snapshot
         ? {
             id: 'node',
             source: 'node',
-            displayKey: this.$t('NodeFilterConditionLabel'),
-            displayValue: snapshot.label,
-            title: `${this.$t('NodeFilterConditionLabel')}: ${snapshot.label}`
+            editable: true,
+            text: this.$t('NodeFilterConditionLabel') + ': ' + snapshot.label
           }
         : null
+      if (snapshot) this.removeConflictingSearchConditions(fieldKeys(this.nodeSearchQuery), 'node')
       this.searchWithFilters()
     },
-    searchWithFilters() {
-      if (this.applyingSearchPreset) {
-        return
-      }
-      const labels = this.labelSelection.map((item) => item.join(':')).join(',')
-      this.searchTable({
-        ...this.tagSearchQuery,
-        ...(labels && { labels }),
-        ...this.nodeSearchQuery
-      })
+    searchWithFilters(submitted) {
+      if (this.applyingSearchPreset) return
+      const labels = this.labelSelection.map(([key, value]) => key + ':' + value).join(',')
+      const extra = { ...(labels && { labels }), ...this.nodeSearchQuery }
+      if (this.globalSearch) extra.global_search = JSON.stringify(this.globalSearch)
+      this.searchTable(
+        { ...this.tagSearchQuery, ...extra },
+        { ...this.controlTagQuery, ...extra },
+        submitted
+      )
     },
     handleActionsDone(actions) {
       this.iHasLeftActions = actions.filter((i) => i && i.has !== false).length > 0
     },
-    removeSearchCondition(condition) {
-      if (this.isEditingTagCondition(condition)) {
-        this.cancelTagConditionEdit()
-      }
-      if (condition.source === 'tag') {
-        this.$refs.autoDataSearch?.removeCondition(condition.conditionKey || condition.key)
-      } else if (condition.source === 'label') {
-        this.labelSelection = this.labelSelection.filter(
-          (item) => item.join(':') !== condition.value
-        )
-      } else if (condition.source === 'node') {
-        this.$refs.nodeSearch?.clearSelection()
-      }
-    },
-    isEditingTagCondition(condition) {
-      return (
-        condition.source === 'tag' &&
-        this.editingTagConditionKey === (condition.conditionKey || condition.key)
-      )
-    },
-    startEditingTagCondition(condition) {
-      if (condition.source !== 'tag' || this.isEditingTagCondition(condition)) {
-        return
-      }
-
-      const conditionKey = condition.conditionKey || condition.key
-      const config = this.$refs.autoDataSearch?.getConditionEditorConfig(conditionKey)
-      if (!config) {
-        return
-      }
-
-      this.hoveredTagValueId = ''
-      this.editingTagConditionKey = conditionKey
-      this.conditionEditorConfig = config
-      this.conditionEditorValue = Array.isArray(config.value) ? [...config.value] : config.value
-      this.$nextTick(() => {
-        const editor = this.$el?.querySelector('.condition-chip.is-editing')
-        const input = editor?.querySelector('input')
-        if (config.type === 'select') {
-          input?.focus()
-          editor?.querySelector('.el-select__wrapper')?.click()
-        } else {
-          input?.focus()
-          input?.select()
+    editSearchCondition(condition) {
+      if (condition.scopeKey === 'node' && condition.scope != null) {
+        this.$emit('edit-tree-filter', condition.scope)
+      } else if (condition.scopeKey && condition.scope != null) {
+        if (condition.scope !== condition.scopeValue) {
+          if (condition.source === 'quick') {
+            this.$emit('change-quick-scope', condition.option, condition.scopeKey, condition.scope)
+          } else this.$refs.autoDataSearch?.setFilterScope(condition.scopeKey, condition.scope)
         }
-      })
+      } else if (condition.source === 'tag') {
+        this.$refs.autoDataSearch?.editGroup(condition.conditions, condition.groupId)
+      } else if (condition.source === 'node') this.$refs.nodeSearch?.showPopover()
+      else if (condition.source === 'label') {
+        this.$refs.filterMenu?.showLabels()
+        this.openFilterMenu()
+      } else if (condition.source === 'quick') {
+        this.$refs.filterMenu?.showQuick()
+        this.openFilterMenu()
+      } else if (condition.source === 'column') this.$emit('edit-column-filter', condition)
+      else if (condition.source === 'tree') this.$emit('edit-tree-filter', condition.scope)
     },
-    commitTagConditionEdit() {
-      if (!this.editingTagConditionKey) {
+    removeSearchCondition(condition) {
+      const [last] = this.activeSearchConditions
+      if (
+        this.temporaryGlobal &&
+        this.activeSearchConditions.length === 1 &&
+        (last.alternatives?.length ?? 1) === 1
+      ) {
+        return this.clearAllSearchConditions()
+      }
+      switch (condition.source) {
+        case 'global':
+          this.globalSearch = null
+          this.searchWithFilters()
+          break
+        case 'tag':
+          if (condition.conditions.some((tag) => tag.node)) this.$emit('remove-tree-filter')
+          this.$refs.autoDataSearch?.removeConditions(
+            condition.conditions.map((tag) => tag.conditionKey)
+          )
+          break
+        case 'label':
+          this.handleLabelSearch(
+            this.labelSelection.filter(
+              ([key, value]) => key !== condition.value[0] || value !== condition.value[1]
+            )
+          )
+          break
+        case 'node':
+          this.$refs.nodeSearch?.clearSelection()
+          break
+        case 'quick':
+          this.$emit('remove-quick-filter', condition.option)
+          break
+        case 'column':
+          this.$emit('remove-column-filter', condition.key, condition.value)
+          break
+        case 'tree':
+          this.$emit('remove-tree-filter')
+          break
+        case 'date':
+          this.setDateSelection(null)
+          break
+      }
+    },
+    handleSlashShortcut(event) {
+      if (!['/', '／'].includes(event.key) || event.altKey || event.shiftKey) return
+      const more = moreSearchShortcut.hasModifier(event)
+      if (!more && (event.metaKey || event.ctrlKey)) return
+
+      const search = this.$refs.autoDataSearch
+      if (!isVisible(search?.$el)) return
+      const input = search.$el.querySelector('.search-input input')
+      const menu = this.filterMenuVisible && this.$refs.filterMenu?.$el
+      if (input?.classList.contains('composing') || (menu && !more)) return
+      if (
+        !canUseSearchShortcut(event, {
+          owner: menu || search.$el,
+          allowInput: more ? input : undefined,
+          popover:
+            '.search-preset-popper, .node-search-popper, .list-filter-popper, .el-table-filter, .list-tools-popper'
+        })
+      ) {
         return
       }
-      const updated = this.$refs.autoDataSearch?.updateConditionValue(
-        this.editingTagConditionKey,
-        this.conditionEditorValue
-      )
-      if (!updated) {
-        this.cancelTagConditionEdit()
-        return
-      }
-      this.cancelTagConditionEdit()
-    },
-    handleConditionEditorEnter(event) {
-      if (event?.isComposing || event?.keyCode === 229) {
+
+      // Prefer the table that owns the focus, otherwise the first visible list in this layer.
+      const scope =
+        event.target?.closest?.(
+          '.table-action, .list-table, .el-card-table, .tree-table-content'
+        ) ||
+        this.$el.closest('[role="dialog"], [role="alertdialog"], dialog[open]') ||
+        document
+      if (
+        !menu &&
+        [...scope.querySelectorAll('.auto-data-search')].find(isVisible) !== search.$el
+      ) {
         return
       }
       event.preventDefault()
-      this.commitTagConditionEdit()
+      if (!more) search.focusSearch()
+      else if (menu) this.closeFilterMenu()
+      else this.openFilterMenu('section')
     },
-    cancelTagConditionEdit() {
-      this.editingTagConditionKey = ''
-      this.conditionEditorValue = ''
-      this.conditionEditorConfig = {
-        type: 'text',
-        multiple: false,
-        options: []
-      }
-    },
-    handleConditionSelectChange() {
-      if (!this.conditionEditorConfig.multiple) {
-        this.commitTagConditionEdit()
-      }
-    },
-    isConditionEditorOptionSelected(value) {
-      const selectedValues = Array.isArray(this.conditionEditorValue)
-        ? this.conditionEditorValue
-        : [this.conditionEditorValue]
-      return selectedValues.some((item) => String(item) === String(value))
-    },
-    isConditionValueHovered(condition) {
-      return condition.source === 'tag' && this.hoveredTagValueId === condition.id
-    },
-    handleConditionValueHover(condition, hovered) {
-      if (condition.source !== 'tag') {
+    handleClearShortcut(event) {
+      if (!clearSearchShortcut.matches(event) || !isVisible(this.$el)) return
+      const list = event.target?.closest?.(
+        '.table-action, .list-table, .el-card-table, .tree-table-content'
+      )
+      if (list && !list.contains(this.$el)) return
+      const input = this.$refs.autoDataSearch?.$el.querySelector('.search-input input')
+      if (
+        input?.classList.contains('composing') ||
+        (!input?.value && !this.activeSearchConditions.length)
+      ) {
         return
       }
-      this.hoveredTagValueId = hovered ? condition.id : ''
-    },
-    handleConditionSelectVisibleChange(visible) {
-      if (visible) {
+      if (
+        !canUseSearchShortcut(event, {
+          owner: this.$el,
+          allowInput: input,
+          popover: '.search-preset-popper, .node-search-popper'
+        })
+      ) {
         return
       }
-      if (this.conditionEditorConfig.multiple) {
-        this.commitTagConditionEdit()
-      } else {
-        this.cancelTagConditionEdit()
-      }
+      // One key press clears the draft OR the applied conditions, never both.
+      event.preventDefault()
+      if (input?.value) this.$refs.autoDataSearch.clearDraft()
+      else return this.clearAllSearchConditions()
     },
     clearAllSearchConditions() {
-      this.cancelTagConditionEdit()
-      this.$refs.autoDataSearch?.clearConditions()
-      if (this.labelSelection.length) this.labelSelection = []
-      this.$refs.nodeSearch?.clearSelection()
+      if (this.temporaryGlobal) {
+        return this.restorePageSearch(loadPinnedSearch(this.searchPage.key))
+      }
+      return this.applySearchPreset(null)
     },
     getSearchPresetPayload() {
       return {
-        tagConditions: _.cloneDeep(this.tagConditions),
-        tagSearchQuery: _.cloneDeep(this.tagSearchQuery),
-        labelSelection: _.cloneDeep(this.labelSelection),
-        nodeSelection: _.cloneDeep(this.nodeSelectionSnapshot)
+        conditionOrder: this.activeSearchConditions.map((item) => item.id),
+        ...(this.globalSearch && { globalSearch: this.globalSearch }),
+        tagConditions: this.tagConditions,
+        labelSelection: this.labelSelection,
+        nodeSelection: this.nodeSelectionSnapshot,
+        quickFilters: this.activeQuickFilters.map((option) => option.filter),
+        columnFilters: this.columnConditions.map(({ key, value }) => ({ key, value })),
+        treeSelection: this.treeCondition?.snapshot || null,
+        dateSelection: this.dateSelection
       }
     },
-    getConditionOperator(condition) {
-      let operator = condition?.operator
-      const values = String(condition?.value || '')
-        .split(',')
-        .map((value) => value.trim())
-        .filter(Boolean)
-      if (condition?.key?.startsWith('search') && values.length <= 1) {
-        operator = 'icontains'
+    async restorePageSearch(snapshot) {
+      const target = snapshot || this.pageDefaults
+      this.temporaryGlobal = false
+      this.pinnedSnapshot = null
+      if (!target || (snapshot?.tagConditions.length && !this.searchFields)) return
+      if (!_.isEqual(target, this.getSearchPresetPayload())) {
+        const restored = await this.applySearchPreset(target)
+        // A slow or unavailable tree can be retried on the next visit.
+        if (!restored) return
       }
-      return operator
+      if (snapshot) this.pinnedSnapshot = _.cloneDeep(this.getSearchPresetPayload())
     },
-    getConditionOperatorLabel(condition) {
-      const operator = this.getConditionOperator(condition)
-      const labels = {
-        exact: this.$t('SearchOperatorEquals'),
-        icontains: this.$t('SearchOperatorContains'),
-        startswith: this.$t('SearchOperatorStartsWith'),
-        icontains_any: this.$t('SearchOperatorContainsAny'),
-        icontains_all: this.$t('SearchOperatorContainsAll'),
-        in: this.$t('SearchOperatorEqualsAny')
-      }
-      return labels[operator] || ''
-    },
-    getTagConditionTitle(condition, preset) {
-      const baseLabel =
-        condition?.label ||
-        (condition?.key?.startsWith('search') ? this.$t('Search') : condition?.key || '')
-      const operatorLabel = this.getConditionOperatorLabel(condition)
-      const label = operatorLabel ? `${baseLabel} ${operatorLabel}`.trim() : baseLabel
-      let value =
-        condition?.valueLabel !== '' && condition?.valueLabel != null
-          ? condition.valueLabel
-          : condition?.value
-
-      if ((value === '' || value == null) && preset?.tagSearchQuery) {
-        const queryKey = Object.keys(preset.tagSearchQuery).find((key) => {
-          return (
-            key === condition?.key ||
-            key.replace(/__(?:exact|icontains|icontains_any|icontains_all|in)$/, '') ===
-              condition?.key
-          )
-        })
-        value = queryKey ? preset.tagSearchQuery[queryKey] : value
-      }
-
-      if (value === '' || value == null) {
-        return label
-      }
-      return label ? `${label}: ${value}` : String(value)
-    },
-    getSearchPresetConditionTitles(preset) {
-      const tagTitles = (preset?.tagConditions || [])
-        .map((condition) => this.getTagConditionTitle(condition, preset))
-        .filter(Boolean)
-      const labelTitles = (preset?.labelSelection || []).map((selection) => {
-        if (!Array.isArray(selection)) {
-          return `${this.$t('Label')}: ${selection}`
-        }
-        const [key, value] = selection
-        const displayValue = value === '*' ? this.$t('LabelFilterAllValues') : value
-        return `${key}: ${displayValue}`
-      })
-      const nodeTitles = preset?.nodeSelection?.label
-        ? [`${this.$t('NodeFilterConditionLabel')}: ${preset.nodeSelection.label}`]
-        : []
-
-      return [...tagTitles, ...labelTitles, ...nodeTitles]
-    },
-    getSearchPresetSummary(preset) {
-      if (preset?.summary) {
-        return preset.summary
-      }
-      return this.getSearchPresetConditionTitles(preset).join(' · ')
-    },
-    getSearchPresetDisplayTitle(preset) {
-      const conditionTitles = this.getSearchPresetConditionTitles(preset)
-      if (conditionTitles.length) {
-        return conditionTitles.join('\n')
-      }
-
-      const summary = this.getSearchPresetSummary(preset)
-      return summary && summary !== preset.name
-        ? summary
-            .split(/\s*·\s*/)
-            .filter(Boolean)
-            .join('\n')
-        : ''
-    },
-    handlePresetSaveShow() {
-      this.presetName = ''
-      this.$nextTick(() => this.$refs.presetNameInput?.focus())
-    },
-    saveSearchPreset() {
-      const payload = this.getSearchPresetPayload()
-      const summary = this.getSearchPresetSummary(payload)
-      const name = this.presetName.trim()
-      if (!name) {
+    writeSearchPin(snapshot) {
+      if (!storePinnedSearch(this.searchPage.key, snapshot)) {
+        this.$message({ type: 'error', message: this.$t('SearchPresetStorageFailed') })
         return
       }
+      this.temporaryGlobal = false
+      this.pinnedSnapshot = _.cloneDeep(snapshot)
+    },
+    toggleSearchPin() {
+      if (this.pinned) this.writeSearchPin(null)
+      else if (this.canSaveSearch) this.writeSearchPin(this.getSearchPresetPayload())
+    },
+    syncPinnedSearch() {
+      if (!this.pinned || this.inactive || !this.validSearch) return
+      const snapshot = this.getSearchPresetPayload()
+      if (_.isEqual(snapshot, this.pinnedSnapshot)) return
+      // Don't resurrect a pin removed from another browser tab.
+      if (!loadPinnedSearch(this.searchPage.key)) {
+        this.pinnedSnapshot = null
+        return
+      }
+      this.writeSearchPin(snapshot)
+    },
+    saveSearchPreset(name) {
+      if (!this.canSaveSearch) return
       const existing = this.savedSearchPresets.find((preset) => preset.name === name)
       const preset = {
-        id: existing?.id || `${Date.now()}`,
+        id: existing?.id || String(Date.now()),
         name,
-        ...payload,
-        summary
+        ..._.cloneDeep(this.getSearchPresetPayload()),
+        summary: this.summary
       }
-      this.savedSearchPresets = [
-        preset,
-        ...this.savedSearchPresets.filter((item) => item.id !== preset.id)
-      ]
-      this.persistSearchPresets()
-      this.presetSaveVisible = false
-      this.presetName = ''
+      const presets = [preset, ...this.savedSearchPresets.filter((item) => item.id !== preset.id)]
+      if (this.persistSearchPresets(presets)) this.activePreset = preset
     },
     async applySearchPreset(preset) {
-      this.searchHistoryVisible = false
+      if (this.applyingSearchPreset) return
+      const tags = preset?.tagConditions || []
+      const unavailable = () => {
+        this.$message.warning(this.$t('SearchPresetUnavailable'))
+        return false
+      }
+      const search = this.$refs.autoDataSearch
+      const nodes = this.$refs.nodeSearch
+      // Validate the whole preset before clearing anything. Dropping one
+      // unavailable term can change the meaning of an AND or OR group.
+      if (
+        (tags.length && !search?.canApplyConditions(tags)) ||
+        tags.some((tag) => tag.node && tag.node.id !== preset.treeSelection?.id) ||
+        (preset?.labelSelection?.length && !this.hasLabelSearch) ||
+        (preset?.dateSelection && !this.hasDatePicker) ||
+        (!this.restoreListFilters &&
+          (preset?.quickFilters?.length || preset?.columnFilters?.length || preset?.treeSelection))
+      ) {
+        return unavailable()
+      }
       this.applyingSearchPreset = true
-      this.$refs.autoDataSearch?.applyConditions(preset.tagConditions || [])
-      this.labelSelection = _.cloneDeep(preset.labelSelection || [])
-      await this.$refs.nodeSearch?.applySelectionSnapshot(preset.nodeSelection)
-      await this.$nextTick()
-      this.applyingSearchPreset = false
-      this.searchWithFilters()
+      let applied = false
+      try {
+        const node =
+          preset?.nodeSelection && (await nodes?.resolveSelectionSnapshot(preset.nodeSelection))
+        if (preset?.nodeSelection && !node) return unavailable()
+        if ((await this.restoreListFilters?.(preset)) === false) return unavailable()
+        this.globalSearch = preset?.globalSearch || null
+        search?.clearConditions()
+        this.labelSelection = _.cloneDeep(preset?.labelSelection || [])
+        if (this.hasNodeSearch) await nodes?.applySelectionSnapshot(preset?.nodeSelection, node)
+        this.setDateSelection(preset?.dateSelection)
+        if (tags.length) {
+          await this.$nextTick()
+          search.applyConditions(tags)
+        }
+        // Restoration can finish in different ticks for the tree, header and
+        // editor. Reapply the saved order after their selections have settled.
+        await this.$nextTick()
+        const ids = Array.isArray(preset?.conditionOrder) ? preset.conditionOrder : []
+        this.activeSearchConditions = orderConditions(
+          this.conditionItems,
+          ids.map((id) => ({ id }))
+        )
+        this.activePreset = preset?.id ? preset : null
+        applied = true
+      } finally {
+        this.applyingSearchPreset = false
+        if (applied) {
+          this.searchWithFilters()
+          if (this.localData || !this.tableUrl) this.syncPinnedSearch()
+        }
+      }
+      return applied
     },
     removeSearchPreset(id) {
-      this.savedSearchPresets = this.savedSearchPresets.filter((preset) => preset.id !== id)
-      this.persistSearchPresets()
+      const remaining = this.savedSearchPresets.filter((preset) => preset.id !== id)
+      if (this.persistSearchPresets(remaining) && this.activePreset?.id === id) {
+        this.activePreset = null
+      }
     },
     loadSavedSearchPresets() {
-      const storage = new ObjectLocalStorage('tableSearchPresets')
-      const presets = storage.get(this.searchPresetStorageKey, [])
-      this.savedSearchPresets = Array.isArray(presets) ? presets : []
+      this.pendingSearch = null
+      this.savedSearchPresets = loadPresets(this.scopedStorageKey, this.searchPresetStorageKey)
+      this.updateRecentSearches(loadRecent(this.scopedStorageKey))
+      this.activePreset = null
     },
-    persistSearchPresets() {
-      const storage = new ObjectLocalStorage('tableSearchPresets')
-      storage.set(this.searchPresetStorageKey, this.savedSearchPresets)
+    persistSearchPresets(presets) {
+      if (!storePresets(this.scopedStorageKey, presets)) {
+        this.$message({ type: 'error', message: this.$t('SearchPresetStorageFailed') })
+        return false
+      }
+      this.savedSearchPresets = presets
+      return true
     }
   }
 }
 </script>
-
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .table-action {
   display: flex;
   flex-direction: column;
@@ -1259,6 +1363,9 @@ export default {
 
     // 搜索框与前后的图标按钮保持清晰间距。
     .right-side-item.action-search {
+      --list-search-icon-size: 15px;
+      display: inline-flex;
+      align-items: center;
       flex: 0 1 var(--table-search-width);
       box-sizing: border-box;
       width: var(--table-search-width);
@@ -1273,17 +1380,50 @@ export default {
       outline: none;
       box-shadow: none;
 
-      &:not(.is-folded) {
+      &:not(:has(.is-folded)) {
         border: 1px solid var(--table-control-border-color);
         transition: border-color 0.15s ease;
 
-        &:focus-within {
+        &:focus-within:not(:has([data-shortcut-focus]:focus)) {
           border-color: var(--el-color-primary);
+        }
+
+        &:has([aria-invalid='true']) {
+          border-color: var(--el-color-danger);
         }
       }
 
       :deep(.filter-field) {
         border-radius: inherit;
+        padding-inline-end: 8px;
+      }
+      .auto-data-search {
+        flex: 1;
+        min-width: 0;
+      }
+      .quick-filter-toggle.el-button {
+        position: relative;
+        flex: none;
+        height: 100%;
+        width: 32px;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        color: var(--el-text-color-secondary);
+        border: 0;
+        border-radius: 0;
+        font-size: var(--list-search-icon-size);
+        &::before {
+          content: '';
+          position: absolute;
+          inset-inline-start: 0;
+          @include mixin.search-action-divider;
+        }
+        &:hover,
+        &:focus-visible:not([data-shortcut-focus]),
+        &.is-active {
+          color: var(--el-text-color-primary);
+        }
       }
 
       :deep(.el-input__wrapper) {
@@ -1299,14 +1439,13 @@ export default {
     margin-left: 0;
     padding: 0 !important;
 
-    // 搜索和日期排在弹性占位之前，筛选图标紧邻右侧工具按钮。
+    // 搜索框和筛选按钮始终相邻，日期控件排在两者之后。
     &::before {
       content: '';
       flex-grow: 1;
     }
 
-    .search-primary,
-    .search-history-button {
+    .search-primary {
       order: -2;
       margin-left: 0;
     }
@@ -1324,9 +1463,9 @@ export default {
 }
 
 .table-action__toolbar {
-  --table-tool-size: 28px;
+  --table-tool-size: 30px;
   --table-tool-hover-bg: var(--el-fill-color-darker);
-  --table-search-width: 280px;
+  --table-search-width: 360px;
   --table-search-min-width: 250px;
   --table-search-gap: 50px;
   --data-actions-gap: 4px;
@@ -1344,11 +1483,6 @@ export default {
 
   :deep(.el-button) {
     transition-property: background-color, border-color, color;
-  }
-
-  .left-side,
-  :deep(.tree-toggle-host) {
-    --table-tool-size: 30px;
   }
 
   // Give search the remaining space immediately. Using its previous width as
@@ -1378,6 +1512,24 @@ export default {
     }
   }
 
+  // On phones a single row of tools can leave less than 150px for the editor.
+  // Cover the tools while typing without moving the table or its scroll position.
+  &.mobile.single-search-row {
+    position: relative;
+    min-height: var(--table-tool-size);
+
+    @container list-toolbar (width < 520px) {
+      .search:not(.has-extra-filters) .action-search:has(input:focus) {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+      }
+    }
+  }
+
   @container list-toolbar (width < 500px) {
     .left-side {
       --data-actions-padding-x: clamp(4px, 5cqi - 13px, 12px);
@@ -1397,32 +1549,6 @@ export default {
       flex: 0 0 var(--table-search-width);
       max-width: calc(100% - var(--data-actions-gap));
     }
-  }
-
-  .filter-label {
-    display: none;
-  }
-
-  // Icon-only button: the count sits on the icon's corner.
-  .quick-filter-toggle {
-    position: relative;
-  }
-
-  .filter-count {
-    position: absolute;
-    top: 1px;
-    right: 0;
-    min-width: 14px;
-    height: 14px;
-    padding: 0 3px;
-    box-sizing: border-box;
-    color: var(--el-color-white);
-    background: var(--el-color-primary);
-    border-radius: 7px;
-    font-size: 10px;
-    font-weight: 600;
-    line-height: 14px;
-    text-align: center;
   }
 
   // Separate the filter buttons from the table tools. A search input or the empty
@@ -1562,34 +1688,6 @@ export default {
     }
   }
 
-  &:not(.is-compact, .compact-tools) .quick-filter-toggle.table-tool-button {
-    width: auto;
-    padding: 0 8px;
-    font-size: 12px;
-
-    .svg-icon {
-      font-size: var(--table-tool-icon-size);
-    }
-
-    .filter-label {
-      display: inline;
-      margin-left: 5px;
-    }
-
-    // With the label shown, the count follows it in line.
-    .filter-count {
-      position: static;
-      min-width: 16px;
-      height: 16px;
-      margin-left: 5px;
-      padding: 0 4px;
-      color: var(--el-color-primary);
-      background: var(--el-color-primary-light-9);
-      border-radius: 8px;
-      line-height: 16px;
-    }
-  }
-
   :deep(.el-button:not(.is-circle)),
   :deep(.tree-toggle-host .tree-sidebar-toggle),
   :deep(.el-date-editor),
@@ -1638,17 +1736,29 @@ export default {
   order: 3;
 }
 
+// Cards and embedded lists have no right-hand tools to share the filter button.
+.table-action__toolbar .search.left:only-child:not(.has-extra-filters) {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  &::before {
+    display: none;
+  }
+  .right-side-item.action-search {
+    container: list-search / inline-size;
+    flex: 0 1 var(--table-search-width);
+    min-width: 0;
+    margin-right: 4px;
+  }
+}
+
 .table-action__toolbar.compact-tools {
   .search-primary {
     margin-right: 0;
   }
 }
 
-.table-action__toolbar:is(.pinned-search, .has-search-row) .search {
-  .action-search:not(:has(~ .search-history-button)),
-  .search-history-button {
-    margin-right: auto;
-  }
+.table-action__toolbar:is(.pinned-search, .has-search-row) .search .search-primary {
+  margin-right: auto;
 }
 
 .table-action__toolbar.has-search-row {
@@ -1711,7 +1821,8 @@ export default {
     .right-side-item.action-search {
       order: -2;
       flex: 0 1 var(--table-search-width);
-      min-width: min(var(--table-search-min-width), 100%);
+      max-width: 100%;
+      min-width: 0;
       margin-left: 0;
     }
   }
@@ -1721,8 +1832,7 @@ export default {
     flex-wrap: wrap;
   }
 
-  // At 320px the list has 304px after page padding. Keep the field at 250px
-  // and preserve the height of both touch targets.
+  // Leave as much room as possible for text on small touch screens.
   @media (max-width: 337px) {
     .right-side,
     .search {
@@ -1736,365 +1846,8 @@ export default {
   }
 }
 
-.condition-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: var(--list-corner-radius, 4px);
-  background-color: var(--panel-background-color, #fff);
-
-  &__active,
-  &__saved {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  &__title {
-    margin-right: 2px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    flex: 0 0 auto;
-  }
-
-  &__action {
-    height: auto;
-    padding: 0 2px;
-    color: var(--el-text-color-placeholder);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1.4;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--el-text-color-primary);
-    }
-  }
-}
-
-.condition-chip {
-  height: 28px;
-  padding: 0 8px;
-  color: var(--el-text-color-regular);
-  line-height: 26px;
-  border-color: var(--el-border-color);
-  background-color: transparent;
-  max-width: min(480px, 100%);
-  cursor: default;
-
-  &.is-editing {
-    max-width: min(560px, 100%);
-    background-color: var(--el-fill-color-light);
-  }
-
-  :deep(.el-tag__content) {
-    display: inline-flex;
-    align-items: center;
-    height: 100%;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: inherit;
-  }
-
-  &:hover {
-    color: var(--el-text-color-regular);
-    border-color: var(--el-border-color);
-    background-color: var(--el-fill-color-light);
-  }
-
-  :deep(.el-tag__close) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    margin-left: 6px;
-    color: var(--el-text-color-primary) !important;
-    font-size: 10px;
-    border-radius: 50%;
-    background-color: var(--el-fill-color-dark);
-
-    &:hover {
-      color: var(--el-text-color-primary) !important;
-      background-color: var(--el-fill-color-darker);
-    }
-  }
-
-  &__text {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__editor {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    height: 100%;
-  }
-
-  &__key {
-    color: var(--el-text-color-secondary);
-    cursor: text;
-    user-select: text;
-  }
-
-  &__operator {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    margin: 0 7px;
-    padding: 3px 5px;
-    color: var(--el-text-color-primary);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 10px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: 6px;
-    background-color: var(--el-fill-color-light);
-    box-shadow: inset 0 -1px 0 var(--el-border-color-lighter);
-    cursor: default;
-    flex: 0 0 auto;
-  }
-
-  &__value {
-    display: inline-flex;
-    align-items: center;
-    color: var(--el-text-color-primary);
-    user-select: text;
-
-    &.is-editable {
-      cursor: pointer;
-    }
-  }
-
-  &__edit-icon {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    margin-left: 6px;
-    color: var(--el-text-color-primary);
-    font-size: 10px;
-    border-radius: 50%;
-    background-color: var(--el-fill-color-dark);
-    flex: 0 0 auto;
-  }
-
-  &.is-value-hovered {
-    :deep(.el-tag__close) {
-      display: none;
-    }
-
-    .condition-chip__edit-icon {
-      display: inline-flex;
-    }
-  }
-
-  &__input,
-  &__select {
-    width: 180px;
-    min-width: 90px;
-    height: 24px;
-  }
-
-  :deep(.condition-chip__input .el-input__wrapper),
-  :deep(.condition-chip__select .el-select__wrapper) {
-    min-height: 24px;
-    padding-top: 0;
-    padding-bottom: 0;
-    background-color: var(--panel-background-color, #fff);
-    box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
-  }
-}
-
-.search-preset-editor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  :deep(.el-input) {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  :deep(.el-input__wrapper),
-  :deep(.el-input__wrapper:hover),
-  :deep(.el-input__wrapper.is-focus) {
-    box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
-  }
-
-  &__save {
-    flex: 0 0 auto;
-  }
-}
-
 .export-item {
   display: block;
   padding: 5px 20px;
-}
-</style>
-
-<style lang="scss">
-.search-history-popper {
-  width: max-content !important;
-  min-width: 110px !important;
-  max-width: min(210px, calc(100vw - 32px)) !important;
-  padding: 6px !important;
-
-  .search-history-menu {
-    width: max-content;
-    min-width: 98px;
-    max-width: min(198px, calc(100vw - 44px));
-    max-height: min(300px, calc(100vh - 160px));
-    overflow: auto;
-
-    &__header {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      box-sizing: border-box;
-      width: 100%;
-      height: 32px;
-      margin-bottom: 4px;
-      padding: 0 8px;
-      color: var(--el-text-color-placeholder);
-      font-size: 12px;
-      white-space: nowrap;
-      border-bottom: 1px solid var(--el-border-color-lighter);
-      background-color: var(--panel-background-color, #fff);
-    }
-
-    &__item {
-      display: flex;
-      align-items: center;
-      box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      height: 34px;
-      padding: 0 8px;
-      color: var(--el-text-color-regular);
-      border-radius: 3px;
-      cursor: pointer;
-      outline: none;
-
-      &:hover,
-      &:focus-visible {
-        color: var(--el-text-color-primary);
-        background-color: var(--el-fill-color-light);
-      }
-
-      &:hover .search-history-menu__delete,
-      &:focus-within .search-history-menu__delete {
-        opacity: 1;
-      }
-    }
-
-    &__name {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding-right: 12px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &__delete {
-      position: sticky;
-      right: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      min-width: 24px;
-      height: 24px;
-      margin-left: auto;
-      padding: 0;
-      color: var(--el-text-color-placeholder);
-      border: 0;
-      border-radius: 3px;
-      background-color: inherit;
-      cursor: pointer;
-      opacity: 0;
-
-      &:hover {
-        color: var(--el-color-danger);
-        background-color: var(--el-color-danger-light-9);
-      }
-    }
-  }
-}
-
-.search-history-detail-popper {
-  width: max-content;
-  max-width: min(320px, calc(100vw - 32px)) !important;
-  line-height: 1.5;
-  text-align: left;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.condition-chip-value-popper {
-  .el-select-dropdown {
-    width: max-content;
-    min-width: 180px;
-  }
-
-  .el-select-dropdown__wrap {
-    max-height: min(300px, calc(100vh - 160px));
-  }
-
-  .el-select-dropdown__list {
-    min-height: 0;
-    padding: 4px;
-  }
-
-  .el-select-dropdown__item {
-    width: max-content;
-    min-width: 100%;
-    height: 36px;
-    padding: 0;
-    border-radius: var(--list-corner-radius, 4px);
-    color: var(--el-text-color-regular);
-    font-weight: 400;
-    line-height: normal;
-    overflow: visible;
-
-    &.is-selected {
-      color: var(--el-text-color-regular);
-      font-weight: 400;
-      background-color: transparent;
-    }
-
-    &.is-hovering,
-    &:hover,
-    &:focus-visible {
-      color: var(--el-text-color-regular);
-      background-color: var(--el-fill-color-light);
-      outline: none;
-    }
-  }
-
-  &.el-select__popper .el-select-dropdown.is-multiple .el-select-dropdown__item.is-selected::after {
-    display: none;
-  }
 }
 </style>

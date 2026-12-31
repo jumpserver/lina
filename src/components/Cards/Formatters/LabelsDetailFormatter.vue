@@ -1,7 +1,11 @@
 <template>
-  <div>
+  <div class="resource-labels">
     <template v-if="value?.length">
-      <ILabel v-for="item in value" :key="item.key" :label="item" />
+      <ILabel
+        v-for="item in value"
+        :key="typeof item === 'string' ? item : item.id || [item.name, item.value].join(':')"
+        :label="item"
+      />
     </template>
     <span v-else>-</span>
   </div>
@@ -26,4 +30,10 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.resource-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+</style>

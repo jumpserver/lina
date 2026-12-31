@@ -4,6 +4,7 @@
     v-model:active-menu="config.activeMenu"
     v-model:object="asset"
     :heading="heading"
+    :extra-actions="connectionActions"
     has-right-side
   >
     <keep-alive v-if="config.activeMenu">
@@ -20,6 +21,7 @@ import PermUserList from './PermUser.vue'
 import AssetSession from './AssetSession.vue'
 import AssetCommand from './AssetCommand.vue'
 import { buildAssetHeading } from './heading'
+import { addBasePath } from '@/utils/common/index'
 import {
   publishAssetPageContext,
   clearAssetPageContext
@@ -111,6 +113,22 @@ export default {
     clearAssetPageContext(this)
   },
   computed: {
+    connectionActions() {
+      if (!this.asset.id || !this.$hasPerm('rbac.view_webterminal')) return []
+      return [
+        {
+          name: 'connect',
+          title: this.$t('Connect'),
+          icon: 'action-connect',
+          can: this.asset.is_active && !this.$store.getters.currentOrgIsRoot,
+          callback: () => {
+            const id = encodeURIComponent(this.asset.id)
+            const org = encodeURIComponent(this.$store.getters.currentOrg.id)
+            window.open(addBasePath(`/luna/session/${id}?org=${org}`), '_blank', 'noopener')
+          }
+        }
+      ]
+    },
     heading() {
       return buildAssetHeading(this, this.asset)
     }

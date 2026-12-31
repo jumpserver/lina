@@ -40,7 +40,9 @@
             prop="reason"
             show-overflow-tooltip
           />
-          <el-table-column :label="$t('Webhooks.DurationMs')" prop="duration" width="110" />
+          <el-table-column :label="$t('Duration')" prop="duration" width="120">
+            <template #default="{ row }">{{ formatDuration(row.duration / 1000) || '-' }}</template>
+          </el-table-column>
           <el-table-column :label="$t('DateCreated')" min-width="160">
             <template #default="{ row }">{{ formatDate(row.date_created) }}</template>
           </el-table-column>
@@ -54,6 +56,7 @@
 </template>
 
 <script>
+import { formatDuration } from '@/utils/common/duration'
 import { Dialog } from '@/components'
 import { getWebhookDelivery } from '@/api/webhooks'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
@@ -95,6 +98,7 @@ export default {
     }
   },
   methods: {
+    formatDuration,
     statusTag(status) {
       return DELIVERY_STATUS_TAG[status?.value] || 'info'
     },

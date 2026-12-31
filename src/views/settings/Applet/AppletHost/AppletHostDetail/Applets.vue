@@ -94,6 +94,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
+                  name: 'deploy',
+                  icon: 'action-upload',
                   title: this.$t('Deploy'),
                   type: 'primary',
                   callback: function ({ row }) {
@@ -108,6 +110,8 @@ export default {
                   }
                 },
                 {
+                  name: 'uninstall',
+                  icon: 'action-remove',
                   title: this.$t('Uninstall'),
                   type: 'danger',
                   callback: function ({ row }) {

@@ -18,13 +18,17 @@
       class="importTable"
     />
     <div class="import-footer">
-      <el-button v-if="showCancel" @click="performCancel">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" v-if="showCancel" @click="performCancel">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button v-show="!disableImportBtn" type="primary" @click="performImportAction">
         {{ importActionTitle }}
       </el-button>
       <el-button
         v-bind="button"
         v-for="button in moreButtons"
+        v-button-tooltip="button.title"
+        :title="undefined"
         v-show="!button.hidden"
         :key="button.title"
         :disabled="
@@ -128,8 +132,11 @@ export default {
           // 单元格溢出 tooltip 限宽并断词，避免密文等超长内容横向撑破页面。
           // popperStyle 直接传给 Element Plus 生成的浮层，不能只依赖 CSS 类名。
           tooltipOptions: {
+            placement: 'bottom',
             effect: 'dark',
-            popperClass: 'import-cell-tooltip',
+            showArrow: false,
+            offset: 4,
+            popperClass: 'table-overflow-tooltip import-cell-tooltip',
             popperStyle: {
               maxWidth: 'min(600px, calc(100vw - 32px))',
               overflowWrap: 'anywhere',

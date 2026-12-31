@@ -17,6 +17,7 @@
 </template>
 
 <script>
+import { sessionTabs } from '@/views/audits/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import OnlineList from '@/views/sessions/SessionList/OnlineList.vue'
 import OfflineList from '@/views/sessions/SessionList/OfflineList.vue'
@@ -38,23 +39,7 @@ export default {
   },
   computed: {
     submenu() {
-      return [
-        {
-          name: 'OnlineList',
-          title: this.$t('SessionOnline'),
-          hidden: !this.$hasPerm('terminal.view_session')
-        },
-        {
-          name: 'OfflineList',
-          title: this.$t('SessionOffline'),
-          hidden: !this.$hasPerm('terminal.view_session')
-        },
-        {
-          name: 'AgentSessions',
-          title: this.$t('AgentSessions'),
-          hidden: !this.$hasPerm('terminal.view_agentsession')
-        }
-      ]
+      return sessionTabs(this)
     },
     activeComponent() {
       return this.activeMenu === 'AgentSessions' ? 'AgentList' : this.activeMenu

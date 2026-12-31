@@ -62,7 +62,8 @@ export default {
 <style lang="scss" scoped>
 .monitor-card {
   --settings-field-gap: 22px;
-  flex: 1;
+  // Safari needs the content height when sizing cards inside the catalog subgrid.
+  flex: 1 1 auto;
   color: var(--color-text-secondary);
   font-size: 12px;
 }

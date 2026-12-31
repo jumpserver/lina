@@ -20,6 +20,7 @@ export default [
         name: 'AccountSessionList',
         meta: {
           title: i18n.t('AccountSessions'),
+          sidebarTabs: 'top',
           permissions: ['accounts.view_accountsession']
         }
       }

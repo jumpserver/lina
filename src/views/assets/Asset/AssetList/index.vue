@@ -1,6 +1,6 @@
 <template>
   <TabPage
-    v-if="!loading"
+    v-if="tabsReady"
     v-model:active-menu="config.activeMenu"
     :submenu="config.submenu"
     :clear-query-keys-on-tab-change="assetTreeQueryKeys"
@@ -10,87 +10,31 @@
 <script>
 import { assetTreeQueryKeys } from './components/useAssetListTree'
 import { TabPage } from '@/layout/components'
-import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
+import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
+import { assetTabs } from '@/views/assets/menuTabs'
 
 export default {
   name: 'Index',
   components: {
     TabPage
   },
+  setup: useTabPageLoading,
   data() {
     return {
       assetTreeQueryKeys,
-      loading: true,
       config: {
         activeMenu: 'all',
-        submenu: [
-          {
-            name: 'all',
-            title: this.$t('All'),
-            component: () => import('@/views/assets/Asset/AssetList/AllList.vue')
-          },
-          {
-            name: 'host',
-            component: () => import('@/views/assets/Asset/AssetList/HostList.vue'),
-            hidden: true
-          },
-          {
-            name: 'device',
-            hidden: true,
-            component: () => import('@/views/assets/Asset/AssetList/DeviceList.vue')
-          },
-          {
-            name: 'database',
-            component: () => import('@/views/assets/Asset/AssetList/DatabaseList.vue')
-          },
-          {
-            name: 'cloud',
-            hidden: true,
-            component: () => import('@/views/assets/Asset/AssetList/CloudList.vue')
-          },
-          {
-            name: 'web',
-            hidden: true,
-            component: () => import('@/views/assets/Asset/AssetList/WebList.vue')
-          },
-          {
-            name: 'ds',
-            hidden: true,
-            component: () => import('@/views/assets/Asset/AssetList/DSList.vue')
-          },
-          {
-            name: 'gpt',
-            hidden: true,
-            component: () => import('@/views/assets/Asset/AssetList/GPTList.vue')
-          },
-          {
-            name: 'custom',
-            title: this.$t('CustomType'),
-            component: () => import('@/views/assets/Asset/AssetList/CustomList.vue')
-          }
-        ]
+        submenu: []
       }
     }
   },
-  mounted() {
-    const nameComponentMap = {}
-    for (const item of this.config.submenu) {
-      item.icon = assetCategoryIcons[item.name]
-      nameComponentMap[item.name] = item
-    }
-    this.$axios.get('/api/v1/assets/categories/').then((res) => {
-      const categories = Array.isArray(res) ? res : res?.results || []
-      for (const item of categories) {
-        const name = item.value
-        if (!nameComponentMap[name]) {
-          continue
-        }
-        // 如果报错，需要在上面的 submenu 中添加对应的组件
-        nameComponentMap[name]['hidden'] = false
-        nameComponentMap[name]['title'] = item.label
-      }
-      this.loading = false
-    })
+  async mounted() {
+    // The request interceptor reports errors. Use startup data if refreshing fails.
+    const res = await this.$axios.get('/api/v1/assets/categories/').catch(() => null)
+    const data = Array.isArray(res) ? res : res?.results
+    const categories = Array.isArray(data) ? data : this.$store.state.assets.assetCategories
+    this.config.submenu = assetTabs(this, categories)
+    this.loading = false
   }
 }
 </script>

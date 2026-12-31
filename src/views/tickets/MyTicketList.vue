@@ -1,27 +1,16 @@
 <template>
   <div>
     <BaseTicketList
+      :title="tabTitle"
       :url="url"
       :extra-ticket-action="tab === 'manual' ? extraTicketAction : { hasCreate: false }"
       @types-loaded="ticketTypes = $event"
-    >
-      <template #tableBefore>
-        <div class="ticket-list-filters">
-          <el-tabs v-model="tab" class="ticket-list-tabs">
-            <el-tab-pane v-for="item in filterTabs" :key="item.name" :name="item.name">
-              <template #label>
-                <svg-icon :icon-class="item.icon" />
-                {{ item.title }}
-              </template>
-            </el-tab-pane>
-          </el-tabs>
-        </div>
-      </template>
-    </BaseTicketList>
+    />
     <TicketTypeDrawer
-      v-if="drawer"
-      :drafts="drawer === 'drafts'"
-      @close="drawer = ''"
+      v-if="drawerTab"
+      :initial-tab="drawerTab"
+      :draft-count="draftCount"
+      @close="drawerTab = ''"
       @select-type="selectTicketType"
       @select-form="selectForm"
       @draft-deleted="loadRecentDrafts"
@@ -34,6 +23,7 @@ import { getTicketCreateRoute } from './plugins/registry'
 import { mapGetters } from 'vuex'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import BaseTicketList from './BaseTicketList'
+import { useTicketTab } from './menuTabs'
 import TicketTypeDrawer from './components/TicketTypeDrawer'
 
 const TAB_FILTERS = {
@@ -48,10 +38,12 @@ export default {
     BaseTicketList,
     TicketTypeDrawer
   },
+  setup() {
+    return useTicketTab('MyTicketList')
+  },
   data() {
     return {
-      tab: 'manual',
-      drawer: '',
+      drawerTab: '',
       ticketTypes: [],
       recentDrafts: [],
       draftCount: null,
@@ -59,14 +51,6 @@ export default {
     }
   },
   computed: {
-    filterTabs() {
-      return [
-        { name: 'manual', icon: 'nav-user', title: this.$t('TicketManualRequests') },
-        { name: 'system', icon: 'nav-bolt', title: this.$t('TicketSystemTriggered') },
-        { name: 'beneficiary', icon: 'nav-user-check', title: this.$t('TicketRequestedForMe') },
-        { name: 'all', icon: 'nav-grid', title: this.$t('TicketAllRequests') }
-      ]
-    },
     extraTicketAction() {
       const today = toSafeLocalDateStr(new Date()).split(' ')[0]
       const dropdown = this.recentDrafts.map((draft, index) => {
@@ -91,12 +75,12 @@ export default {
         class: 'ticket-all-drafts',
         suffix: '→',
         callback: () => {
-          this.drawer = 'drafts'
+          this.drawerTab = 'draft'
         }
       })
       return {
         onCreate: () => {
-          this.drawer = 'apply'
+          this.drawerTab = 'types'
         },
         moreCreates: {
           split: true,
@@ -120,7 +104,7 @@ export default {
     this.loadRecentDrafts()
   },
   deactivated() {
-    this.drawer = ''
+    this.drawerTab = ''
   },
   methods: {
     async loadRecentDrafts() {
@@ -139,11 +123,11 @@ export default {
       }
     },
     selectTicketType(plugin) {
-      this.drawer = ''
+      this.drawerTab = ''
       this.$router.push(getTicketCreateRoute(plugin.type))
     },
     selectForm(form, editTemplate) {
-      this.drawer = ''
+      this.drawerTab = ''
       const route = getTicketCreateRoute(form.type)
       this.$router.push({
         ...route,
@@ -159,17 +143,10 @@ export default {
 }
 </script>
 
-<style src="./ticket-list-tabs.css" scoped></style>
-
 <style lang="scss">
 .ticket-draft-menu.el-dropdown__popper {
   .el-dropdown-menu {
     width: min(270px, calc(100vw - 32px));
-  }
-
-  .dropdown-menu-title,
-  .el-dropdown-menu__item {
-    padding: 0 14px;
   }
 
   .dropdown-item__label {

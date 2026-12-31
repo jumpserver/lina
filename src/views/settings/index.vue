@@ -1,5 +1,5 @@
 <template>
-  <Layout @keydown.right.exact="onMenuArrowRight" />
+  <Layout />
   <SettingsDialog
     :visible="!!resolveLeave"
     :title="$t('SettingsForm.Unsaved')"
@@ -60,33 +60,14 @@ export default {
     finishLeave(discard) {
       this.resolveLeave?.(discard)
       this.resolveLeave = null
-    },
-    async onMenuArrowRight(event) {
-      if (event.defaultPrevented || event.isComposing) return
-      const link = event.target.closest('.left-menu a')
-      if (link?.hash !== `#${this.$route.path}`) return
-
-      const nav = event.currentTarget.querySelector('.app-main .tab-page-submenu .page-submenu')
-      if (!nav) return
-      const tabs = [...nav.querySelectorAll('[role="tab"]:not(.is-disabled)')]
-      const active = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
-      if (tabs.length < 2 || active < 0) return
-
-      event.preventDefault()
-      // Once focused, the tab strip handles subsequent arrow keys itself.
-      const next = tabs[(active + 1) % tabs.length]
-      next.click()
-      await this.$nextTick()
-      if (next.getAttribute('aria-selected') === 'true') next.focus({ preventScroll: true })
     }
   },
-  async beforeRouteEnter() {
-    await store.dispatch('users/enterSettingOrg')
-    return true
+  created() {
+    // Enter the system org after the old layout unmounts and before settings children mount.
+    store.dispatch('users/enterSettingOrg')
   },
   beforeRouteUpdate(to, from) {
-    // Ask before a destination's enter guard can switch organizations and
-    // deactivate the form that owns the unsaved changes.
+    // Check the current form before the destination can deactivate it.
     if (!this.settingsLeaveGuard.hasChanges()) return
     const orgId = this.$store.getters.currentOrg?.id
     if (
@@ -103,11 +84,11 @@ export default {
   beforeUnmount() {
     this.finishLeave(false)
     this.removeDiscardHook()
+    // A successful view switch has already selected the destination organization.
+    if (store.getters.currentOrg?.autoEnter) store.dispatch('users/leaveSettingOrg')
   },
-  async beforeRouteLeave(to) {
-    if (!(await this.settingsLeaveGuard.canLeave(to))) return false
-    await store.dispatch('users/leaveSettingOrg')
-    return true
+  beforeRouteLeave(to) {
+    return this.settingsLeaveGuard.canLeave(to)
   }
 }
 </script>

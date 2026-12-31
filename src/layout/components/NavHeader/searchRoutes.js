@@ -36,12 +36,41 @@ function isSearchableRoute(route, path) {
   return !Array.isArray(route.children)
 }
 
-export function collectSearchRoutes(routes, parentPath = '') {
+function addPageTabs(suggestions, page, tabs) {
+  // A lone tab is rendered as the page title by both navigation layouts.
+  if (tabs.length < 2) return
+  const queryKey = page.name === 'AuditReportCenter' ? 'theme' : 'tab'
+  const label = page.menuTitle || page.title
+  const breadcrumb = [page.breadcrumb, label].filter(Boolean).join(' › ')
+  for (const tab of tabs) {
+    if (tab.disabled || !tab.name || !tab.title || tab.title === label) continue
+    const path = `${page.path}?${queryKey}=${encodeURIComponent(tab.name)}`
+    suggestions.set(path, {
+      name: tab.name,
+      path,
+      title: tab.title,
+      icon: tab.icon || page.icon,
+      breadcrumb: tab.flat ? page.breadcrumb : breadcrumb
+    })
+  }
+}
+
+export function collectSearchRoutes(routes, parentPath = '', getTabs) {
   const suggestions = new Map()
 
   const walk = (items, basePath, parentIcon, parents = []) => {
     for (const route of items || []) {
-      if (!route || route.hidden === true || route.meta?.hidden === true) continue
+      if (!route || route.meta?.hidden === true) continue
+      // A default list can be hidden to avoid duplicating its visible menu entry.
+      const defaultList = route.path === '' && route.meta?.showInSearch
+      if (typeof route.hidden === 'function' ? route.hidden() : route.hidden && !defaultList) {
+        continue
+      }
+
+      // View switchers are gated by the organizations available to the user.
+      // Profile, tickets and settings are reached through the header instead.
+      const showView = route.meta?.showNavSwitcher
+      if (typeof showView === 'function' && !showView()) continue
 
       const path = resolveRoutePath(route, basePath)
       const label = route.meta?.menuTitle || route.meta?.title
@@ -52,7 +81,10 @@ export function collectSearchRoutes(routes, parentPath = '') {
           title: route.meta?.title
         }
         if (label && label !== suggestion.title) suggestion.menuTitle = label
-        const trail = parents.filter((part) => part !== label && part !== suggestion.title)
+        const trail =
+          parents.length > 1 && [label, suggestion.title].includes(parents.at(-1))
+            ? parents.slice(0, -1)
+            : parents
         if (trail.length) suggestion.breadcrumb = trail.join(' › ')
         // Match SidebarItem when a list page uses its parent menu's icon.
         const icon = route.meta?.icon || parentIcon
@@ -60,12 +92,25 @@ export function collectSearchRoutes(routes, parentPath = '') {
         const existing = suggestions.get(path)
         if (!existing || (!existing.title && suggestion.title)) {
           suggestions.set(path, suggestion)
+          if (getTabs && route.name) {
+            addPageTabs(suggestions, suggestion, getTabs(route.name, route.meta))
+          }
         }
       }
 
       if (route.children?.length) {
         const trail = label && label !== parents.at(-1) ? [...parents, label] : parents
+        const count = suggestions.size
         walk(route.children, path, route.meta?.icon, trail)
+        // Only offer a view as a shortcut when it contains an accessible page.
+        if (
+          (route.meta?.type === 'view' || typeof showView === 'function') &&
+          label &&
+          suggestions.size > count &&
+          !suggestions.has(path)
+        ) {
+          suggestions.set(path, { name: route.name, path, title: label, icon: route.meta.icon })
+        }
       }
     }
   }

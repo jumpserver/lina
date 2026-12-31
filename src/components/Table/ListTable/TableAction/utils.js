@@ -37,5 +37,5 @@ export function cleanCallback(action, { selectedRows, reloadTable }) {
   if (!v || typeof v !== 'function') {
     return null
   }
-  return () => v({ selectedRows, reloadTable })
+  return (_, trigger) => v({ selectedRows, reloadTable, trigger })
 }

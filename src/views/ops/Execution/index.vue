@@ -14,6 +14,8 @@
 </template>
 
 <script lang="jsx">
+import { taskStatusFormatterMeta } from '@/components/const'
+import { formatDurationColumn } from '@/utils/common/duration'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
@@ -33,18 +35,10 @@ export default {
         columnsExclude: ['summary', 'parameters', 'timedelta'],
         columnsShow: {
           min: ['material', 'actions'],
-          default: [
-            'id',
-            'material',
-            'job_type',
-            'is_finished',
-            'is_success',
-            'time_cost',
-            'date_created',
-            'actions'
-          ]
+          default: ['id', 'material', 'job_type', 'status', 'time_cost', 'date_created', 'actions']
         },
         columnsMeta: {
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           material: {
             width: '144px',
             fitWidth: true,
@@ -62,32 +56,16 @@ export default {
           job_type: { width: '96px' },
           date_created: { width: '184px' },
           time_cost: {
-            width: '96px',
-            formatter: (row) => (row.time_cost == null ? '-' : row.time_cost.toFixed(2) + 's')
+            minWidth: '135px',
+            formatter: formatDurationColumn
           },
           job: {
             formatter: (row) => <span>{row.job?.name || '-'}</span>
           },
-          is_finished: {
-            width: '100px',
-            formatter: (row) => {
-              if (row.is_finished) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
-          },
+          is_finished: { width: '100px' },
           is_success: {
             width: '100px',
-            formatter: (row) => {
-              if (!row.is_finished) {
-                return <i class="fa  fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
+            formatterArgs: { booleanMode: 'execution' }
           },
           actions: {
             width: '96px',

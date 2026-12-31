@@ -64,9 +64,9 @@ export default {
     }
   },
   mounted() {
-    this.vars = JSON.parse(this.item.parameters_define)
+    this.vars = this.item.parameters_define
     for (const key of Object.keys(this.vars)) {
-      this.form[key] = this.vars[key].default || ''
+      this.form[key] = this.vars[key].default ?? ''
     }
     this.ready = true
   },

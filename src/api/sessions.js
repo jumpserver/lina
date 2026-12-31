@@ -1,5 +1,13 @@
 import request from '@/utils/request'
 
+export function recalculateSessionCommandAmount(id) {
+  return request({
+    url: `/api/v1/terminal/sessions/${id}/recalculate-command-amount/`,
+    method: 'post',
+    disableFlashErrorMsg: true
+  })
+}
+
 export function terminateSession(data) {
   return request({
     url: '/api/v1/terminal/tasks/kill-session/',

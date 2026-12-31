@@ -1,15 +1,13 @@
 <template>
-  <el-tooltip
-    :content="$t('ComponentLogs.LiveHelp')"
-    :disabled="$hideButtonTooltips"
-    :show-after="400"
-    placement="top"
+  <el-button
+    v-button-tooltip="$t('ComponentLogs.LiveHelp')"
+    class="component-logs__live"
+    type="primary"
+    @click="openLive"
   >
-    <el-button class="component-logs__live" type="primary" @click="openLive">
-      <template #icon><Icon icon="terminal" aria-hidden="true" /></template>
-      {{ $t('ComponentLogs.Live') }}
-    </el-button>
-  </el-tooltip>
+    <template #icon><Icon icon="terminal" aria-hidden="true" /></template>
+    {{ $t('ComponentLogs.Live') }}
+  </el-button>
 </template>
 
 <script>

@@ -102,13 +102,16 @@ export default {
             )
           },
           state: {
+            quickFilter: true,
             label: this.$t('State'),
             width: '60px',
             align: 'center',
             formatter: ChoicesFormatter,
             formatterArgs: {
-              getIcon() {
-                return 'fa-circle-o'
+              faChoices: {
+                green: 'status-circle',
+                yellow: 'status-circle',
+                red: 'status-circle'
               },
               classChoices: {
                 green: 'text-primary',

@@ -1,5 +1,6 @@
 <template>
   <el-popover
+    :show-after="$tooltipShowDelay"
     v-bind="$attrs"
     trigger="hover"
     :trigger-keys="[]"
@@ -55,7 +56,14 @@ export default {
     popperOptions() {
       return {
         modifiers: [
-          { name: 'flip', enabled: false },
+          {
+            name: 'flip',
+            options: {
+              boundary: this.boundary || 'clippingParents',
+              padding: inset,
+              altAxis: false
+            }
+          },
           {
             name: 'preventOverflow',
             options: {
@@ -80,9 +88,11 @@ export default {
       const dialog = this.boundary?.getBoundingClientRect()
       if (!dialog) return
       const rect = trigger.getBoundingClientRect()
-      const space = this.placement.startsWith('top')
-        ? rect.top - dialog.top
-        : dialog.bottom - rect.bottom
+      // Let the full hint fit on either side before Popper decides whether to flip.
+      const space = Math.max(
+        rect.top - Math.max(0, dialog.top),
+        Math.min(window.innerHeight, dialog.bottom) - rect.bottom
+      )
       this.width = Math.max(0, Math.min(420, dialog.width - 2 * inset))
       this.height = Math.max(0, Math.min(360, space - inset - offset - panelPaddingAndBorder))
     },

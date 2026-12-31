@@ -31,12 +31,12 @@
         </span>
       </div>
 
-      <div class="assistant-header__actions">
+      <div class="assistant-header__actions" title="">
         <button
           class="header-icon"
           :aria-label="t('NewChat')"
           :disabled="navigationLocked"
-          :title="navigationLocked ? t('ChatAIFinishCurrentTask') : t('NewChat')"
+          v-button-tooltip="navigationLocked ? t('ChatAIFinishCurrentTask') : t('NewChat')"
           type="button"
           @click="handleNew"
         >
@@ -52,7 +52,7 @@
             ref="headerActionsToggle"
             class="header-icon"
             :aria-label="t('MoreActions')"
-            :title="t('MoreActions')"
+            v-button-tooltip="t('MoreActions')"
             type="button"
           >
             <el-icon><More /></el-icon>
@@ -87,9 +87,9 @@
         </el-dropdown>
         <button
           v-if="!standalone"
-          class="header-icon"
+          class="header-icon panel-close-button"
           :aria-label="t('Close')"
-          :title="t('Close')"
+          v-button-tooltip="t('Close')"
           type="button"
           @click="emit('close')"
         >
@@ -195,7 +195,7 @@
                 <button
                   type="button"
                   :aria-label="t('Close')"
-                  :title="t('Close')"
+                  v-button-tooltip="t('Close')"
                   @click="dismissConversationDisclaimer"
                 >
                   <el-icon><Close /></el-icon>
@@ -211,7 +211,7 @@
             class="scroll-latest-button"
             type="button"
             :aria-label="t('ChatAIScrollToLatest')"
-            :title="t('ChatAIScrollToLatest')"
+            v-button-tooltip="t('ChatAIScrollToLatest')"
             @click="handleScrollToLatest"
           >
             <el-icon><Bottom /></el-icon>
@@ -829,7 +829,6 @@ defineExpose({ init, focus, newConversation: handleNew })
   --ai-surface-muted: #f7f9f8;
   --ai-surface-hover: #f1f7f5;
   --ai-warning-surface: #fff9ef;
-  --ai-warning-surface-hover: #f9ebd3;
   --ai-warning-border: #f0d6aa;
   --ai-warning-text: #7c5b31;
   --ai-warning-icon: #b8792c;
@@ -861,11 +860,6 @@ defineExpose({ init, focus, newConversation: handleNew })
   --ai-surface-muted: color-mix(in srgb, #fff 6%, var(--ai-surface));
   --ai-surface-hover: color-mix(in srgb, #fff 9%, var(--ai-surface));
   --ai-warning-surface: color-mix(in srgb, var(--color-warning, #f8ac59) 12%, var(--ai-surface));
-  --ai-warning-surface-hover: color-mix(
-    in srgb,
-    var(--color-warning, #f8ac59) 20%,
-    var(--ai-surface)
-  );
   --ai-warning-border: color-mix(in srgb, var(--color-warning, #f8ac59) 32%, var(--ai-surface));
   --ai-warning-text: var(--color-warning, #f8ac59);
   --ai-warning-icon: var(--color-warning, #f8ac59);
@@ -966,14 +960,14 @@ defineExpose({ init, focus, newConversation: handleNew })
   padding: 0;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: var(--ai-radius-sm);
+  border-radius: var(--list-corner-radius, 4px);
   color: var(--ai-text-secondary);
   background: transparent;
   cursor: pointer;
   font-size: 16px;
   transition: all 0.18s ease;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, .panel-close-button) {
     color: var(--ai-primary-dark);
     border-color: var(--ai-primary-light-2);
     background: var(--ai-primary-light);
@@ -1059,8 +1053,8 @@ defineExpose({ init, focus, newConversation: handleNew })
     background: transparent;
     cursor: pointer;
 
-    &:hover {
-      background: var(--ai-warning-surface-hover);
+    &:is(:hover, :focus-visible):not(:disabled) {
+      background: var(--el-fill-color);
     }
   }
 }

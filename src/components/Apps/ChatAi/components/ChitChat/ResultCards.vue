@@ -29,7 +29,9 @@
                   v-if="detailRoute(card, row)"
                   :to="detailRoute(card, row)"
                   class="result-detail-link asset-result__link"
-                  :title="t('ChatAIResultOpenNamedDetail', { name: formatValue(row?.name) })"
+                  v-button-tooltip="
+                    t('ChatAIResultOpenNamedDetail', { name: formatValue(row?.name) })
+                  "
                 >
                   <strong>{{ formatValue(row?.name) }}</strong>
                   <el-icon><ArrowRight /></el-icon>

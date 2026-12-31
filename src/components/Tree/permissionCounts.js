@@ -111,12 +111,16 @@ export const permissionCountMixin = {
     permissionCounts: 'persistSettings'
   },
   methods: {
+    getListSelection() {
+      const selection = this.$refs.tree?.getListSelection()
+      return selection && { ...selection, permissionScope: this.currentPermissionScope }
+    },
     permissionMetricKeys(nodes) {
       if (!this.permissionColumns) return
       // Request the union once per batch, in the same order regardless of row order.
-      const columns = new Set(nodes.flatMap(this.getPermissionColumns))
+      const keys = new Set(nodes.flatMap(this.getPermissionColumns).map(({ key }) => key))
       return this.treeSetting.permissionCountOptions
-        .filter((column) => columns.has(column))
+        .filter(({ key }) => keys.has(key))
         .map(({ key }) => key)
     },
     selectPermissionCount(event, data, amountKey) {

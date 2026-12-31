@@ -1,6 +1,7 @@
 import i18n from '@/i18n/i18n'
 import CronTab from '@/components/Form/FormFields/CronTab/index.vue'
 import InputWithUnit from '@/components/Form/FormFields/InputWithUnit.vue'
+import TaskStatusFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
 import store from '@/store'
 
 export const strMatchValues = ['exact', 'not', 'in', 'contains', 'startswith', 'endswith', 'regex']
@@ -84,7 +85,11 @@ export const is_periodic = {
   }
 }
 
-export const taskStatusFormatterMeta = {}
+export const taskStatusFormatterMeta = {
+  minWidth: '170px',
+  formatter: TaskStatusFormatter,
+  quickFilter: true
+}
 
 export const periodicMeta = {
   is_periodic,

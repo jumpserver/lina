@@ -1,85 +1,133 @@
 <template>
-  <el-drawer
-    :model-value="visible"
-    :title="$t('Details')"
-    append-to-body
-    class="risk-review-drawer"
-    destroy-on-close
-    direction="rtl"
-    @update:model-value="$emit('update:visible', $event)"
-  >
-    <div class="drawer-container">
-      <div class="drawer-body">
-        <div v-for="r in iRows" :key="r.id" class="risk-item">
-          <IBox :title="getAccountTitle(r)">
-            <el-timeline :reverse="true">
-              <el-timeline-item
-                v-for="detail in r.details"
-                :key="detail.datetime"
-                :icon="getDetailIcon(detail)"
-                :timestamp="formatTimestamp(detail.datetime)"
-                :type="getDetailType(detail)"
-                placement="top"
-              >
-                <span v-html="handleDetail(r, detail)" />
-              </el-timeline-item>
-            </el-timeline>
-          </IBox>
-        </div>
-      </div>
-      <div v-if="!isRootOrg" class="drawer-footer">
-        <div v-if="isBatch">
-          <el-input v-model="comment" :placeholder="$tc('PleaseEnterReason')" type="textarea" />
-          <span class="buttons">
-            <el-button size="small" type="primary" @click="handleClose">
-              {{ $t('Close') }}
-            </el-button>
-            <el-button size="small" @click="handleIgnore">
-              {{ $t('IgnoreAlert') }}
-            </el-button>
-          </span>
-        </div>
-        <div v-else>
-          <el-button size="small" @click="handleReopen">{{ $t('Reopen') }}</el-button>
-        </div>
-      </div>
+  <div class="risk-review">
+    <div ref="items" class="risk-items">
+      <section v-for="r in iRows" :key="r.id" class="risk-item">
+        <el-card shadow="never" :header="$t('BasicInfo')">
+          <dl class="risk-fields">
+            <dt>{{ $t('Account') }}</dt>
+            <dd>{{ r.account?.username || r.username || '-' }}</dd>
+            <dt>{{ $t('Asset') }}</dt>
+            <dd>{{ r.account?.asset?.name || r.asset?.name || '-' }}</dd>
+            <dt>{{ $t('Risk') }}</dt>
+            <dd>
+              <el-tag size="small" type="danger" effect="plain">
+                {{ r.risk.label || r.risk.value }}
+              </el-tag>
+            </dd>
+            <dt>{{ $t('DateCreated') }}</dt>
+            <dd>{{ r.date_created ? formatTimestamp(r.date_created) : '-' }}</dd>
+            <template v-if="rows">
+              <dt>{{ $t('Status') }}</dt>
+              <dd>{{ statusLabels[r.status?.value] || r.status?.label || '-' }}</dd>
+            </template>
+          </dl>
+        </el-card>
+        <el-card shadow="never" :header="$t('HistoryRecord')">
+          <el-timeline v-if="r.details?.length" :reverse="true">
+            <el-timeline-item
+              v-for="(detail, index) in r.details"
+              :key="index"
+              :timestamp="formatTimestamp(detail.datetime || detail.date)"
+              :type="getDetailType(detail)"
+            >
+              <template v-if="detail.type === 'process'">
+                {{ actionMap[detail.action]?.label || detail.action }}
+                <span v-if="detail.processor" class="processor">
+                  <svg-icon icon-class="user-o" /> {{ detail.processor }}
+                </span>
+                <div v-if="detail.comment" class="comment">{{ detail.comment }}</div>
+              </template>
+              <template v-else-if="detail.diff">
+                {{ $t('Diff') }}
+                <pre>{{ detail.diff }}</pre>
+              </template>
+              <span v-else>{{ detail.message || getDetectionText(r.risk, detail) }}</span>
+            </el-timeline-item>
+          </el-timeline>
+          <div v-else class="empty-history">{{ $t('NoData') }}</div>
+        </el-card>
+      </section>
     </div>
-  </el-drawer>
+    <form
+      v-if="showButtons && !isRootOrg && (!rows || isPending)"
+      class="risk-review-footer el-form jms-form-controls"
+      @submit.prevent
+    >
+      <el-input
+        v-if="isPending"
+        v-model="comment"
+        :aria-label="$t('PleaseEnterReason')"
+        :autosize="{ minRows: 4, maxRows: 6 }"
+        resize="none"
+        :disabled="!!pendingAction"
+        :placeholder="$t('PleaseEnterReason')"
+        type="textarea"
+      />
+      <div class="form-buttons">
+        <template v-if="isPending">
+          <el-button
+            class="form-submit-button"
+            size="default"
+            type="primary"
+            :loading="pendingAction === 'close'"
+            :disabled="!!pendingAction"
+            @click="handleClose"
+          >
+            {{ $t('ConfirmRisk') }}
+          </el-button>
+          <el-button
+            class="form-secondary-button ignore-alert"
+            :loading="pendingAction === 'ignore'"
+            :disabled="!!pendingAction"
+            @click="handleIgnore"
+          >
+            {{ $t('IgnoreAlert') }}
+          </el-button>
+        </template>
+        <el-button
+          v-else
+          class="form-secondary-button"
+          :loading="pendingAction === 'reopen'"
+          @click="handleReopen"
+        >
+          {{ $t('Reopen') }}
+        </el-button>
+      </div>
+    </form>
+  </div>
 </template>
 
 <script>
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { riskActions } from './const'
-import IBox from '@/components/Common/IBox/index.vue'
 
 export default {
-  name: 'ReviewDraw',
-  components: { IBox },
+  name: 'ReviewDrawer',
+  emits: ['handle'],
   props: {
-    row: {
+    statusLabels: {
       type: Object,
       default: () => ({})
     },
-    visible: {
-      type: Boolean,
-      default: false
+    pendingAction: {
+      type: String,
+      default: ''
+    },
+    row: {
+      type: Object,
+      default: () => ({})
     },
     showButtons: {
       type: Boolean,
       default: true
     },
     rows: {
-      type: Array, // 可能会批量 review 所以有了它
-      default: () => []
-    },
-    selectedRows: {
       type: Array,
-      default: () => []
+      default: null
     }
   },
   data() {
     return {
-      riskActions,
       comment: ''
     }
   },
@@ -91,40 +139,25 @@ export default {
       }, {})
     },
     iRows() {
-      if (this.rows.length === 0) {
-        return [this.row]
-      } else {
-        return this.selectedRows
-      }
+      return this.rows ?? [this.row]
     },
-    isBatch() {
-      // 如果是批量，则判断批量中所选的第一个的 Status，如果是在表格中，那么会存在 row.id 那么也应该出现 button
-      if (this.selectedRows.length > 0 && this.selectedRows[0] && this.selectedRows[0].status) {
-        return this.selectedRows[0].status.value === '0'
-      }
-
-      if (this.row.status) {
-        return this.row.status.value === '0'
-      }
-
-      return false
+    isPending() {
+      if (this.pendingAction) return this.pendingAction !== 'reopen'
+      return this.iRows.some((risk) => risk.status?.value === '0')
     },
     isRootOrg() {
       return this.$store.getters.currentOrgIsRoot
     }
   },
+  watch: {
+    isPending() {
+      this.comment = ''
+      this.$nextTick(() => {
+        this.$refs.items?.querySelector('.el-timeline-item')?.scrollIntoView({ block: 'center' })
+      })
+    }
+  },
   methods: {
-    getAccountTitle(row) {
-      let asset, username
-      if (row.account) {
-        asset = row.account.asset
-        username = row.account.username
-      } else {
-        asset = row.asset
-        username = row.username
-      }
-      return `${username}@${asset.name}`
-    },
     handleClose() {
       this.$emit('handle', { action: 'close', comment: this.comment })
     },
@@ -136,19 +169,6 @@ export default {
     },
     handleIgnore() {
       this.$emit('handle', { action: 'ignore', comment: this.comment })
-    },
-    getDetailIcon(detail) {
-      if (detail.action === 'reopen') {
-        return 'el-icon-refresh'
-      }
-      switch (detail.status) {
-        case '1':
-          return 'el-icon-check'
-        case '2':
-          return 'el-icon-close-notification'
-        default:
-          return ''
-      }
     },
     getDetailType(detail) {
       if (detail.type !== 'process') {
@@ -163,138 +183,164 @@ export default {
           return 'success'
       }
     },
-    handleDetail(row, detail) {
-      if (!detail.type || ['init', 'refind'].includes(detail.type)) {
-        return this.handleInit(row, detail)
-      } else if (detail.type === 'process') {
-        return this.handleProcess(row, detail)
+    getDetectionText(risk, detail) {
+      const label = risk.label || risk.value
+      if (detail.type === 'init') {
+        return this.$t('RiskFirstDetected', { risk: label })
       }
-    },
-    handleProcess(row, detail) {
-      const { action, processor, comment } = detail
-      let actionLabel = this.actionMap[action]?.label || action
-      if (comment) {
-        actionLabel = `${actionLabel} (${comment})`
+      if (detail.type === 'refind') {
+        return this.$t('RiskDetectedAgain', { risk: label })
       }
-      return `
-          <div>${actionLabel}</div>
-          <div class="processor"><i class="fa fa-user-o"></i> <span> ${processor}</span></div>
-      `
-    },
-    handleInit(row, detail) {
-      switch (row.risk.value) {
-        case 'new_found':
-          return this.$tc('NewFound')
-        case 'long_time_no_login':
-          return this.$tc('LastLoginTime') + ': ' + this.formatTimestamp(detail.date)
-        case 'group_changed':
-        case 'sudoers_changed':
-        case 'authorized_key_changed':
-          return (
-            this.$t('Diff') +
-            `:
-            <pre>
-              ${detail.diff}
-            </pre>
-            `
-          )
-        case 'long_time_password':
-          return this.$t('LastChangeTime') + ': ' + this.formatTimestamp(detail.date)
-        case 'account_deleted':
-          return this.$t('AccountDeleted')
-        case 'weak_password':
-          return this.$t('WeakPassword')
-        case 'repeat_password':
-          return this.$t('RepeatPassword')
-        case 'leak_password':
-          return this.$t('LeakPassword')
-        default:
-          return this.$t('Other')
+      if (risk.value === 'long_time_no_login' && detail.date) {
+        return this.$t('LastLoginTime') + ': ' + this.formatTimestamp(detail.date)
       }
+      if (risk.value === 'long_time_password' && detail.date) {
+        return this.$t('LastChangeTime') + ': ' + this.formatTimestamp(detail.date)
+      }
+      return label
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.risk-review-drawer {
-  :deep() {
-    .el-drawer__header {
-      padding: 16px 20px;
-      margin-bottom: 0;
-      border-bottom: 1px solid var(--color-border);
-      color: var(--color-text-primary);
-      font-weight: 500;
-      font-size: 16px;
-      background: var(--panel-background-color, #fff);
-    }
+@use '@/styles/mixin';
 
-    .el-drawer__body {
-      background: var(--page-content-background-color, #f3f3f3);
-      height: 100%;
-      padding: 0;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .el-timeline {
-      padding: 0 20px;
-
-      .el-timeline-item__node--normal {
-        width: 15px;
-        height: 15px;
-      }
-    }
-  }
-}
-
-.drawer-container {
+.risk-review {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  height: 100%;
+  background: var(--page-background-color);
+  color: var(--el-text-color-regular);
 }
 
-.drawer-body {
+.risk-items {
   flex: 1;
-  min-height: 0;
-  padding: 0;
-  overflow-y: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 10px var(--page-inline-padding, 30px) var(--page-content-bottom-padding, 22px);
+}
 
-  .risk-item {
-    background: var(--panel-background-color, #fff);
-    margin: 16px;
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(208, 153, 153, 0.06);
+.risk-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-section-gap, 8px);
 
-    &:first-child {
-      margin-top: 16px;
-    }
+  + .risk-item {
+    margin-top: 16px;
+  }
 
-    &:last-child {
-      margin-bottom: 16px;
-    }
+  .el-card {
+    --el-card-border-color: var(--panel-border-color, var(--el-border-color));
+  }
 
-    :deep(.processor) {
-      margin-top: 5px;
-      font-size: 12px;
-
-      color: var(--color-text-secondary);
-    }
+  :deep(.el-card__header) {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.32;
   }
 }
 
-.drawer-footer {
-  background: var(--panel-background-color, #fff);
-  padding: 15px 20px;
-  border-top: 1px solid var(--color-border);
+.risk-fields {
+  display: grid;
+  grid-template-columns: min(33%, 164px) minmax(0, 1fr);
+  margin: 0;
+  line-height: 1.5;
 
-  :deep(.el-textarea) {
-    margin-bottom: 5px;
+  dt,
+  dd {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    margin: 0;
+    border-bottom: 1px dashed var(--el-border-color-lighter);
+    padding-block: 5px;
+  }
+
+  dt {
+    padding-inline-end: 8px;
+    color: var(--color-icon-primary);
+    font-size: 12px;
+  }
+
+  dd {
+    color: var(--color-text-primary);
+    font-size: 13px;
+  }
+
+  .el-tag {
+    height: auto;
+    white-space: normal;
+    line-height: 1.5;
+  }
+}
+
+.empty-history {
+  padding-block: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.processor {
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+  margin-inline-start: 8px;
+}
+
+.el-timeline {
+  padding-left: 2px;
+  margin: 0;
+  line-height: 1.5;
+
+  .el-timeline-item:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.comment,
+pre {
+  margin: 6px 0 0;
+  color: var(--el-text-color-regular);
+  white-space: pre-wrap;
+}
+
+pre {
+  padding: 8px 12px;
+  background: var(--el-fill-color-light);
+  border-radius: var(--list-corner-radius, 4px);
+}
+
+.risk-review-footer {
+  margin: 0;
+  border-top: 1px solid var(--el-border-color-lighter);
+  padding: 12px var(--page-inline-padding, 30px);
+  background: var(--panel-background-color);
+}
+
+.form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.el-textarea + .form-buttons {
+  margin-top: 16px;
+}
+
+.ignore-alert:enabled:not(.is-loading, .is-disabled, [aria-disabled='true']) {
+  @include mixin.table-action-colors;
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-hover-border-color: var(--el-button-border-color);
+  --el-button-hover-bg-color: var(--el-button-bg-color);
+
+  @include mixin.table-action-feedback {
+    color: var(--el-color-danger);
+    border-color: var(--action-edge);
+    background-color: var(--action-bg);
   }
 }
 </style>

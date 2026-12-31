@@ -1,91 +1,83 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpMessage">
-    <template v-if="activeMenu === 'Announcement'" #help-tip>
-      <SettingsFieldHelp :summary="helpMessage" :text="$t('AnnouncementSettings.NoticeDetails')" />
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+    <template #help-tip="{ tab }">
+      <SettingsFieldHelp
+        v-if="tab.name === 'Announcement'"
+        :summary="tab.helpTip"
+        :text="$t('AnnouncementSettings.NoticeDetails')"
+      />
     </template>
-    <keep-alive>
-      <component :is="activeMenu" />
-    </keep-alive>
   </TabPage>
 </template>
 
 <script>
 import SettingsFieldHelp from '@/components/Settings/SettingsFieldHelp.vue'
 import TabPage from '@/layout/components/TabPage/index.vue'
-import Email from './Email/index.vue'
-import MsgTemplate from '@/views/settings/Msg/MsgTemplate/index.vue'
-import Subscribe from './Subscribe/index.vue'
-import SMS from './SMS/index.vue'
-import Announcement from './Announcement/index.vue'
-import Webhook from './Webhook/index.vue'
+
+function notificationTabs({ $t, $hasPerm, $store }) {
+  return [
+    {
+      title: $t('EmailSettings.Title'),
+      name: 'Email',
+      component: () => import('./Email/index.vue'),
+      helpTip: $t('EmailSettings.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('settings.change_email')
+    },
+    {
+      title: $t('MsgTemplate'),
+      name: 'MsgTemplate',
+      component: () => import('./MsgTemplate/index.vue'),
+      helpTip: $t('NotificationTemplates.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('settings.change_email') || !$store.getters.hasValidLicense
+    },
+    {
+      title: $t('SMSSettings.Title'),
+      name: 'SMS',
+      component: () => import('./SMS/index.vue'),
+      helpTip: $t('SMSSettings.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('settings.change_sms') || !$store.getters.hasValidLicense
+    },
+    {
+      title: $t('MsgSubscribe'),
+      name: 'Subscribe',
+      component: () => import('./Subscribe/index.vue'),
+      helpTip: $t('SubscriptionSettings.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('settings.change_systemmsgsubscription')
+    },
+    {
+      title: $t('AnnouncementSettings.Title'),
+      name: 'Announcement',
+      component: () => import('./Announcement/index.vue'),
+      helpTip: $t('AnnouncementSettings.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('settings.change_announcement')
+    },
+    {
+      title: $t('Webhooks.Webhook'),
+      name: 'Webhook',
+      component: () => import('./Webhook/index.vue'),
+      helpTip: $t('Webhooks.Notice'),
+      contentCentered: false,
+      hidden: !$hasPerm('notifications.view_webhook')
+    }
+  ]
+}
 
 export default {
+  menuTabs: notificationTabs,
   name: 'Index',
   components: {
     TabPage,
-    Email,
-    MsgTemplate,
-    Subscribe,
-    SMS,
-    Announcement,
-    Webhook,
     SettingsFieldHelp
   },
   data() {
     return {
       activeMenu: 'Email',
-      submenu: [
-        {
-          title: this.$t('EmailSettings.Title'),
-          name: 'Email',
-          contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_email')
-        },
-        {
-          title: this.$t('MsgTemplate'),
-          name: 'MsgTemplate',
-          contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_email') || !this.$store.getters.hasValidLicense
-        },
-        {
-          title: this.$t('SMSSettings.Title'),
-          name: 'SMS',
-          contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_sms') || !this.$store.getters.hasValidLicense
-        },
-        {
-          title: this.$t('MsgSubscribe'),
-          name: 'Subscribe',
-          contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_systemmsgsubscription')
-        },
-        {
-          title: this.$t('AnnouncementSettings.Title'),
-          name: 'Announcement',
-          contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_announcement')
-        },
-        {
-          title: this.$t('Webhooks.Webhook'),
-          name: 'Webhook',
-          contentCentered: false,
-          hidden:
-            !this.$hasPerm('notifications.view_webhook') || !this.$store.getters.hasValidLicense
-        }
-      ]
-    }
-  },
-  computed: {
-    helpMessage() {
-      const messages = {
-        Email: this.$t('EmailSettings.Notice'),
-        SMS: this.$t('SMSSettings.Notice'),
-        MsgTemplate: this.$t('NotificationTemplates.Notice'),
-        Subscribe: this.$t('SubscriptionSettings.Notice'),
-        Announcement: this.$t('AnnouncementSettings.Notice'),
-        Webhook: this.$t('Webhooks.Notice')
-      }
-      return messages[this.activeMenu] || ''
+      submenu: notificationTabs(this)
     }
   }
 }

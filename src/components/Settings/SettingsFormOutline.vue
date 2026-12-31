@@ -26,6 +26,7 @@ import {
   shallowRef,
   watch
 } from 'vue'
+import { replaySettingHighlight } from './highlight'
 
 const props = defineProps({ sections: { type: Set, required: true } })
 const outline = ref(null)
@@ -67,6 +68,9 @@ function scheduleUpdate() {
 }
 
 async function jumpTo(section) {
+  if (current.value === section.headingId && replaySettingHighlight(section.$refs.titleLabel)) {
+    return
+  }
   section.expand()
   await nextTick()
   const element = section.$el
@@ -150,15 +154,6 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
-.settings-form-outline {
-  --outline-accent: var(--el-color-primary);
-}
-
-html.dark .settings-form-outline {
-  /* Deployment accents can be as dark as the form panel. */
-  --outline-accent: color-mix(in srgb, var(--el-color-primary), var(--el-text-color-primary));
-}
-
 .settings-form-outline:not([hidden]) {
   display: var(--settings-outline-display, none);
   position: relative;
@@ -210,8 +205,8 @@ html.dark .settings-form-outline {
 }
 
 @media (hover: hover) {
-  .settings-form-outline button:hover > span {
-    background-color: color-mix(in srgb, var(--outline-accent) 10%, transparent);
+  .settings-form-outline button:not([aria-current]):hover > span {
+    background-color: var(--page-heading-hover-bg);
   }
 }
 
@@ -227,17 +222,13 @@ html.dark .settings-form-outline {
   transform: translateY(-50%);
 }
 
-.settings-form-outline button:is(:hover, :focus-visible) > span {
-  color: var(--el-text-color-primary);
-}
-
 .settings-form-outline button[aria-current] {
-  color: var(--outline-accent);
+  color: var(--settings-navigation-accent);
   font-weight: 500;
 }
 
 .settings-form-outline button:focus-visible {
-  outline: 2px solid var(--outline-accent);
+  outline: 2px solid var(--settings-navigation-accent);
   outline-offset: -2px;
 }
 </style>

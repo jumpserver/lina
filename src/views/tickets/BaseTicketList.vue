@@ -2,17 +2,14 @@
   <div class="ticket-list-page">
     <GenericListPage
       ref="ListPage"
+      :title="title"
       activation-refresh="always"
       :get-drawer-title="getDrawerTitle"
       :detail-drawer="detailDrawer"
       :header-actions="iTicketAction"
       :quick-filters="quickFilters"
       :table-config="ticketTableConfig"
-    >
-      <template #tableBefore>
-        <slot name="tableBefore" />
-      </template>
-    </GenericListPage>
+    />
   </div>
 </template>
 
@@ -38,6 +35,7 @@ export default {
   },
   emits: ['types-loaded'],
   props: {
+    title: String,
     pendingOnly: { type: Boolean, default: false },
     url: {
       type: String,
@@ -185,8 +183,16 @@ export default {
         {
           label: this.$t('Type'),
           options: [
-            { label: this.$t('All'), filter: { type: '' }, active: true },
-            ...this.ticketTypes
+            {
+              label: this.$t('All'),
+              help: this.$t('QuickFilterHelp.AllTicketTypes'),
+              filter: { type: '' },
+              active: true
+            },
+            ...this.ticketTypes.map((option) => ({
+              ...option,
+              help: this.$t('QuickFilterHelp.TicketType', { type: option.label })
+            }))
           ]
         }
       ]
@@ -194,17 +200,47 @@ export default {
         filters.push({
           label: this.$t('TicketApprovalStatus'),
           options: [
-            { label: this.$t('All'), filter: { state: 'all', status: '' }, active: true },
-            { label: this.$t('TicketPendingApproval'), filter: { state: 'pending', status: '' } },
+            {
+              label: this.$t('All'),
+              help: this.$t('QuickFilterHelp.AllTicketStates'),
+              filter: { state: 'all', status: '' },
+              active: true
+            },
+            {
+              label: this.$t('TicketPendingApproval'),
+              help: this.$t('QuickFilterHelp.TicketPending'),
+              filter: { state: 'pending', status: '' }
+            },
             {
               label: this.$t('TicketApprovalFinished'),
+              help: this.$t('QuickFilterHelp.TicketFinished'),
               filter: { state: 'all', status: 'closed' }
             },
-            { label: this.$t('TicketApprovalApproved'), filter: { state: 'approved', status: '' } },
-            { label: this.$t('Rejected'), filter: { state: 'rejected', status: '' } },
-            { label: this.$t('StateClosed'), filter: { state: 'closed', status: '' } },
-            { label: this.$t('WFExpired'), filter: { state: 'expired', status: '' } },
-            { label: this.$t('WFError'), filter: { state: 'error', status: '' } }
+            {
+              label: this.$t('TicketApprovalApproved'),
+              help: this.$t('QuickFilterHelp.TicketApproved'),
+              filter: { state: 'approved', status: '' }
+            },
+            {
+              label: this.$t('Rejected'),
+              help: this.$t('QuickFilterHelp.TicketRejected'),
+              filter: { state: 'rejected', status: '' }
+            },
+            {
+              label: this.$t('StateClosed'),
+              help: this.$t('QuickFilterHelp.TicketClosed'),
+              filter: { state: 'closed', status: '' }
+            },
+            {
+              label: this.$t('WFExpired'),
+              help: this.$t('QuickFilterHelp.TicketExpired'),
+              filter: { state: 'expired', status: '' }
+            },
+            {
+              label: this.$t('WFError'),
+              help: this.$t('QuickFilterHelp.TicketError'),
+              filter: { state: 'error', status: '' }
+            }
           ]
         })
       }

@@ -44,13 +44,15 @@
           </IBox>
         </div>
         <IBox :title="t('TaskMonitorWorkers')">
-          <div class="monitor-worker-toolbar">
-            <el-input v-model="workerSearch" :placeholder="t('Search')" clearable>
-              <template #prefix
-                ><el-icon><Search /></el-icon
-              ></template>
-            </el-input>
-          </div>
+          <TableAction
+            class="monitor-worker-toolbar"
+            local-data
+            :has-left-actions="false"
+            :has-right-actions="false"
+            :get-table-metadata="getWorkerMetadata"
+            :search-table="(query) => (workerSearch = query)"
+            table-url="/api/v1/ops/celery/monitor/"
+          />
           <el-table
             :data="visibleWorkers"
             border
@@ -60,27 +62,25 @@
             :summary-method="workerSummary"
             :empty-text="t('TaskMonitorNoWorkerData')"
           >
-            <el-table-column
-              prop="name"
-              :label="t('TaskMonitorWorker')"
-              min-width="220"
-              show-overflow-tooltip
-            >
+            <el-table-column prop="name" :label="t('TaskMonitorWorker')" min-width="220">
               <template #default="{ row }">
-                <el-link
-                  class="monitor-worker-name"
-                  type="info"
-                  underline="never"
-                  @click="selectedWorkerName = row.name"
-                  >{{ row.name }}</el-link
-                >
+                <CellActions :value="row.name" copy>
+                  <el-link
+                    :title="row.name"
+                    class="monitor-worker-name"
+                    type="info"
+                    underline="never"
+                    @click="selectedWorkerName = row.name"
+                    >{{ row.name }}</el-link
+                  >
+                </CellActions>
               </template>
             </el-table-column>
             <el-table-column :label="t('Status')" width="125">
               <template #default="{ row }">
-                <el-tag :type="row.status === 'online' ? 'success' : 'warning'" effect="plain">
+                <StatusLabel :status="row.status">
                   {{ t(row.status === 'online' ? 'TaskMonitorOnline' : 'TaskMonitorUnavailable') }}
-                </el-tag>
+                </StatusLabel>
               </template>
             </el-table-column>
             <el-table-column
@@ -121,7 +121,11 @@
         </IBox>
         <IBox :title="t('TaskMonitorQueueDepth')">
           <el-table :data="queues" border :empty-text="t('NoData')">
-            <el-table-column prop="name" :label="t('Queue')" min-width="220" />
+            <el-table-column prop="name" :label="t('Queue')" min-width="220">
+              <template #default="{ row }">
+                <CellActions :value="row.name" :copy="!!row.name" />
+              </template>
+            </el-table-column>
             <el-table-column :label="t('TaskMonitorQueued')" min-width="150" align="right">
               <template #default="{ row }">{{ formatCount(row.pending) }}</template>
             </el-table-column>
@@ -160,47 +164,41 @@
             type="info"
             :closable="false"
           />
-          <el-table :data="visibleTasks" border :empty-text="taskEmptyText">
-            <el-table-column prop="id" :label="t('TaskID')" min-width="260" show-overflow-tooltip />
-            <el-table-column prop="name" :label="t('Name')" min-width="260" show-overflow-tooltip />
+          <el-table
+            class="monitor-task-table"
+            :data="visibleTasks"
+            border
+            :empty-text="taskEmptyText"
+          >
+            <el-table-column prop="id" :label="t('TaskID')" min-width="260">
+              <template #default="{ row }">
+                <CellActions :value="row.id" :copy="!!row.id" />
+              </template>
+            </el-table-column>
+            <el-table-column prop="name" :label="t('Name')" min-width="260">
+              <template #default="{ row }">
+                <CellActions :value="row.name" :copy="!!row.name" />
+              </template>
+            </el-table-column>
             <el-table-column :label="t('TaskMonitorStartTime')" width="190">
               <template #default="{ row }">{{ formatTime(row.time_start) }}</template>
             </el-table-column>
             <el-table-column :label="t('TaskMonitorAcknowledged')" width="125">
-              <template #default="{ row }">{{ booleanLabel(row.acknowledged) }}</template>
+              <template #default="{ row }">
+                <ChoicesFormatter :cell-value="row.acknowledged" />
+              </template>
             </el-table-column>
             <el-table-column
               v-if="canViewLogs || canViewHistory || visibleTasks.some(showStopTask)"
               :label="t('Actions')"
-              min-width="190"
+              width="104"
+              align="center"
               fixed="right"
             >
               <template #default="{ row }">
-                <div class="monitor-task-actions">
-                  <el-link
-                    v-if="canViewLogs && row.id"
-                    type="info"
-                    underline="never"
-                    @click="openTaskPage(row.id)"
-                    >{{ t('Output') }}</el-link
-                  >
-                  <el-link
-                    v-if="canViewHistory && row.definition_id"
-                    type="info"
-                    underline="never"
-                    @click="openHistory(row)"
-                    >{{ t('ExecutionHistory') }}</el-link
-                  >
-                  <el-link
-                    v-if="showStopTask(row)"
-                    type="danger"
-                    underline="never"
-                    :disabled="!canStopTask(row)"
-                    @click="stopTask(row)"
-                    >{{ t(taskState === 'active' ? 'Stop' : 'TaskMonitorRevoke') }}</el-link
-                  >
-                </div>
+                <ActionsFormatter :key="row.id" :row="row" :col="taskActionColumn" />
               </template>
+              <template #header><ActionColumnHeader /></template>
             </el-table-column>
           </el-table>
           <div
@@ -228,6 +226,7 @@
 </template>
 
 <script setup>
+import CellActions from '@/components/Table/CellActions.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -235,6 +234,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import TaskMonitorTasks from './TaskMonitorTasks.vue'
 import IBox from '@/components/Common/IBox/index.vue'
+import TableAction from '@/components/Table/ListTable/TableAction/index.vue'
+import StatusLabel from '@/components/Table/TableFormatters/StatusLabel.vue'
+import ActionsFormatter from '@/components/Table/TableFormatters/ActionsFormatter.vue'
+import ChoicesFormatter from '@/components/Table/TableFormatters/ChoicesFormatter.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+import { filterStaticRows } from '@/components/Table/TagSearch/expression'
 import { useListPager } from '@/components/Table/Pagination/useListPager'
 import request from '@/utils/request'
 import { hasPermission, openTaskPage } from '@/utils/jms'
@@ -244,7 +249,7 @@ const router = useRouter()
 const monitorTab = ref('Workers')
 const pageSizes = [15, 30, 50, 100]
 const pagerLayout = 'total, sizes, prev, pager, next'
-const workerSearch = ref('')
+const workerSearch = ref({})
 const workerPage = ref(1)
 const workerPageSize = ref(pageSizes[0])
 const { paginationViewport: workerViewport, pagerAttrs: workerPagerAttrs } = useListPager()
@@ -283,15 +288,61 @@ const stoppingTasks = ref(new Set())
 const canViewTasks = computed(() => hasPermission('ops.view_celerytask'))
 const canViewLogs = computed(() => hasPermission('ops.view_celerytaskexecution'))
 const canViewHistory = computed(() => canViewTasks.value && canViewLogs.value)
+const taskActionColumn = {
+  formatterArgs: {
+    hasUpdate: false,
+    hasDelete: false,
+    hasClone: false,
+    extraActions: [
+      {
+        name: 'output',
+        title: () => t('Output'),
+        has: ({ row }) => canViewLogs.value && Boolean(row.id),
+        callback: ({ row }) => openTaskPage(row.id)
+      },
+      {
+        name: 'history',
+        title: () => t('ExecutionHistory'),
+        icon: 'nav-history',
+        has: ({ row }) => canViewHistory.value && Boolean(row.definition_id),
+        callback: ({ row }) => openHistory(row)
+      },
+      {
+        name: 'stop',
+        type: 'danger',
+        title: () => t(taskState.value === 'active' ? 'Stop' : 'TaskMonitorRevoke'),
+        icon: () => (taskState.value === 'active' ? 'action-stop-circle' : 'action-close'),
+        has: ({ row }) => showStopTask(row),
+        can: ({ row }) => canStopTask(row),
+        callback: ({ row }) => stopTask(row)
+      }
+    ]
+  }
+}
 const monitorTabs = computed(() => [
   { name: 'Workers', title: t('TaskMonitorWorkers') },
   { name: 'Tasks', title: t('TaskList'), hidden: !canMonitor.value || !canViewLogs.value }
 ])
 const workers = computed(() => snapshot.value?.workers || [])
-const filteredWorkers = computed(() => {
-  const keyword = workerSearch.value.trim().toLowerCase()
-  return workers.value.filter((worker) => worker.name.toLowerCase().includes(keyword))
+// The monitor returns a complete snapshot. Keep searches local to that snapshot.
+const workerFields = new Set(['name', 'status'])
+const getWorkerMetadata = () => ({
+  filters: {
+    name: { type: 'string', label: t('TaskMonitorWorker') },
+    status: {
+      type: 'choice',
+      label: t('Status'),
+      choices: [
+        { value: 'online', label: t('TaskMonitorOnline') },
+        { value: 'unavailable', label: t('TaskMonitorUnavailable') }
+      ]
+    }
+  },
+  search: { fields: [{ name: 'name', label: t('TaskMonitorWorker') }] }
 })
+const filteredWorkers = computed(() =>
+  filterStaticRows(workers.value, workerSearch.value, workerFields, ['name'])
+)
 const visibleWorkers = computed(() =>
   filteredWorkers.value.slice(
     (workerPage.value - 1) * workerPageSize.value,
@@ -358,10 +409,6 @@ function formatTime(value) {
   if (!Number.isFinite(date.getTime())) return '—'
   const language = locale.value.replace('_', '-')
   return date.toLocaleString(language, { hour12: false })
-}
-
-function booleanLabel(value) {
-  return typeof value === 'boolean' ? t(value ? 'Yes' : 'No') : '—'
 }
 
 function queueNames(values) {
@@ -593,13 +640,7 @@ onBeforeUnmount(() => {
   --color-link: var(--el-text-color-regular);
 }
 .monitor-worker-toolbar {
-  display: flex;
-  justify-content: flex-end;
   margin-bottom: 12px;
-  .el-input {
-    width: 280px;
-    max-width: 100%;
-  }
 }
 .monitor-sampling {
   font-size: 12px;
@@ -645,11 +686,6 @@ p.monitor-hint {
 .task-state-icon {
   margin-inline-end: 6px;
   padding: 0;
-}
-.monitor-task-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 .monitor-pagination {
   margin-top: 16px;

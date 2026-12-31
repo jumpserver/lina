@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { backupTabs } from '@/views/accounts/menuTabs'
 import { TabPage } from '@/layout/components'
 import { mapGetters } from 'vuex'
 
@@ -15,21 +16,7 @@ export default {
     return {
       config: {
         activeMenu: 'AccountBackupList',
-        submenu: [
-          {
-            title: this.$tc('AccountBackupTask', 2),
-            name: 'AccountBackupList',
-            hidden: !this.$hasPerm('accounts.view_backupaccountautomation'),
-            component: () => import('@/views/accounts/AccountBackup/AccountBackupList.vue')
-          },
-          {
-            title: this.$t('ExecutionHistory'),
-            name: 'AccountBackupExecutionList',
-            hidden: !this.$hasPerm('accounts.view_backupaccountexecution'),
-            component: () =>
-              import('@/views/accounts/AccountBackup/Executions/AccountBackupExecutionList.vue')
-          }
-        ]
+        submenu: backupTabs(this)
       }
     }
   },

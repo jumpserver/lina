@@ -8,8 +8,7 @@ export const SYSTEM_ORG_ID = '00000000-0000-0000-0000-000000000004'
 
 export const GLOBAL_ORG_ID = '00000000-0000-0000-0000-000000000000'
 
-function getPropOrg() {
-  const orgs = store.getters.usingOrgs
+function getPropOrg(orgs = store.getters.usingOrgs) {
   const preOrg = store.getters.preOrg || {}
   const preFound = orgs.find((item) => item.id === preOrg.id)
   if (preFound) {
@@ -37,11 +36,7 @@ async function change2PropOrg() {
   if ((saved?.id || jsCookie.get('X-JMS-ORG')) !== org.id) {
     throw new Error('Organization selection could not be saved')
   }
-  reloadAfterOrgChange()
-}
-
-function reloadAfterOrgChange() {
-  setTimeout(() => location.reload(), 500)
+  location.reload()
 }
 
 async function changeOrg(org, reload = true, vm = null) {
@@ -50,7 +45,9 @@ async function changeOrg(org, reload = true, vm = null) {
     return false
   }
 
-  await store.dispatch('users/setCurrentOrg', org)
+  // Let startup apply the saved organization after a reload. Updating the
+  // outgoing view first would trigger its list request with the new scope.
+  await store.dispatch(reload ? 'users/saveOrgForReload' : 'users/setCurrentOrg', org)
   await store.dispatch('app/reset')
   const fullPath = location.hash.slice(1)
   const query = getQueryFromPath(fullPath)
@@ -70,20 +67,13 @@ async function changeOrg(org, reload = true, vm = null) {
   }
 
   // 替换 Query 中的 UUID
-  const newQuery = {}
-  const ignoreOrgQueryKey = ['platform']
+  const newQuery = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
-    if (ignoreOrgQueryKey.includes(key)) {
-      newQuery[key] = value
-      continue
-    }
-    if (!value.match(idRegex)) {
-      newQuery[key] = value
+    if (key !== 'oid' && (key === 'platform' || !idRegex.test(value))) {
+      newQuery.set(key, value)
     }
   }
-  const queryStr = Object.entries(newQuery)
-    .map(([key, value]) => `${key}=${value}`)
-    .join('&')
+  const queryStr = newQuery.toString()
   path = path + (queryStr ? '?' + queryStr : '')
 
   if (vm) {
@@ -94,7 +84,7 @@ async function changeOrg(org, reload = true, vm = null) {
   }
   location.hash = '#' + path
   if (reload) {
-    reloadAfterOrgChange()
+    location.reload()
   }
   return true
 }

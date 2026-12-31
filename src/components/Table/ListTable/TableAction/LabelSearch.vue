@@ -1,395 +1,66 @@
 <template>
-  <div class="label-search">
-    <el-popover
-      :key="!!menuAnchor"
-      v-model:visible="popoverVisible"
-      :fallback-placements="menuAnchor ? ['top-start'] : ['bottom-start']"
-      :popper-options="popperOptions"
-      :popper-style="popperStyle"
-      :show-arrow="false"
-      :width="popoverWidth"
-      :placement="placement"
-      popper-class="label-filter-popper"
-      :trigger="menuAnchor ? [] : 'click'"
-      :trigger-keys="menuAnchor ? [] : undefined"
-      :virtual-triggering="!!menuAnchor"
-      :virtual-ref="menuAnchor"
-      @hide="handlePopoverVisibleChange(false)"
-      @show="handlePopoverShow"
-    >
-      <template v-if="!menuAnchor" #reference>
-        <el-button
-          :aria-label="$t('LabelFilterTitle')"
-          :class="{ 'is-active': popoverVisible || modelValue.length > 0 }"
-          :title="$t('LabelFilterTitle')"
-          class="label-button table-tool-button"
-          size="small"
-          @click="preparePopoverBoundary"
-        >
-          <svg-icon icon-class="nav-tag" />
-        </el-button>
-      </template>
-
-      <div class="label-filter">
-        <section class="label-filter__panel label-filter__keys">
-          <div class="label-filter__search">
-            <el-input
-              ref="keySearchInput"
-              v-model="keyQuery"
-              :placeholder="$t('LabelFilterSearchKey')"
-              clearable
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-          </div>
-          <div
-            ref="keyList"
-            v-loading="keyLoading"
-            class="label-filter__list"
-            @pointerleave="resetKeyHover"
-          >
-            <button
-              v-for="option in filteredKeyOptions"
-              :key="option.value"
-              :aria-checked="option.indeterminate ? 'mixed' : option.checked"
-              :class="{ 'is-active': option.value === activeKey }"
-              class="label-filter__option label-filter__key"
-              role="checkbox"
-              type="button"
-              @pointermove="handleKeyMove($event, option.value)"
-              @click="toggleKey(option)"
-            >
-              <el-checkbox
-                :model-value="option.checked"
-                :indeterminate="option.indeterminate"
-                aria-hidden="true"
-                tabindex="-1"
-              />
-              <span :title="option.label" class="label-filter__option-text">
-                {{ option.label }}
-              </span>
-              <el-icon><ArrowRight /></el-icon>
-            </button>
-            <div v-if="!keyLoading && filteredKeyOptions.length === 0" class="label-filter__empty">
-              {{ $t('NoData') }}
-            </div>
-          </div>
-        </section>
-
-        <section class="label-filter__panel label-filter__values">
-          <div class="label-filter__search">
-            <el-input
-              v-model="valueQuery"
-              :disabled="!activeKey"
-              :placeholder="$t('LabelFilterSearchValue')"
-              clearable
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-          </div>
-          <div
-            v-if="activeKey"
-            :key="activeKey"
-            v-loading="valueLoading || pendingGroups.has(activeKey)"
-            class="label-filter__list"
-          >
-            <button
-              v-for="option in filteredValueOptions"
-              :key="option.value"
-              :aria-checked="selectedValues.has('*') || selectedValues.has(option.value)"
-              :class="{ 'is-selected': selectedValues.has(option.value) }"
-              class="label-filter__option label-filter__value"
-              role="checkbox"
-              type="button"
-              @click="selectValue(option.value)"
-            >
-              <el-checkbox
-                :model-value="selectedValues.has('*') || selectedValues.has(option.value)"
-                aria-hidden="true"
-                tabindex="-1"
-              />
-              <span
-                :style="{ backgroundColor: option.labelData?.color || 'transparent' }"
-                aria-hidden="true"
-                class="label-value-color"
-              />
-              <span :title="option.label" class="label-filter__option-text">
-                {{ option.label }}
-              </span>
-            </button>
-            <div
-              v-if="!valueLoading && filteredValueOptions.length === 0"
-              class="label-filter__empty"
-            >
-              {{ $t('NoData') }}
-            </div>
-          </div>
-          <div v-else class="label-filter__empty label-filter__empty--center">
-            {{ $t('LabelFilterSelectKey') }}
-          </div>
-        </section>
-      </div>
-    </el-popover>
-  </div>
+  <LabelPicker
+    :selected="selected"
+    :pending-groups="pendingGroups"
+    :visible="visible"
+    @toggle="toggleLabel"
+  />
 </template>
 
 <script>
-import LabelSelector from '../../labelSelector'
+import LabelPicker from '../../LabelPicker'
+import { labelsForKey } from '../../labelSelector'
+import { searchScope } from '../../searchScope'
 
 export default {
   name: 'LabelSearch',
-  mixins: [LabelSelector],
-  emits: ['update:modelValue', 'showLabelSearch'],
+  components: { LabelPicker },
+  emits: ['update:modelValue'],
   props: {
-    modelValue: {
-      type: Array,
-      default: () => []
-    },
-    menuAnchor: {
-      type: HTMLElement,
-      default: null
-    },
-    boundarySelector: {
-      type: String,
-      default: ''
-    },
-    alignToBoundaryEnd: {
-      type: Boolean,
-      default: false
-    },
-    boundaryEndGap: {
-      type: Number,
-      default: 0
-    },
-    maxWidth: {
-      type: Number,
-      default: 520
-    },
-    placement: {
-      type: String,
-      default: 'bottom-start'
-    }
+    modelValue: { type: Array, default: () => [] },
+    visible: Boolean
   },
   data() {
-    return {
-      popoverVisible: false,
-      pendingGroups: new Set(),
-      boundaryVersion: 0,
-      popoverAvailableWidth: null,
-      popoverBoundaryEndOffset: 0
-    }
+    return { pendingGroups: new Set() }
   },
   computed: {
-    selectionsByKey() {
-      const groups = new Map()
-      for (const [key, value] of this.modelValue) {
-        if (!groups.has(key)) groups.set(key, new Set())
-        groups.get(key).add(value)
-      }
-      return groups
+    selected() {
+      return this.modelValue.map(([name, value, color]) => ({ name, value, color }))
     },
-    selectedValues() {
-      return this.selectionsByKey.get(this.activeKey) || new Set()
-    },
-    filteredKeyOptions() {
-      return this.labelOptions.map((option) => {
-        const selected = this.selectionsByKey.get(option.value)
-        const checked =
-          !!selected &&
-          (selected.has('*') ||
-            (option.complete && option.values.every(({ value }) => selected.has(value))))
-        return { ...option, checked, indeterminate: !!selected && !checked }
-      })
-    },
-    labelSelectorVisible() {
-      return this.popoverVisible
-    },
-    boundaryElement() {
-      this.boundaryVersion
-      return this.findBoundaryElement()
-    },
-    popoverWidth() {
-      return Math.max(Math.min(this.maxWidth, this.popoverAvailableWidth ?? this.maxWidth), 1)
-    },
-    popperStyle() {
-      return {
-        '--label-filter-max-width': `${this.popoverWidth}px`
-      }
-    },
-    popperOptions() {
-      if (this.menuAnchor) {
-        return {
-          modifiers: [
-            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
-          ]
-        }
-      }
-      const modifiers = [
-        {
-          name: 'flip',
-          enabled: false
-        },
-        {
-          name: 'preventOverflow',
-          options: {
-            mainAxis: true,
-            altAxis: false,
-            tether: false,
-            boundary: this.boundaryElement || 'viewport',
-            padding: this.alignToBoundaryEnd
-              ? { top: 16, right: this.boundaryEndGap, bottom: 16, left: 16 }
-              : 16
-          }
-        }
-      ]
-      if (this.alignToBoundaryEnd) {
-        modifiers.push({
-          name: 'offset',
-          options: {
-            offset: [this.popoverBoundaryEndOffset, 12]
-          }
-        })
-      }
-      return {
-        modifiers
-      }
+    cacheKey() {
+      return searchScope(this.$route, this.$store.getters)
     }
   },
-  mounted() {
-    this.keyHoverMedia = window.matchMedia('(any-hover: hover)')
-    this.$eventBus.$on('labelSearch', this.labelSearchHandler)
-  },
-  beforeUnmount() {
-    this.resetKeyHover()
-    this.$eventBus.$off('labelSearch', this.labelSearchHandler)
-  },
   methods: {
-    showPopover() {
-      this.popoverVisible = true
+    isSelected(key, value) {
+      return this.modelValue.some(([name, item]) => name === key && item === value)
     },
-    findBoundaryElement() {
-      if (!this.boundarySelector) {
-        return null
-      }
-      return [...document.querySelectorAll(this.boundarySelector)].find(
-        (element) => element.getBoundingClientRect().width > 0
-      )
-    },
-    preparePopoverBoundary() {
-      this.boundaryVersion += 1
-      const boundaryElement = this.findBoundaryElement()
-      const referenceElement = this.$el?.querySelector('.label-button')
-      if (!boundaryElement || !referenceElement) {
-        this.popoverAvailableWidth = null
-        this.popoverBoundaryEndOffset = 0
+    async toggleLabel({ name, value, color }) {
+      if (this.pendingGroups.has(name)) return
+      if (value === '*' || !this.isSelected(name, '*')) {
+        this.toggleSelection(name, value, color)
         return
       }
-      const boundaryRect = boundaryElement.getBoundingClientRect()
-      const referenceRect = referenceElement.getBoundingClientRect()
-      if (this.alignToBoundaryEnd) {
-        this.popoverAvailableWidth = boundaryRect.width - 16 - this.boundaryEndGap
-        this.popoverBoundaryEndOffset =
-          boundaryRect.right - referenceRect.right - this.boundaryEndGap
-        return
-      }
-      this.popoverBoundaryEndOffset = 0
-      const opensFromRight = this.placement.endsWith('-end')
-      this.popoverAvailableWidth = opensFromRight
-        ? referenceRect.right - boundaryRect.left - 16
-        : boundaryRect.right - referenceRect.left - 16
-    },
-    labelSearchHandler(label) {
-      if (!label) {
-        this.$emit('update:modelValue', [])
-        return
-      }
-      this.addSelection(label.name, label.value)
-    },
-    async handlePopoverShow() {
-      this.handlePopoverVisibleChange(true)
-      await this.getLabelOptions('')
-      if (!this.popoverVisible || this.keyQuery) return
-      const groups = new Map(this.labelOptions.map((option) => [option.value, option]))
-      const missing = [...this.selectionsByKey].filter(([key, selected]) => {
-        const group = groups.get(key)
-        return !group || (!group.complete && !selected.has('*'))
-      })
-      if (missing.length) {
-        await Promise.all(missing.map(([key]) => this.loadLabelGroup(key)))
-        if (!this.popoverVisible || this.keyQuery) return
-      }
-      if (!this.selectionsByKey.has(this.activeKey)) {
-        const selected = this.labelOptions.find(({ value }) => this.selectionsByKey.has(value))
-        if (selected) this.selectKey(selected.value)
-      }
-      await this.$nextTick()
-      this.$refs.keySearchInput?.focus()
-      this.$refs.keyList?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
-    },
-    handlePopoverVisibleChange(visible) {
-      this.$emit('showLabelSearch', visible)
-      if (!visible) {
-        this.resetKeyHover()
-        this.resetLabelSelectorSearch()
-      }
-    },
-    resetKeyHover() {
-      clearTimeout(this.keyHoverTimer)
-      this.lastKeyPointer = null
-    },
-    handleKeyMove({ pointerType, clientX: x, clientY: y, currentTarget }, key) {
-      if (pointerType !== 'mouse' || !this.keyHoverMedia.matches) return
-      clearTimeout(this.keyHoverTimer)
-      const previous = this.lastKeyPointer
-      this.lastKeyPointer = { x, y }
-      if (key === this.activeKey) return
-      // 上下移动立即切换。斜向右移时，只在停留的键上切换，避免经过其他键时替换右侧内容。
-      if (previous && x - previous.x > Math.abs(y - previous.y)) {
-        this.keyHoverTimer = setTimeout(() => {
-          if (this.popoverVisible && key !== this.activeKey && currentTarget.matches(':hover')) {
-            this.selectKey(key)
-          }
-        }, 140)
-        return
-      }
-      this.selectKey(key)
-    },
-    toggleKey({ value: key, checked }) {
-      this.resetKeyHover()
-      if (this.activeKey !== key) this.selectKey(key)
-      const others = this.modelValue.filter(([name]) => name !== key)
-      this.$emit('update:modelValue', checked ? others : [...others, [key, '*']])
-    },
-    async selectValue(value) {
-      const key = this.activeKey
-      const selected = this.selectedValues
-      let group = this.activeKeyOption
-      if (!group || this.pendingGroups.has(key)) return
-      if (!group.complete && (selected.has('*') || selected.size + 1 >= group.values.length)) {
-        this.pendingGroups.add(key)
-        const selection = this.modelValue
-        try {
-          group = await this.loadLabelGroup(key)
-        } finally {
-          this.pendingGroups.delete(key)
-        }
-        if (!group || this.modelValue !== selection) return
-      }
-      if (selected.has('*')) {
-        // 全选只发送一个通配符。取消某一项时保留同一键下的其余值，包括被搜索隐藏的项。
+      // An entire key may span pages. Resolve even the hidden values
+      // before deselecting a single row, without modifying the search results.
+      const key = this.cacheKey
+      this.pendingGroups.add(name)
+      try {
+        const labels = await labelsForKey(this.$axios, key, name)
+        if (!this.isSelected(name, '*') || this.cacheKey !== key) return
         this.$emit('update:modelValue', [
-          ...this.modelValue.filter(([name]) => name !== key),
-          ...group.values.filter((item) => item.value !== value).map((item) => [key, item.value])
+          ...this.modelValue.filter(([item]) => item !== name),
+          ...labels
+            .filter((label) => label.value !== value && label.value !== '*')
+            .map((label) => [name, label.value, label.color])
         ])
-        return
+      } catch {
+        this.$message.warning(this.$t('LoadFailed'))
+      } finally {
+        this.pendingGroups.delete(name)
       }
-      this.addSelection(key, value)
     },
-    addSelection(key, value) {
+    toggleSelection(key, value, color) {
       if (!key || value === '' || value == null) {
         return
       }
@@ -397,165 +68,9 @@ export default {
       const next = this.modelValue.filter(
         ([name, item]) => name !== key || (value !== '*' && item !== '*' && item !== value)
       )
-      if (!this.selectionsByKey.get(key)?.has(value)) next.push([key, value])
+      if (!this.isSelected(key, value)) next.push([key, value, color])
       this.$emit('update:modelValue', next)
     }
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.label-search {
-  display: inline-flex;
-  align-items: center;
-}
-</style>
-
-<style lang="scss">
-@use '../../labelSelector' as labelSelector;
-
-.label-filter-popper {
-  width: min(var(--label-filter-max-width, 520px), calc(100vw - 32px)) !important;
-  max-width: calc(100vw - 32px);
-  padding: 0 !important;
-  overflow: hidden;
-  border-radius: 4px !important;
-
-  &.el-popper[data-popper-placement^='bottom'] {
-    margin-top: 4px;
-  }
-
-  .el-popper__arrow {
-    display: none;
-  }
-
-  .label-filter {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    height: min(360px, calc(100vh - 180px));
-    min-height: 240px;
-
-    &__panel {
-      display: flex;
-      min-width: 0;
-      min-height: 0;
-      flex-direction: column;
-      background-color: var(--panel-background-color, #fff);
-    }
-
-    &__keys {
-      border-right: 1px solid var(--el-border-color-lighter);
-    }
-
-    &__search {
-      flex: 0 0 auto;
-      padding: 10px;
-
-      .el-input__wrapper {
-        min-height: 32px;
-        border-radius: var(--list-corner-radius, 4px);
-      }
-    }
-
-    &__list {
-      min-height: 0;
-      padding: 6px;
-      overflow: auto;
-
-      &::-webkit-scrollbar {
-        height: 6px;
-      }
-    }
-
-    &__option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-sizing: border-box;
-      width: 100%;
-      height: 36px;
-      padding: 0 12px;
-      color: var(--el-text-color-regular);
-      font-size: 13px;
-      text-align: left;
-      border: 0;
-      border-radius: 3px;
-      background-color: transparent;
-      cursor: pointer;
-
-      &:focus-visible,
-      &.is-active {
-        color: var(--el-text-color-primary);
-        background-color: var(--el-fill-color-light);
-        outline: none;
-      }
-
-      &.is-selected {
-        color: var(--el-color-primary);
-        background-color: var(--el-color-primary-light-9);
-      }
-
-      .el-checkbox {
-        flex: 0 0 auto;
-        height: auto;
-        margin-right: 0;
-        pointer-events: none;
-      }
-
-      .el-checkbox__inner {
-        width: 14px !important;
-        height: 14px !important;
-
-        &::after {
-          height: 7px !important;
-        }
-      }
-    }
-
-    &__option-text {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &__key {
-      .el-icon {
-        flex: 0 0 auto;
-        margin-inline-start: auto;
-      }
-    }
-
-    &__value {
-      @include labelSelector.value-color-swatch(var(--list-corner-radius, 4px));
-
-      @media (any-hover: hover) {
-        &:hover:not(.is-selected) {
-          color: var(--el-text-color-primary);
-          background-color: var(--el-fill-color-light);
-        }
-      }
-    }
-
-    &__empty {
-      padding: 24px 12px;
-      color: var(--el-text-color-placeholder);
-      font-size: 13px;
-      text-align: center;
-
-      &--center {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        justify-content: center;
-      }
-    }
-  }
-}
-
-@media (max-width: 640px) {
-  .label-filter-popper .label-filter {
-    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
-  }
-}
-</style>
