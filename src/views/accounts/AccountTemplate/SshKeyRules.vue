@@ -54,8 +54,8 @@ export default {
       return this.modelValue?.bits ?? this.sizes[0]
     },
     changed() {
-      return (
-        this.originalRules &&
+      return Boolean(
+        this.originalRules?.algorithm &&
         (this.originalRules.algorithm !== this.algorithm || this.originalRules.bits !== this.bits)
       )
     }

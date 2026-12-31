@@ -8,11 +8,11 @@ import { ref } from 'vue'
 import SshKeyRules from './SshKeyRules.vue'
 import { encryptPassword } from '@/utils/secure'
 
-const typedSecretFields = ['ssh_key', 'token', 'access_key', 'api_key']
+const typedSecretFields = new Set(['ssh_key', 'token', 'access_key', 'api_key'])
 
 export function cleanTemplateForm(value) {
   const isRandomSecret = value.secret_strategy === 'random'
-  const typedSecretField = typedSecretFields.includes(value.secret_type) ? value.secret_type : null
+  const typedSecretField = typedSecretFields.has(value.secret_type) ? value.secret_type : null
 
   if (isRandomSecret) {
     delete value.secret
