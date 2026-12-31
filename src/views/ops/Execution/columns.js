@@ -1,4 +1,5 @@
 import { h } from 'vue'
+import DetailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
 import { executionStatus, formatSeconds } from '@/utils/jms/executionHosts'
 import { isDryRun } from '@/utils/jms/runOptions'
 
@@ -16,11 +17,39 @@ export function executionStatusMark(type, text) {
   return executionMark(type, 'fa-circle fa-2xs', text)
 }
 
+export function executionLinkColumns(t, getRoute) {
+  const link = {
+    formatter: DetailFormatter,
+    width: '100px',
+    fitWidth: true,
+    shrinkToFit: true,
+    showOverflowTooltip: true
+  }
+  return {
+    job: {
+      ...link,
+      label: t('Job'),
+      sortable: false,
+      formatterArgs: {
+        drawer: false,
+        getRoute,
+        can: ({ row }) => Boolean(row.job?.name),
+        getTitle: ({ row }) => row.job?.name || '—'
+      }
+    },
+    material: {
+      ...link,
+      label: t('Command'),
+      formatterArgs: { drawer: false, getRoute, getTitle: ({ row }) => row.material || row.id }
+    }
+  }
+}
+
 export function executionStatusColumns(t) {
   return {
     run_options: {
       label: t('OpsRevision.RunMode'),
-      width: '82px',
+      width: '76px',
       sortable: false,
       showOverflowTooltip: true,
       formatter: (row) =>
@@ -39,7 +68,7 @@ export function executionStatusColumns(t) {
     },
     is_success: {
       label: t('Status'),
-      width: '88px',
+      width: '84px',
       showOverflowTooltip: true,
       formatter: (row) => {
         const status = executionStatus(t, row)
@@ -54,7 +83,7 @@ export function executionHistoryColumns(t) {
     ...executionStatusColumns(t),
     retry_scope: {
       label: t('OpsExecutionHosts.RetryScope'),
-      width: '100px',
+      width: '80px',
       sortable: false,
       showOverflowTooltip: true,
       formatter: (row) => {
@@ -74,7 +103,9 @@ export function executionHistoryColumns(t) {
     },
     creator_display: {
       label: t('OpsWorkspace.RunBy'),
-      width: '152px',
+      width: '100px',
+      fitWidth: true,
+      shrinkToFit: true,
       showOverflowTooltip: true,
       // Scheduled jobs running as System have no creator.
       formatter: (row) => row.creator_display || '-'
@@ -86,7 +117,8 @@ export function executionHistoryColumns(t) {
     },
     time_cost: {
       label: t('OpsJobConsole.RunTime'),
-      width: '92px',
+      width: '76px',
+      showOverflowTooltip: true,
       formatter: (row) => (row.date_start ? formatSeconds(row.time_cost) : '-')
     }
   }

@@ -107,6 +107,36 @@ test('switching scopes discards an in-flight response and cancels future polls',
   assert.equal(vm.timer, undefined)
 })
 
+test('execution lists and overview show the job and command separately and open the same run', async () => {
+  const columns = await load('Execution/columns.js', { vue: Vue })
+  const imports = { '@/views/ops/Execution/columns': columns, '@/utils/jms/opsWorkspace': workspace }
+  const { default: history } = await load('Execution/index.vue', imports)
+  const { default: overview } = await load('Overview/index.vue', imports)
+  const vm = {
+    $t: key => key, $router: { hasRoute: () => true },
+    $store: { getters: { 'opsWorkspace/workspaces': [] } }
+  }
+  const recent = overview.computed.cards.call(vm).find(card => card.route === 'AllExecutions').table
+  const list = joined => history.data.call({ ...vm, $route: { meta: { joined } } }).tableConfig
+  const row = { id: 'run', job: { name: 'Nightly audit' }, material: 'shell:hostname', workspace_id: 'team' }
+  for (const [table, joined] of [[list(false), false], [list(true), true], [recent, true]]) {
+    const fields = table.columnsShow?.default || table.columns
+    assert.deepEqual(fields.slice(0, 2), ['job', 'material'])
+    if (table !== recent) assert.ok(table.columnsExclude.includes('job_template'))
+    const job = table.columnsMeta.job.formatterArgs
+    const command = table.columnsMeta.material.formatterArgs
+    assert.equal(job.getTitle({ row }), 'Nightly audit')
+    assert.equal(command.getTitle({ row }), 'shell:hostname')
+    assert.equal(job.can({ row: { job: null } }), false)
+    assert.equal(job.getTitle({ row: { job: null } }), '—')
+    assert.equal(command.getTitle({ row: { id: 'run' } }), 'run')
+    const route = { name: 'ExecutionDetail', params: { id: 'run' } }
+    if (joined) route.query = { workspace: 'team' }
+    assert.deepEqual(job.getRoute({ row }), route)
+    assert.deepEqual(command.getRoute({ row }), route)
+  }
+})
+
 test('history separates mode, result and retry scope while the overview only shows mode and result', async () => {
   const columns = await load('Execution/columns.js', {
     vue: Vue, '@/utils/jms/executionHosts': hosts, '@/utils/jms/runOptions': options
@@ -115,7 +145,7 @@ test('history separates mode, result and retry scope while the overview only sho
   const vm = { $t: key => key, $router: { hasRoute: () => true }, $route: { meta: {} } }
   const { default: overview } = await load('Overview/index.vue', imports)
   const recent = overview.computed.cards.call(vm).find(card => card.route === 'AllExecutions').table
-  assert.deepEqual(recent.columns, ['material', 'workspace_id', 'run_options', 'is_success', 'date_created'])
+  assert.deepEqual(recent.columns, ['job', 'material', 'workspace_id', 'run_options', 'is_success', 'date_created'])
   const row = {
     run_options: { check: true }, is_finished: true, is_success: true,
     retry_of: null, retry_scope: { value: 'failed', label: 'Failed hosts' }

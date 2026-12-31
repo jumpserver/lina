@@ -12551,16 +12551,6 @@ sources:
     vi: ad3b31d3f316b
     zh: ad3b31d3f316b
     zh_hant: ad3b31d3f316b
-  OpsWorkspace.Execution:
-    es: 169d9276d318f8
-    fr: 169d9276d318f8
-    ja: 169d9276d318f8
-    ko: 169d9276d318f8
-    pt_br: 169d9276d318f8
-    ru: 169d9276d318f8
-    vi: 169d9276d318f8
-    zh: 169d9276d318f8
-    zh_hant: 169d9276d318f8
   OpsWorkspace.InactiveHelp:
     es: 52ecff9c145a9
     fr: 52ecff9c145a9

@@ -40,7 +40,7 @@
 import { DocumentAdd } from '@element-plus/icons-vue'
 import { copyTargets } from '@/views/ops/Library/library'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
-import { executionStatusColumns } from '@/views/ops/Execution/columns'
+import { executionLinkColumns, executionStatusColumns } from '@/views/ops/Execution/columns'
 import { QuickActions } from '@/components'
 import DetailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
 import DateFormatter from '@/components/Table/TableFormatters/DateFormatter.vue'
@@ -95,8 +95,19 @@ export default {
         if (!this.$router.hasRoute(route)) return
         const execution = route === 'AllExecutions'
         const resource = execution ? 'job-executions' : 'job-templates'
-        const field = execution ? 'material' : 'name'
         const detail = execution ? 'ExecutionDetail' : 'JobDetail'
+        const getRoute = ({ row }) => rowLocation(this, row, detail)
+        const links = execution
+          ? executionLinkColumns(this.$t, getRoute)
+          : {
+              name: {
+                label: this.$t('Job'),
+                minWidth: '135px',
+                showOverflowTooltip: true,
+                formatter: DetailFormatter,
+                formatterArgs: { can: true, getRoute, getTitle: ({ row }) => row.name || row.id }
+              }
+            }
         cards.push({
           route,
           title,
@@ -106,22 +117,12 @@ export default {
             hasSelection: false,
             hasPagination: false,
             noPaginationSize: 5,
-            columns: [field, 'workspace_id', ...Object.keys(meta), lastColumn],
+            columns: [...Object.keys(links), 'workspace_id', ...Object.keys(meta), lastColumn],
             columnsMeta: {
-              [field]: {
-                label: execution ? this.$t('OpsWorkspace.Execution') : this.$t('Job'),
-                ...(execution ? { width: '112px', fitWidth: true } : { minWidth: '135px' }),
-                showOverflowTooltip: true,
-                formatter: DetailFormatter,
-                formatterArgs: {
-                  can: true,
-                  getRoute: ({ row }) => rowLocation(this, row, detail),
-                  getTitle: ({ row }) => row[field] || row.id
-                }
-              },
+              ...links,
               workspace_id: {
                 ...workspaceColumn(this),
-                ...(execution && { width: '88px' })
+                ...(execution && { width: '80px' })
               },
               ...meta,
               [lastColumn]: {
@@ -131,7 +132,7 @@ export default {
                     : lastColumn === 'last_used'
                       ? this.$t('RecentlyUsed')
                       : this.$t('LatestExecution'),
-                width: execution ? '104px' : '112px',
+                width: execution ? '92px' : '112px',
                 formatter: DateFormatter,
                 formatterArgs: { relative: true }
               },
@@ -220,7 +221,7 @@ export default {
 }
 .overview {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 586px), 1fr));
   gap: 16px;
   > .home-card {
     margin-bottom: 0;

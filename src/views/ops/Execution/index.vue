@@ -31,7 +31,7 @@
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 import { executionQueue, stopExecution } from './queue'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
-import { executionHistoryColumns } from '@/views/ops/Execution/columns'
+import { executionHistoryColumns, executionLinkColumns } from '@/views/ops/Execution/columns'
 import { rowLocation, workspaceColumn } from '@/utils/jms/opsWorkspace'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
@@ -91,12 +91,10 @@ export default {
   },
   data() {
     const joined = Boolean(this.$route.meta.joined)
-    const openExecution = (row) =>
-      this.$router.push(
-        joined
-          ? rowLocation(this, row, 'ExecutionDetail')
-          : { name: 'ExecutionDetail', params: { id: row.id } }
-      )
+    const executionRoute = ({ row }) =>
+      joined
+        ? rowLocation(this, row, 'ExecutionDetail')
+        : { name: 'ExecutionDetail', params: { id: row.id } }
     return {
       joined,
       item: {},
@@ -107,6 +105,7 @@ export default {
         hasSelection: false,
         columnsExclude: [
           ...(joined ? [] : ['workspace_id']),
+          'job_template',
           'summary',
           'parameters',
           'timedelta',
@@ -118,6 +117,7 @@ export default {
         ],
         columnsShow: {
           min: [
+            'job',
             'material',
             ...(joined ? ['workspace_id'] : []),
             'run_options',
@@ -125,6 +125,7 @@ export default {
             'actions'
           ],
           default: [
+            'job',
             'material',
             ...(joined ? ['workspace_id'] : []),
             'run_options',
@@ -138,26 +139,14 @@ export default {
           ]
         },
         columnsMeta: {
-          workspace_id: workspaceColumn(this),
-          material: {
-            width: '144px',
-            fitWidth: true,
-            shrinkToFit: true,
-            showOverflowTooltip: true,
-            formatter: (row) => (
-              <el-link type="primary" underline="never" onClick={() => openExecution(row)}>
-                {row.material || row.id}
-              </el-link>
-            )
-          },
+          workspace_id: { ...workspaceColumn(this), width: '80px' },
+          ...executionLinkColumns(this.$t, executionRoute),
           id: {
             width: '164px',
             formatter: detailFormatter,
             formatterArgs: {
               drawer: !joined,
-              ...(joined && {
-                onClick: ({ row }) => openExecution(row)
-              }),
+              ...(joined && { getRoute: executionRoute }),
               route: 'ExecutionDetail'
             }
           },
@@ -167,13 +156,10 @@ export default {
             minWidth: '150px',
             formatter: (row) => <ExecutionRevisions execution={row} />
           },
-          date_created: { width: '172px' },
+          date_created: { width: '154px' },
           ...executionHistoryColumns(this.$t),
-          job: {
-            formatter: (row) => <span>{row.job?.name || '-'}</span>
-          },
           actions: {
-            width: '96px',
+            width: '76px',
             formatterArgs: {
               hasUpdate: false,
               hasDelete: false,

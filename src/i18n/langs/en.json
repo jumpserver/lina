@@ -5708,7 +5708,6 @@
     "AllWorkspacesHelp": "Your personal workspace and the team workspaces you belong to in this organization. Enter one to work in it; the job console remembers it.",
     "Enter": "Enter",
     "CurrentWorkspace": "Current workspace",
-    "Execution": "Execution",
     "Schedule": "Schedule",
     "MyWorkspaces": "My workspaces",
     "PersonalMembersHelp": "Personal workspaces have no other members. Switch to a team workspace to view its members.",
