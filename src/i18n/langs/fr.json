@@ -5839,7 +5839,7 @@
     "InvalidTags": "Les tags ne peuvent contenir que des lettres, chiffres, traits de soulignement, points et tirets : {tags}",
     "Limit": "Limiter les hôtes",
     "LimitHelp": "Exécuter uniquement sur les hôtes du job dont le nom ou l’adresse correspond, ou sur des groupes cibles ({'@'}web) ; * et ? sont des jokers. Laissez vide pour tous les hôtes.",
-    "LimitSkipped": "Hors de la limite d’hôtes",
+    "OutsideRunScope": "Hors du périmètre de cette exécution",
     "RunWithOptions": "Options pour cette exécution",
     "RunWithOptionsHelp": "Ces options ne s’appliquent qu’à cette exécution. Elles reprennent celles du job.",
     "SkipTags": "Tags à ignorer",

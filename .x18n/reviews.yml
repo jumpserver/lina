@@ -12139,6 +12139,16 @@ sources:
     vi: 1dc09b2b7b7a5c
     zh: 1dc09b2b7b7a5c
     zh_hant: 1dc09b2b7b7a5c
+  OpsRunOptions.OutsideRunScope:
+    es: 1063044316b4bb
+    fr: 1063044316b4bb
+    ja: 1063044316b4bb
+    ko: 1063044316b4bb
+    pt_br: 1063044316b4bb
+    ru: 1063044316b4bb
+    vi: 1063044316b4bb
+    zh: 1063044316b4bb
+    zh_hant: 1063044316b4bb
   OpsRunOptions.RunWithOptions:
     es: 102146ad0bbc03
     fr: 102146ad0bbc03

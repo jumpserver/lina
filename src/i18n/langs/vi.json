@@ -5748,7 +5748,7 @@
     "InvalidTags": "Thẻ chỉ được chứa chữ cái, chữ số, dấu gạch dưới, dấu chấm và dấu gạch ngang: {tags}",
     "Limit": "Giới hạn máy",
     "LimitHelp": "Chỉ chạy trên các máy của tác vụ có tên hoặc địa chỉ khớp, hoặc trên nhóm mục tiêu ({'@'}web); * và ? là ký tự đại diện. Để trống để chạy trên tất cả.",
-    "LimitSkipped": "Ngoài giới hạn máy",
+    "OutsideRunScope": "Ngoài phạm vi lần chạy này",
     "RunWithOptions": "Tùy chọn cho lần chạy này",
     "RunWithOptionsHelp": "Các tùy chọn này chỉ áp dụng cho lần chạy này, mặc định lấy từ tùy chọn của tác vụ.",
     "SkipTags": "Bỏ qua thẻ",

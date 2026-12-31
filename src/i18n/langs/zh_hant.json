@@ -5750,7 +5750,7 @@
     "InvalidTags": "標籤只能包含字母、數字、底線、點和連字號：{tags}",
     "Limit": "限定主機",
     "LimitHelp": "只在名稱或位址相符的作業主機上執行，也可以寫目標分組（{'@'}web），支援 * 和 ? 萬用字元。留空在全部主機上執行。",
-    "LimitSkipped": "限定主機外",
+    "OutsideRunScope": "本次執行範圍外",
     "RunWithOptions": "執行選項",
     "RunWithOptionsHelp": "這些選項只對本次執行生效，預設取自作業的執行選項。",
     "SkipTags": "跳過標籤",

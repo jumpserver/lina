@@ -5771,7 +5771,7 @@
     "InvalidTags": "标签只能包含字母、数字、下划线、点和短横线：{tags}",
     "Limit": "限定主机",
     "LimitHelp": "只在名称或地址匹配的作业主机上运行，也可以写目标分组（{'@'}web），支持 * 和 ? 通配符。留空在全部主机上运行。",
-    "LimitSkipped": "限定主机外",
+    "OutsideRunScope": "本次执行范围外",
     "RunWithOptions": "运行选项",
     "RunWithOptionsHelp": "这些选项只对本次运行生效，默认取自作业的执行选项。",
     "SkipTags": "跳过标签",

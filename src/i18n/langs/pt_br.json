@@ -5746,7 +5746,7 @@
     "InvalidTags": "As tags só podem conter letras, dígitos, sublinhados, pontos e hifens: {tags}",
     "Limit": "Limitar hosts",
     "LimitHelp": "Executar apenas nos hosts do job cujo nome ou endereço corresponda, ou em grupos de destino ({'@'}web); * e ? são curingas. Deixe vazio para todos os hosts.",
-    "LimitSkipped": "Fora do limite de hosts",
+    "OutsideRunScope": "Fora do escopo desta execução",
     "RunWithOptions": "Opções para esta execução",
     "RunWithOptionsHelp": "Estas opções valem apenas para esta execução. Partem das opções do job.",
     "SkipTags": "Ignorar tags",

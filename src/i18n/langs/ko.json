@@ -5748,7 +5748,7 @@
     "InvalidTags": "태그에는 문자, 숫자, 밑줄, 점, 하이픈만 사용할 수 있습니다: {tags}",
     "Limit": "호스트 제한",
     "LimitHelp": "이름 또는 주소가 일치하는 작업 호스트나 대상 그룹({'@'}web)에서만 실행합니다. *와 ?는 와일드카드입니다. 비워 두면 모든 호스트에서 실행합니다.",
-    "LimitSkipped": "호스트 제한 밖",
+    "OutsideRunScope": "이번 실행 범위 밖",
     "RunWithOptions": "이번 실행 옵션",
     "RunWithOptionsHelp": "이 옵션은 이번 실행에만 적용됩니다. 기본값은 작업의 실행 옵션입니다.",
     "SkipTags": "건너뛸 태그",

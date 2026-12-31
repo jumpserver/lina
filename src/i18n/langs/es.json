@@ -5746,7 +5746,7 @@
     "InvalidTags": "Las etiquetas solo pueden contener letras, dígitos, guiones bajos, puntos y guiones: {tags}",
     "Limit": "Limitar hosts",
     "LimitHelp": "Solo ejecutar en los hosts del trabajo cuyo nombre o dirección coincida, o en grupos de destino ({'@'}web); * y ? son comodines. Déjelo vacío para usar todos.",
-    "LimitSkipped": "Fuera del límite de hosts",
+    "OutsideRunScope": "Fuera del alcance de esta ejecución",
     "RunWithOptions": "Opciones para esta ejecución",
     "RunWithOptionsHelp": "Estas opciones solo se aplican a esta ejecución. Parten de las opciones del trabajo.",
     "SkipTags": "Omitir etiquetas",

@@ -5771,7 +5771,7 @@
     "InvalidTags": "Tags may only contain letters, digits, underscores, dots and hyphens: {tags}",
     "Limit": "Limit hosts",
     "LimitHelp": "Only run on the job hosts whose name or address matches, or on target groups ({'@'}web); * and ? are wildcards. Leave empty to run on all hosts.",
-    "LimitSkipped": "Outside the host limit",
+    "OutsideRunScope": "Outside the scope of this run",
     "RunWithOptions": "Options for this run",
     "RunWithOptionsHelp": "These options apply to this run only. They start from the job’s run options.",
     "SkipTags": "Skip tags",

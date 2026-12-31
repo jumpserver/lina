@@ -196,23 +196,16 @@
       </IBox>
       <IBox
         v-if="object.summary?.limit_skipped?.length"
-        :title="`${$t('OpsRunOptions.LimitSkipped')} (${object.summary.limit_skipped.length})`"
+        :title="`${$t('OpsRunOptions.OutsideRunScope')} (${object.summary.limit_skipped.length})`"
         type="info"
       >
-        <el-collapse>
-          <el-collapse-item
-            v-for="(name, index) in object.summary.limit_skipped"
-            :key="index"
-            :name="index"
-            disabled
-          >
-            <template #title>
-              <el-tooltip :content="name" placement="top" class="text-overflow">
-                <span>{{ name }}</span>
-              </el-tooltip>
-            </template>
-          </el-collapse-item>
-        </el-collapse>
+        <div
+          v-for="name in object.summary.limit_skipped"
+          :key="name"
+          style="overflow-wrap: anywhere"
+        >
+          {{ name }}
+        </div>
       </IBox>
     </template>
     <RunConfirmation
