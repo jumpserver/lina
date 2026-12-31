@@ -4,6 +4,7 @@ import test from 'node:test'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { transformSync } from 'esbuild'
 import * as Vue from 'vue'
+import { RouterLink } from 'vue-router'
 import * as library from '../src/views/ops/Library/library.js'
 import * as workspace from '../src/utils/jms/opsWorkspace.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
@@ -273,6 +274,30 @@ test('daily schedules show local clock time and preserve other cron expressions'
   const display = crontab => schedule.scheduleText({ is_periodic: true, crontab }, t)
   assert.equal(display('5 3 * * *'), 'ReportMail.DailyAt 03:05')
   assert.equal(display('0 3 * * 1-5'), '0 3 * * 1-5')
+})
+
+test('a rerun links its short source ID to the full execution in the same workspace', async () => {
+  const { default: view } = await load('Execution/ExecutionDetail/JobExecutionDetail.vue', {
+    vue: Vue, 'vue-router': { RouterLink },
+    '@/layout/components/GenericDetailPage/heading': await load('../../layout/components/GenericDetailPage/heading.js'),
+    '@/utils/jms/opsWorkspace': workspace,
+    '@/utils/jms/resourceRevisions': revisions,
+    '@/utils/jms/runOptions': { runOptionsText: () => '-' }
+  })
+  const id = '9deedb39-d4bd-464c-8c3b-f661ad8b82a0'
+  const vm = {
+    ...view.methods,
+    $t: key => key, $store: { getters: { 'opsWorkspace/workspaces': [] } },
+    object: { id: 'rerun', workspace_id: 'team', retry_of: { id }, retry_scope: { label: 'Failed' } }
+  }
+  const source = () => view.computed.detailFields.call(vm).find(field => field.key === 'OpsExecutionHosts.RetryOf')
+  const [scope, link] = source().formatter.call(vm)
+  assert.equal(scope, 'Failed · ')
+  assert.equal(link.type, RouterLink)
+  assert.equal(link.children.default(), '9deedb39')
+  assert.deepEqual(link.props.to, { name: 'ExecutionDetail', params: { id }, query: { workspace: 'team' } })
+  vm.object.retry_of = null
+  assert.equal(source(), undefined)
 })
 
 test('legacy job history displays schedules instead of a raw JSON diff', async () => {

@@ -224,9 +224,12 @@
 </template>
 
 <script>
+import { h } from 'vue'
+import { RouterLink } from 'vue-router'
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import IBox from '@/components/Common/IBox'
+import { recordIdMeta } from '@/layout/components/GenericDetailPage/heading'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { openTaskPage } from '@/utils/jms'
 import { rowRequest, rowLocation } from '@/utils/jms/opsWorkspace'
@@ -304,8 +307,8 @@ export default {
           key: this.$t('OpsRunOptions.Title'),
           value: runOptionsText(this.object.run_options, this.$t)
         },
-        ...(this.object.retry_of
-          ? [{ key: this.$t('OpsExecutionHosts.RetryOf'), value: this.retryOfText() }]
+        ...(this.object.retry_of?.id
+          ? [{ key: this.$t('OpsExecutionHosts.RetryOf'), formatter: this.formatRetrySource }]
           : []),
         'material',
         'org_name',
@@ -404,12 +407,16 @@ export default {
     openHosts(filter) {
       this.openExecutionHosts?.(filter)
     },
-    retryOfText() {
-      const source = this.object.retry_of || {}
-      const scope = this.object.retry_scope?.label || ''
-      // Same short id as the execution heading.
-      const id = String(source.id || '').slice(0, 8)
-      return scope ? `${scope} · ${id}` : id
+    formatRetrySource() {
+      const { id } = this.object.retry_of
+      const { text, title } = recordIdMeta(id)
+      const scope = this.object.retry_scope?.label
+      const to = rowLocation(
+        this,
+        { id, workspace_id: this.object.workspace_id },
+        'ExecutionDetail'
+      )
+      return [scope ? `${scope} · ` : '', h(RouterLink, { to, title }, () => text)]
     },
     displayValue(value) {
       return formatParameterValue(value, { yes: this.$t('Yes'), no: this.$t('No') })
