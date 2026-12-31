@@ -19,7 +19,7 @@ const scriptA = {
   ]
 }
 
-function setup() {
+function setup(overrides = {}) {
   const sent = []
   const deps = {
     isEqual,
@@ -33,11 +33,13 @@ function setup() {
     createJobTemplate(data) {
       sent.push(data)
       return { task_id: 'task' }
-    }
+    },
+    ...overrides
   }
   const component = new Function(...Object.keys(deps), source)(...Object.values(deps))
   const vm = {
     ...component.methods,
+    requestConfig: { headers: { 'X-JMS-ORG': 'org-a', 'X-JMS-WORKSPACE': 'team-a' } },
     $t: String,
     $tc: String,
     $message: { error: () => {} },
@@ -52,8 +54,56 @@ function setup() {
     writeExecutionOutput() {}
   }
   vm.onSelectAdhoc(scriptA)
-  return { vm, sent, clear: () => component.watch.command.call(vm, '') }
+  return { vm, sent, component, clear: () => component.watch.command.call(vm, '') }
 }
+
+for (const leave of ['deactivated', 'beforeUnmount']) {
+  test(`leaving during command preflight discards late results after ${leave}`, async () => {
+    const { vm, sent, component } = setup()
+    const check = Promise.withResolvers()
+    let signal
+    vm.$axios.post = (_, data, config) => {
+      signal = config.signal
+      return check.promise
+    }
+    vm.start()
+    const run = vm.onSubmitVariable({ token: 'old' })
+    component[leave].call(vm)
+    assert.equal(signal.aborted, true)
+    check.resolve({ runnable: vm.targets.assets.map(id => ({ id, account: 'ops' })), error: [] })
+    await run
+    assert.equal(sent.length, 0)
+    assert.equal(vm.confirmation, null)
+    assert.equal(vm.checking, false)
+    if (leave === 'deactivated') {
+      vm.$axios.post = (_, data) => ({ runnable: data.targets, error: [] })
+      vm.start()
+      await vm.onSubmitVariable({ token: 'new' })
+      assert.deepEqual(sent.map(item => item.parameters), [{ token: 'new' }])
+    }
+  })
+}
+
+test('unmount after submission leaves the command running without reviving the terminal', async () => {
+  const create = Promise.withResolvers()
+  const submitted = Promise.withResolvers()
+  const { vm, component } = setup({
+    createJobTemplate(data, config) {
+      submitted.resolve(config)
+      return create.promise
+    }
+  })
+  vm.start()
+  const run = vm.onSubmitVariable({ token: 'current' })
+  const config = await submitted.promise
+  component.beforeUnmount.call(vm)
+  assert.deepEqual(config, vm.requestConfig)
+  assert.equal(config.signal, undefined)
+  create.resolve({ task_id: 'accepted' })
+  await run
+  assert.equal(vm.currentTaskId, '')
+  assert.equal(vm.executionInfo.status, undefined)
+})
 
 test('a failed parameterized run cannot pass values to another script or a new command', async () => {
   for (const reset of ['switch', 'clear']) {

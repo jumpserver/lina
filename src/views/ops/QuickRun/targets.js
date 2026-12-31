@@ -1,7 +1,18 @@
 import { INVENTORIES_URL } from '../../../utils/jms/targets.js'
+import { rowRequest, workspaceHeaderForRoute } from '../../../utils/jms/opsWorkspace.js'
+import { getRequestOrgId } from '../../../utils/requestOrg.js'
 
-export function loadQuickTargets(axios, inventoryId, module, upload) {
+// A quick run can outlive the page that submitted it, including the upload after job creation.
+export function quickRunConfig(route, getters) {
+  const config = rowRequest(workspaceHeaderForRoute(route, getters['opsWorkspace/currentRef']))
+  const orgId = getRequestOrgId(route, getters.currentOrg?.id)
+  if (orgId) config.headers = { ...config.headers, 'X-JMS-ORG': orgId }
+  return config
+}
+
+export function loadQuickTargets(axios, inventoryId, module, upload, config) {
   return axios.get(INVENTORIES_URL + inventoryId + '/quick-targets/', {
+    ...config,
     params: { module: upload ? 'shell' : module, action: upload ? 'upload' : 'execute' }
   })
 }
@@ -77,7 +88,7 @@ export function accountHints(axios, targets, query, upload) {
 
 // A node can change between selection and submission. Newly discovered hosts
 // require explicit confirmation, even if the total count stayed the same.
-export async function checkTargets(axios, request, inheritedIds) {
+export async function checkTargets(axios, request, inheritedIds, config) {
   const expected = new Set(request.assets)
   if (request.nodes.length) for (const id of inheritedIds) expected.add(id)
   const classified = request.inventoryId
@@ -85,15 +96,20 @@ export async function checkTargets(axios, request, inheritedIds) {
         axios,
         request.inventoryId,
         request.module,
-        request.type === 'upload_file'
+        request.type === 'upload_file',
+        config
       )
     : request.accounts
-      ? await axios.post('/api/v1/ops/quick-targets/', {
-          targets: request.assets.map((id) => ({ id, account: request.accounts.get(id) })),
-          action: request.type === 'upload_file' ? 'upload' : 'execute',
-          module: request.module
-        })
-      : await axios.post('/api/v1/ops/classified-hosts/', request)
+      ? await axios.post(
+          '/api/v1/ops/quick-targets/',
+          {
+            targets: request.assets.map((id) => ({ id, account: request.accounts.get(id) })),
+            action: request.type === 'upload_file' ? 'upload' : 'execute',
+            module: request.module
+          },
+          config
+        )
+      : await axios.post('/api/v1/ops/classified-hosts/', request, config)
   // Keep both the confirmation dialog and execution within the explicitly chosen subset.
   if (request.inventoryId && (request.inventorySubset || request.retry)) {
     // A new dependency cannot be dropped or silently added to a reviewed selection.

@@ -99,6 +99,7 @@
           <component
             :is="mode"
             :targets="targets"
+            :request-config="requestConfig"
             :workspace-perms="perms"
             v-bind="fileOnly ? { runas, runasPolicy } : {}"
             :matching="matching"
@@ -117,7 +118,13 @@ import { Page } from '@/layout/components'
 import SelectJobAssetDialog from '../Adhoc/components/SelectJobAssetDialog.vue'
 import QuickAssetList from './QuickAssetList.vue'
 import SegmentedControl from '@/components/Common/SegmentedControl'
-import { accountHints, checkTargets, inventoryTargets, quickRequest } from './targets'
+import {
+  accountHints,
+  checkTargets,
+  inventoryTargets,
+  quickRequest,
+  quickRunConfig
+} from './targets'
 
 export default {
   name: 'OpsQuickRun',
@@ -134,6 +141,7 @@ export default {
   data() {
     return {
       requested: this.$route.query.tab,
+      requestConfig: quickRunConfig(this.$route, this.$store.getters),
       busy: false,
       matching: false,
       rows: [],
@@ -208,12 +216,8 @@ export default {
     }
   },
   beforeRouteUpdate(to, from) {
-    if (
-      (this.busy || this.matching) &&
-      (to.query.tab !== from.query.tab || to.params.workspaceSlug !== from.params.workspaceSlug)
-    ) {
-      return false
-    }
+    if ((this.busy || this.matching) && to.query.tab !== from.query.tab) return false
+    if (this.matching && to.params.workspaceSlug !== from.params.workspaceSlug) return false
     this.requested = to.query.tab
   },
   activated() {
@@ -260,7 +264,8 @@ export default {
         const { classified, changes } = await checkTargets(
           this.$axios,
           request,
-          this.targets.inheritedIds
+          this.targets.inheritedIds,
+          this.requestConfig
         )
         if (seq !== this.checkId) return
         if (classified.error.length || changes) {

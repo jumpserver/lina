@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
-import { confirmedTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
+import { checkTargets, confirmedTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
 
 const source = await readFile(new URL('../src/views/ops/File/index.vue', import.meta.url), 'utf8')
 const script = parse(source)
@@ -25,7 +25,9 @@ function setup(overrides = {}) {
   const imports = {
     Term: {},
     RunActions: {},
+    checkTargets,
     confirmedTargets,
+    quickRequest,
     IBox: {},
     ConfirmRunAssetsDialog: {},
     store,
@@ -50,6 +52,7 @@ function setup(overrides = {}) {
     ...Object.values(imports)
   )
   const vm = {
+    requestConfig: { headers: { 'X-JMS-ORG': 'org-a', 'X-JMS-WORKSPACE': 'team-a' } },
     $store: store,
     $hasPerm: () => true,
     $t: String,
@@ -73,8 +76,88 @@ function setup(overrides = {}) {
   vm.writeExecutionOutput = () => {
     calls.started = true
   }
-  return { vm, calls }
+  return { vm, calls, component }
 }
+
+for (const leave of ['deactivated', 'beforeUnmount']) {
+  test(`a late file precheck cannot create a job after ${leave}`, async () => {
+    const check = deferred()
+    let preview
+    const creates = []
+    const { vm, calls, component } = setup({
+      createJobTemplate: (data) => creates.push(data),
+      JobUploadFile: async () => ({ task_id: 'unexpected' })
+    })
+    vm.confirmation = null
+    vm.targets = { assets: ['asset'], nodes: [], accounts: new Map([['asset', 'ops']]) }
+    vm.targetCount = 1
+    vm.$axios = {
+      post(url, data, config) {
+        preview = config
+        return check.promise
+      }
+    }
+    const run = vm.execute()
+    assert.deepEqual(preview.headers, vm.requestConfig.headers)
+    assert.equal(preview.signal.aborted, false)
+    component[leave].call(vm)
+    if (leave === 'deactivated') component.activated?.call(vm)
+    assert.equal(preview.signal.aborted, true)
+    check.resolve({ runnable: [{ id: 'asset', account: 'ops' }], error: [] })
+    await run
+    assert.equal(creates.length, 0)
+    assert.equal(calls.started, undefined)
+    assert.equal(vm.confirmation, null)
+    assert.equal(vm.checking, false)
+  })
+}
+
+test('a submitted upload keeps its workspace after unmount without restarting the terminal', async () => {
+  const create = deferred()
+  let creation
+  const { vm, calls, component } = setup({
+    createJobTemplate(data, config) {
+      creation = config
+      return create.promise
+    },
+    async JobUploadFile(form, config) {
+      calls.uploads.push({ form, config })
+      return { task_id: 'task-1' }
+    }
+  })
+  const run = vm.onConfirmRunAsset(['asset'])
+  assert.deepEqual(creation, vm.requestConfig)
+  component.beforeUnmount.call(vm)
+  create.resolve({ id: 'late-job' })
+  await run
+  assert.deepEqual(calls.cancel, [])
+  assert.equal(calls.uploads.length, 1)
+  const { form, config } = calls.uploads[0]
+  assert.equal(form.get('job_id'), 'late-job')
+  assert.deepEqual(config.headers, vm.requestConfig.headers)
+  assert.equal(config.signal.aborted, false)
+  assert.equal(calls.started, undefined)
+  assert.deepEqual(calls.output, [])
+})
+
+test('stopping before unmount cancels the pending job in its original workspace', async () => {
+  const create = deferred()
+  const { vm, calls, component } = setup({
+    createJobTemplate: () => create.promise,
+    async cancelFileUpload(id, config) {
+      calls.cancel.push({ id, config })
+      return { cancelled: true }
+    }
+  })
+  const run = vm.onConfirmRunAsset(['asset'])
+  await vm.stopTransfer()
+  component.beforeUnmount.call(vm)
+  create.resolve({ id: 'late-job' })
+  await run
+  assert.deepEqual(calls.cancel, [{ id: 'late-job', config: vm.requestConfig }])
+  assert.equal(calls.uploads.length, 0)
+  assert.deepEqual(calls.output, [])
+})
 
 test('stop aborts the multipart upload and waits for server confirmation', async () => {
   const cancel = deferred()

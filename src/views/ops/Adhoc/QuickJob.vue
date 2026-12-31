@@ -88,6 +88,7 @@ export default {
   name: 'CommandExecution',
   props: {
     targets: { type: Object, required: true },
+    requestConfig: { type: Object, required: true },
     matching: Boolean,
     workspacePerms: { type: Object, required: true }
   },
@@ -120,6 +121,8 @@ export default {
       loadedScript: null,
       pendingRun: null,
       confirmation: null,
+      preflight: null,
+      disposed: false,
       checking: false,
       stopping: false,
       chdir: '',
@@ -366,7 +369,14 @@ export default {
     this.enableWS()
     this.recoverStatus()
   },
+  deactivated() {
+    this.preflight?.abort()
+    this.pendingRun = null
+    this.confirmation = null
+  },
   beforeUnmount() {
+    this.disposed = true
+    this.preflight?.abort()
     // 离开页面时关闭日志 WebSocket 并停止计时，避免回调访问已销毁的 xterm
     this.currentTaskId = ''
     clearTimeout(this.statusTimer)
@@ -385,8 +395,9 @@ export default {
       this.currentTaskId = taskId
       this.checking = true
       try {
-        const data = await getTaskDetail(taskId)
-        const res = await getJobTemplate(data.job_id)
+        const data = await getTaskDetail(taskId, this.requestConfig)
+        if (taskId !== this.currentTaskId) return
+        const res = await getJobTemplate(data.job_id, this.requestConfig)
         if (taskId !== this.currentTaskId) return
         this.setModule(res.module?.value ?? res.module)
         this.toolbar.fold.timeout.value = res.timeout
@@ -484,7 +495,7 @@ export default {
       const taskId = this.currentTaskId
       if (!taskId) return
       try {
-        const data = await getTaskDetail(taskId)
+        const data = await getTaskDetail(taskId, this.requestConfig)
         if (taskId !== this.currentTaskId) return
         this.statusFailures = 0
         this.executionInfo.status = data.status
@@ -529,7 +540,7 @@ export default {
         }
       }
     },
-    async classify(run) {
+    async classify(run, signal) {
       let { request } = run
       const previous = this.lastRun
       if (
@@ -548,8 +559,11 @@ export default {
 
       // Clearing or replacing the script invalidates an in-flight target check.
       const definitions = this.variableDefinitions
-      const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
-      if (definitions !== this.variableDefinitions) return
+      const result = await checkTargets(this.$axios, request, this.targets.inheritedIds, {
+        ...this.requestConfig,
+        signal
+      })
+      if (signal.aborted || definitions !== this.variableDefinitions) return
       if (result.classified.required_error) {
         this.$message.error(result.classified.required_error)
         return
@@ -609,16 +623,23 @@ export default {
       }
 
       this.checking = true
+      const controller = new AbortController()
+      this.preflight = controller
       try {
-        const ids = confirmedIds || (await this.classify(run))
-        if (!ids?.length) return
+        const ids = confirmedIds || (await this.classify(run, controller.signal))
+        if (controller.signal.aborted || !ids?.length) return
+        this.preflight = null
         // Freeze this execution's targets. Core would otherwise expand the nodes again.
-        const res = await createJobTemplate({
-          ...confirmedTargets(run.request, ids, run.classified),
-          ...run.job,
-          instant: true,
-          is_periodic: false
-        })
+        const res = await createJobTemplate(
+          {
+            ...confirmedTargets(run.request, ids, run.classified),
+            ...run.job,
+            instant: true,
+            is_periodic: false
+          },
+          this.requestConfig
+        )
+        if (this.disposed) return
         this.lastRun = { request: run.request, classified: run.classified, assets: ids }
         this.executionInfo.timeCost = 0
         this.executionInfo.summary = null
@@ -628,8 +649,11 @@ export default {
         this.setCostTimeInterval()
         this.writeExecutionOutput()
       } catch (error) {
-        if (!error.response) this.$message.error(error.message || this.$t('Failed'))
+        if (!this.disposed && !controller.signal.aborted && !error.response) {
+          this.$message.error(error.message || this.$t('Failed'))
+        }
       } finally {
+        this.preflight = null
         this.checking = false
       }
     },
@@ -653,7 +677,7 @@ export default {
       this.stopping = true
       const taskId = this.currentTaskId
       try {
-        await stopJob({ task_id: taskId })
+        await stopJob({ task_id: taskId }, this.requestConfig)
         if (taskId !== this.currentTaskId) return
         this.xterm.write(
           '\x1b[31m' + this.$t('StopLogOutput').replace('currentTaskId', taskId) + '\x1b[0m\r\n'

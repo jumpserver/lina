@@ -742,19 +742,38 @@ test('quick runs use the inventory picker for both actions and keep standalone f
   assert.doesNotMatch(files, /<nav/)
 })
 
+test('quick runs keep the original workspace and organization across navigation', async () => {
+  const quick = await quickRunComponent()
+  const getters = { 'opsWorkspace/currentRef': TEAM, currentOrg: { id: 'org-a' } }
+  const route = { path: '/jobs/w/team/quick', meta: { workspaceRef: TEAM }, query: { oid: 'org-b' } }
+  const { requestConfig } = quick.data.call({ $route: route, $store: { getters } })
+  getters.currentOrg.id = 'org-c'
+  route.meta.workspaceRef = 'personal'
+  assert.deepEqual(requestConfig.headers, { 'X-JMS-ORG': 'org-b', 'X-JMS-WORKSPACE': TEAM })
+  for (const personal of [route, { path: '/workbench/file-transfer' }]) {
+    const config = quickTargets.quickRunConfig(personal, getters)
+    opsWorkspace.applyWorkspaceHeader(config, TEAM)
+    assert.equal(config.workspace, false)
+    assert.equal(config.headers['X-JMS-WORKSPACE'], undefined)
+  }
+})
+
 test('quick run separates manual and inventory selections and keeps coverage in account hints', async () => {
   const quick = await quickRunComponent()
   const vm = {
-    ...quick.data.call({ $route: { query: {} } }),
+    ...quick.data.call({ $route: { query: {} }, $store: store }),
     perms: { quickRun: true }, $hasPerm: perm => perm === 'ops.view_inventory',
     $axios: { post: async () => [{ username: 'ops', total: 2 }] }
   }
   const from = { params: { workspaceSlug: 'personal' }, query: {} }
   const to = { params: { workspaceSlug: 'devops' }, query: {} }
   vm.busy = true
-  assert.equal(quick.beforeRouteUpdate.call(vm, to, from), false)
+  assert.notEqual(quick.beforeRouteUpdate.call(vm, to, from), false)
   assert.equal(quick.beforeRouteUpdate.call(vm, { ...from, query: { tab: 'file' } }, from), false)
   vm.busy = false
+  vm.matching = true
+  assert.equal(quick.beforeRouteUpdate.call(vm, to, from), false)
+  vm.matching = false
   assert.notEqual(quick.beforeRouteUpdate.call(vm, to, from), false)
   assert.equal(quick.computed.canUseInventory.call(vm), true)
   vm.rows = [

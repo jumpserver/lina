@@ -176,6 +176,7 @@ export default {
   name: 'FileTransfer',
   props: {
     targets: { type: Object, required: true },
+    requestConfig: { type: Object, required: true },
     matching: Boolean,
     runas: String,
     runasPolicy: String,
@@ -204,6 +205,8 @@ export default {
       },
       xtermConfig: {},
       checking: false,
+      preflight: null,
+      disposed: false,
       confirmation: null,
       dstPath: '',
       progressLength: 0,
@@ -289,11 +292,21 @@ export default {
   mounted() {
     this.enableWS()
   },
+  deactivated() {
+    this.preflight?.abort()
+    this.confirmation = null
+  },
   beforeUnmount() {
+    this.disposed = true
+    this.preflight?.abort()
     this.currentTaskId = ''
     clearTimeout(this.statusTimer)
     clearInterval(this.executionInfo.cancel)
-    this.ws?.close()
+    if (this.ws) {
+      this.ws.onmessage = null
+      this.ws.onerror = null
+      this.ws.close()
+    }
   },
   methods: {
     setOutputToolbar(element) {
@@ -366,7 +379,7 @@ export default {
     async getTaskStatus() {
       const taskId = this.currentTaskId
       try {
-        const data = await getTaskDetail(taskId)
+        const data = await getTaskDetail(taskId, this.requestConfig)
         if (taskId !== this.currentTaskId || this.stopping || this.transferCancelled) return
         this.executionInfo.status = data.status?.value || data.status
         if (this.executionInfo.status === 'running') {
@@ -478,9 +491,16 @@ export default {
       }
 
       this.checking = true
+      const controller = new AbortController()
+      this.preflight = controller
       try {
         const request = quickRequest(this.targets, this.runas, this.runasPolicy, 'shell', true)
-        const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
+        const result = await checkTargets(this.$axios, request, this.targets.inheritedIds, {
+          ...this.requestConfig,
+          signal: controller.signal
+        })
+        if (controller.signal.aborted) return
+        this.preflight = null
         if (result.classified.required_error) {
           this.$message.error(result.classified.required_error)
           return
@@ -494,12 +514,15 @@ export default {
         } else {
           await this.onConfirmRunAsset(result.assets, { ...result, request })
         }
+      } catch (error) {
+        if (!controller.signal.aborted) throw error
       } finally {
+        this.preflight = null
         this.checking = false
       }
     },
     async onConfirmRunAsset(assets, run = this.confirmation) {
-      if (this.running) return
+      if (!run || this.running || this.disposed) return
       if (assets.length === 0) {
         this.$message.error(this.$tc('RequiredAssetOrNode'))
         return
@@ -527,7 +550,7 @@ export default {
       }
       let controller
       try {
-        const job = await createJobTemplate(data)
+        const job = await createJobTemplate(data, this.requestConfig)
         this.currentJobId = job.id
         if (this.stopping) {
           await this.cancelCurrentTransfer()
@@ -544,9 +567,17 @@ export default {
         controller = new AbortController()
         this.uploadController = controller
         const res = await JobUploadFile(form, {
+          ...this.requestConfig,
           signal: controller.signal,
           onUploadProgress: (e) => {
-            if (!e.total || this.stopping || this.uploadController !== controller) return
+            if (
+              this.disposed ||
+              !e.total ||
+              this.stopping ||
+              this.uploadController !== controller
+            ) {
+              return
+            }
             const percent = Math.floor((e.loaded / e.total) * 100)
             this.progressLength = Math.min(percent, 100)
             this.loadedSize = formatFileSize(e.loaded)
@@ -557,7 +588,7 @@ export default {
             }
           }
         })
-        if (this.stopping || this.uploadController !== controller) return
+        if (this.disposed || this.stopping || this.uploadController !== controller) return
         this.uploadController = null
         this.showProgress = false
         this.executionInfo.status = 'running'
@@ -566,6 +597,7 @@ export default {
         this.setCostTimeInterval()
         this.writeExecutionOutput()
       } catch (error) {
+        if (this.disposed) return
         if (
           !this.currentJobId ||
           (controller === this.uploadController && error.code !== 'ERR_CANCELED' && !this.stopping)
@@ -586,7 +618,8 @@ export default {
     },
     async cancelCurrentTransfer() {
       try {
-        const result = await cancelFileUpload(this.currentJobId)
+        const result = await cancelFileUpload(this.currentJobId, this.requestConfig)
+        if (this.disposed) return
         if (!result.cancelled) {
           this.currentTaskId = result.task_id
           this.execute_stop()

@@ -1,14 +1,16 @@
 import request from '@/utils/request'
 
-export function getTaskDetail(id) {
+export function getTaskDetail(id, config) {
   return request({
+    ...config,
     url: `/api/v1/ops/job-execution/task-detail/${id}/`,
     method: 'get'
   })
 }
 
-export function getJobTemplate(id) {
+export function getJobTemplate(id, config) {
   return request({
+    ...config,
     url: `/api/v1/ops/job-templates/${id}/`,
     method: 'get'
   })
@@ -31,24 +33,27 @@ export function renameFile(playbookId, node) {
   })
 }
 
-export function createJobTemplate(form) {
+export function createJobTemplate(form, config) {
   return request({
+    ...config,
     url: '/api/v1/ops/job-templates/',
     method: 'post',
     data: form
   })
 }
 
-export function stopJob(form) {
+export function stopJob(form, config) {
   return request({
+    ...config,
     url: '/api/v1/ops/job-executions/stop/',
     method: 'post',
     data: form
   })
 }
 
-export function cancelFileUpload(jobId) {
+export function cancelFileUpload(jobId, config) {
   return request({
+    ...config,
     url: '/api/v1/ops/job-templates/cancel-upload/',
     method: 'post',
     data: { job_id: jobId }
@@ -59,9 +64,9 @@ export function JobUploadFile(form, config = {}) {
   return request({
     url: '/api/v1/ops/job-templates/upload/',
     method: 'post',
-    headers: { 'Content-Type': 'multipart/form-data' },
     timeout: 60 * 60 * 1000,
     data: form,
-    ...config
+    ...config,
+    headers: { 'Content-Type': 'multipart/form-data', ...config.headers }
   })
 }
