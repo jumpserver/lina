@@ -12,6 +12,9 @@
     </ListTable>
     <Drawer
       v-if="drawerComponent"
+      ref="pageDrawer"
+      :key="drawerGeneration"
+      v-bind="formHostProps"
       v-model:visible="drawerVisible"
       :action="action"
       :class="[action]"
@@ -21,13 +24,14 @@
       :component-props="mergedDrawerProps"
       :title="drawerTitle"
       class="page-drawer"
+      @form-finished="handleFormFinished"
     />
   </div>
 </template>
 
 <script>
 import ListTable from '../ListTable'
-import Drawer from '@/components/Drawer/index.vue'
+import Drawer from '@/components/Drawer/PageDrawer.vue'
 import drawerPageMixin from '@/components/Drawer/pageMixin'
 import { setUrlParam } from '@/utils/common/index'
 import { eventBus } from '@/utils/vue/eventbus'
@@ -98,6 +102,41 @@ export default {
   methods: {
     onDetail(payload) {
       this.openLocalDetail(payload)
+      const { row, id } = this.drawerContext || {}
+      // A link to a related object must never inherit the source row's actions.
+      if (id && row?.id === id) {
+        this.drawerContext.getRowActions = this.getRowActions
+        this.drawerContext.getListColumn = this.getListColumn
+      }
+    },
+    getListColumn(prop) {
+      const table = this.$refs.ListTable?.$refs.dataTable
+      return table?.totalColumns.find((item) => item.prop === prop)
+    },
+    getRowActions(object) {
+      const list = this.$refs.ListTable
+      const col = this.getListColumn('actions')
+      if (!col?.formatter?.getDetailActions) return null
+      const source = this.drawerContext?.row
+      if (!source || source.id !== object.id) return null
+      // Preserve list-only fields and row identity for callbacks that update the table.
+      // A task may have changed state since this page of the list was fetched.
+      const getDetailRow = col.formatterArgs?.getDetailRow
+      let row = source
+      if (getDetailRow) {
+        row = getDetailRow(source, object)
+        if (!row) return []
+      } else if (typeof object.is_active === 'boolean' && object.is_active !== source.is_active) {
+        row = { ...source, is_active: object.is_active }
+      }
+      return col.formatter.getDetailActions(this, {
+        row,
+        col,
+        inDetail: true,
+        cellValue: row[col.prop],
+        tableData: list.dataTable?.dataTable?.data || [],
+        reload: this.reloadTable
+      })
     },
     onRouteDrawerResourceChange({ path }) {
       if (this.tableActive && path === this.ownerPath) this.reloadTable()

@@ -1,0 +1,656 @@
+import { compileAlternatives, expressionLogic, groupDraft, logicalBlocks } from './logic.js'
+import {
+  canOr,
+  canRepeat,
+  displayOption,
+  fieldSymbol,
+  isChoice,
+  modeFor,
+  multi,
+  operators,
+  validSearchValue
+} from './fields.js'
+import { unquoteValue } from './keywords.js'
+
+// Public entry point for list search. Keep existing consumers of the parser
+// independent of how metadata, keyword batches and local filtering are split.
+export {
+  canOr,
+  canRepeat,
+  conflictKeys,
+  displayOption,
+  fieldKey,
+  fieldKeys,
+  isChoice,
+  keywordField,
+  matchingModes,
+  operators,
+  positiveKey,
+  searchFields,
+  validSearchValue
+} from './fields.js'
+export { keywordBatches, quotedKeyword } from './keywords.js'
+export { filterStaticRows } from './staticRows.js'
+
+// The editor, highlighter and submit path share offsets in the original text.
+function fieldAt(text, start, schema) {
+  const modifier = ['-', '^'].includes(text[start]) ? text[start] : ''
+  const keyStart = start + modifier.length
+  for (const length of schema.keyLengths) {
+    const end = keyStart + length
+    const separator = text[end] === '：' ? ':' : text[end]
+    if (!separator || !':=^'.includes(separator)) continue
+    const field = schema.names.get(text.slice(keyStart, end).toLowerCase())
+    if (!field) continue
+    const negative =
+      modifier === '-' &&
+      !field.exclude &&
+      field.allowExclude !== false &&
+      schema.pairs.get(field.value)
+    const invalid =
+      (modifier === '^' && separator !== ':') ||
+      (modifier === '-' && (!negative || separator === '^'))
+    return {
+      field: negative ? schema.names.get(negative.toLowerCase()) : field,
+      symbol: modifier === '^' ? '^' : separator,
+      keyStart,
+      end,
+      invalid
+    }
+  }
+}
+
+// Negation is independent of the comparison selected for the reverse filter.
+export function fieldSyntax(symbol, excluded = false) {
+  return {
+    prefix: excluded ? '-' : symbol === '^' ? '^' : '',
+    separator: symbol === '=' ? '=' : ':'
+  }
+}
+
+// Only the editor accepts alternative delimiters. Stored searches and request
+// parameters continue to use the existing double-quoted format.
+const quotePairs = { '"': '"', "'": "'", '“': '”', '‘': '’', '＂': '＂', '＇': '＇' }
+
+function apostrophe(text, index) {
+  return (
+    /['’]/u.test(text[index]) &&
+    /\p{L}/u.test(text[index - 1] || '') &&
+    /\p{L}/u.test(text[index + 1] || '')
+  )
+}
+
+function quoteEnd(text, start) {
+  const close = quotePairs[text[start]]
+  for (let i = start + 1; i < text.length; i++) {
+    if (text[i] === '\\') i++
+    else if (text[i] === close && !apostrophe(text, i)) return i
+  }
+  return -1
+}
+
+export function quotedInput(text) {
+  if (!quotePairs[text[0]] || quoteEnd(text, 0) !== text.length - 1) return
+  const close = text.at(-1)
+  return text
+    .slice(1, -1)
+    .replace(/\\(.)/gu, (raw, char) => (char === close || char === '\\' ? char : raw))
+}
+
+export function quoteValue(text, keywordSchema) {
+  // A bare unknown prefix such as "ASDF:" stays editable as originally entered.
+  const looksLikeField = /(?:^|\s)\S+[:：=^]/u.test(text)
+  const needsQuotes =
+    looksLikeField && (!keywordSchema || /\s/u.test(text) || fieldAt(text, 0, keywordSchema))
+  return needsQuotes ||
+    quotePairs[text[0]] ||
+    hasOpenKeywordQuote(text) ||
+    /[,，()（）]|(?:^|\s)(?:AND|OR)(?:\s|$)/i.test(text)
+    ? JSON.stringify(text)
+    : text
+}
+
+// A pasted name and port can also be separated by a space, dash or colon.
+function protocolValue(value) {
+  return value.replace(/^(.+?)\s*(?:[-–—:：/]\s*|\s+)(\d+)$/u, '$1/$2')
+}
+
+export function searchValue(field, text) {
+  const value = quotedInput(text) ?? unquoteValue(text)
+  return field.protocolPairs ? protocolValue(value) : value
+}
+
+export function choiceFor(field, text) {
+  return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
+}
+
+// A lone quote belongs to the search text, including any surrounding syntax.
+// An apostrophe inside a name such as O'Connor is part of the field value.
+export function hasOpenKeywordQuote(text) {
+  const first = text.search(/["'“”‘’＂＇]/u)
+  if (first < 0) return false
+  if (quotePairs[text[first]] && !text.slice(0, first).trim()) return quoteEnd(text, first) < 0
+  return !apostrophe(text, first) && !/["'“”‘’＂＇]/u.test(text.slice(first + 1))
+}
+
+// Whitespace only starts a new clause before a known field or an explicit AND.
+// In particular, commands, URLs, IPv6 addresses and spaces inside text are values.
+export function tokenize(text, schema, { keywordOnly = false } = {}) {
+  const clauses = []
+  const highlights = []
+  const joins = []
+  let current
+  let blocks = 0
+  let block = 0
+  let literalDepth = 0
+  let error
+  function begin(start, field = schema.keyword, symbol = ':', valueStart = start) {
+    const mode = modeFor(field, symbol)
+    current = {
+      start,
+      block,
+      field,
+      // A colon follows the reverse field's own capabilities, not the
+      // positive field's. Exact-only exclusions use "=" even for pasted text.
+      symbol: field.exclude && symbol === ':' && mode === 'exact' ? '=' : symbol,
+      mode,
+      valueStart,
+      terms: [{ start: valueStart }]
+    }
+    clauses.push(current)
+  }
+  function finish(end) {
+    if (!current || current.closeAt != null) return
+    current.end = end
+    const term = current.terms.at(-1)
+    term.end = end
+    const raw = text.slice(term.start, end)
+    term.text = raw.trim()
+    term.textStart = term.start + raw.length - raw.trimStart().length
+    if (term.text) {
+      const start = term.textStart
+      highlights.push({ start, end: start + term.text.length, type: 'value' })
+    }
+  }
+  function addJoin(start, end, value) {
+    joins.push({ start, end, value, block, implicit: start === end })
+    if (start !== end) highlights.push({ start, end, type: 'join' })
+  }
+  function separate(pos) {
+    if (!current) return
+    const term = current.terms.at(-1)
+    if (current.closeAt == null && !text.slice(term.start, pos).trim()) {
+      if (current.terms.length > 1) {
+        if (!term.or) error ||= 'SearchUnsupportedOr'
+        current.terms.pop()
+        return
+      }
+      if (current.start === current.valueStart) return clauses.pop().openAt
+    }
+    finish(pos)
+    addJoin(pos, pos, 'AND')
+  }
+  const joinPattern = /(AND|OR|ALL)(?=\s|$|[)）])/iy
+  let pos = keywordOnly ? text.length : 0
+  while (pos < text.length) {
+    const char = text[pos]
+    const opening = char === '(' || char === '（'
+    const closing = char === ')' || char === '）'
+    if (block && closing && !literalDepth) {
+      finish(pos)
+      current.closeAt = pos
+      highlights.push({ start: pos, end: pos + 1, type: 'operator' })
+      block = 0
+      pos++
+      continue
+    }
+    const boundary = !pos || /\s/.test(text[pos - 1]) || current?.openAt === pos - 1
+    if (boundary && !/\s/.test(char)) {
+      joinPattern.lastIndex = pos
+      // A colon is ordinary text unless this list advertises the field or its label.
+      const key = fieldAt(text, pos, schema)
+      let join = current && joinPattern.exec(text)
+      // "all" is a shorthand for OR only after a complete, repeatable
+      // choice. It remains ordinary text in keywords and free-form values.
+      if (join && join[1].toUpperCase() === 'ALL') {
+        const value = text.slice(current.terms.at(-1).start, pos).trim()
+        if (!canOr(current.field, current.mode) || !choiceFor(current.field, value)) join = null
+      }
+      if (key) {
+        const openAt = separate(pos)
+        if (key.invalid) error ||= 'SearchInvalidExpression'
+        if (key.keyStart > pos) highlights.push({ start: pos, end: key.keyStart, type: 'operator' })
+        highlights.push({ start: key.keyStart, end: key.end, type: 'key' })
+        highlights.push({ start: key.end, end: key.end + 1, type: 'operator' })
+        begin(pos, key.field, key.symbol, key.end + 1)
+        if (openAt != null) current.openAt = openAt
+        pos = key.end + 1
+        continue
+      }
+      if (opening) {
+        const next = pos + 1 + text.slice(pos + 1).match(/^\s*/u)[0].length
+        const pending = joins.at(-1)
+        const afterJoin = pending && !text.slice(pending.end, pos).trim()
+        // A quoted value and a recognized field label can contain literal parentheses.
+        if (
+          afterJoin ||
+          fieldAt(text, next, schema) ||
+          ((!current || !text.slice(0, pos).trim()) &&
+            (/[()（）]/.test(text[next] || '') || /[)）]\s+(AND|OR)\s+/i.test(text)))
+        ) {
+          if (block) {
+            error = 'SearchNestedGroup'
+          } else {
+            separate(pos)
+            block = ++blocks
+            const previous = clauses.at(-1)
+            const inherited =
+              afterJoin &&
+              pending.value === 'OR' &&
+              previous &&
+              canOr(previous.field, previous.mode)
+            begin(
+              pos + 1,
+              inherited ? previous.field : schema.keyword,
+              inherited ? previous.symbol : ':'
+            )
+            current.openAt = pos
+            if (inherited) {
+              current.inherited = true
+              current.terms[0].or = true
+            }
+            highlights.push({ start: pos, end: pos + 1, type: 'operator' })
+            pos++
+            continue
+          }
+        }
+      }
+      if (join && current) {
+        const previous = current
+        finish(pos)
+        const end = joinPattern.lastIndex
+        const value = join[1].toUpperCase() === 'AND' ? 'AND' : 'OR'
+        addJoin(pos, end, value)
+        // A quoted keyword needs its own filter_or entry. Joining it with
+        // a pipe would split the literal phrase into separate search words.
+        const phrase =
+          previous.field === schema.keyword &&
+          previous.field.allowOr &&
+          (quotedInput(previous.terms.at(-1).text) != null ||
+            quotePairs[text.slice(end).trimStart()[0]])
+        if (value === 'OR' && previous.closeAt == null && !phrase) {
+          previous.terms.push({ start: end, or: true })
+        } else if (value === 'OR' && canOr(previous.field, previous.mode)) {
+          begin(end, previous.field, previous.symbol)
+          current.inherited = true
+          current.terms[0].or = true
+        } else begin(end)
+        pos = end
+        continue
+      }
+    }
+    if (current?.closeAt != null && !/\s/u.test(char)) error ||= 'SearchInvalidExpression'
+    if (block && opening) {
+      error = 'SearchNestedGroup'
+      literalDepth++
+    }
+    if (block && closing) literalDepth--
+    if (!current) begin(pos)
+    if (char === ',' || char === '，') {
+      finish(pos)
+      highlights.push({ start: pos, end: pos + 1, type: 'join' })
+      current.terms.push({ start: pos + 1 })
+    } else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
+      const end = quoteEnd(text, pos)
+      if (end < 0) {
+        error ||= 'SearchInvalidExpression'
+        break
+      }
+      pos = end
+    }
+    pos++
+  }
+  if (!current) begin(0)
+  finish(text.length)
+  return {
+    clauses,
+    highlights,
+    joins,
+    blocks,
+    error: error || (block ? 'SearchInvalidExpression' : null)
+  }
+}
+
+// Stored searches predate some of the validation in the editor. Check the
+// entire submission as a unit, including values such as false and zero.
+export function validSearchConditions(conditions, fields) {
+  return (
+    Array.isArray(conditions) &&
+    conditions.length > 0 &&
+    conditions.every((tag) => {
+      if (!tag || typeof tag.key !== 'string' || !tag.key.trim()) return false
+      const field = fields?.get(tag.key)
+      if (tag.key === 'search' && field && !operators(field).length) return false
+      if (tag.literal) {
+        return tag.key === 'search' && typeof tag.value === 'string' && !!tag.value.trim()
+      }
+      if (fields && !field && tag.key !== 'search' && !tag.node) return false
+      const display = displayOption(field, tag)
+      if (fields && tag.displayName && display?.name !== tag.displayName) return false
+      if (fields && tag.scopeValue != null) {
+        const scope = field?.scope
+        if (!scope?.choices.some((item) => item.value === String(tag.scopeValue))) return false
+        if (scope.when != null && scope.when !== String(tag.value).toLowerCase()) return false
+      }
+      if (
+        field &&
+        tag.operator &&
+        !(display?.operators || operators(field)).includes(tag.operator)
+      ) {
+        return false
+      }
+      if (fields && tag.orGroup && !field?.allowOr) return false
+      if (
+        tag.logic &&
+        (!Number.isInteger(tag.logic.block) ||
+          !['AND', 'OR'].includes(tag.logic.inner) ||
+          !['AND', 'OR'].includes(tag.logic.outer))
+      ) {
+        return false
+      }
+      const values = typeof tag.value === 'string' ? tag.value.split(/[,，]/) : [tag.value]
+      if (field?.multiple === false && values.length > 1) return false
+      return values.every(
+        (value) =>
+          validSearchValue(display || field, value) &&
+          (!field?.children?.length ||
+            field.children.some((item) => String(item.value) === String(value)))
+      )
+    }) &&
+    !validateAlternatives(conditions, fields)
+  )
+}
+
+function validateAlternatives(conditions, fields) {
+  const { error, members } = compileAlternatives(conditions)
+  if (error) return error
+  if (fields) {
+    for (const tag of members) {
+      if (!fields.get(tag.key)?.allowOr) return 'SearchUnsupportedOr'
+    }
+  }
+}
+
+export function parseExpression(text, schema) {
+  const literal = hasOpenKeywordQuote(text) ? text : quotedInput(text.trim())
+  if (literal != null) {
+    if (!literal.trim()) return { error: 'SearchInvalidExpression' }
+    if (!operators(schema.keyword).length) return { error: 'SearchUnknownField' }
+    return {
+      conditions: [{ key: 'search', operator: 'icontains_any', value: literal, literal: true }]
+    }
+  }
+  let tokens = tokenize(text, schema)
+  const grouped = groupDraft(text, tokens)
+  if (grouped.text !== text) tokens = tokenize(grouped.text, schema)
+  if (tokens.error) return { error: tokens.error }
+  const { logic, error } = expressionLogic(tokens)
+  if (error) return { error }
+  const conditions = []
+  for (const [index, { field, terms, mode, symbol }] of tokens.clauses.entries()) {
+    const key = field.value
+    if (key === 'search' && !operators(field).length) return { error: 'SearchUnknownField' }
+    if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
+    const phrase = key === 'search' && terms.length === 1 && quotedInput(terms[0].text) != null
+    const values = []
+    for (const term of terms) {
+      const raw = searchValue(field, term.text)
+      if (!raw.trim() || (key === 'search' && ['-', '^'].includes(term.text))) {
+        return { error: 'SearchInvalidExpression', field }
+      }
+      const choice = choiceFor(field, term.text)
+      if (isChoice(field) && !choice) {
+        return { error: 'SearchInvalidChoice', field, value: term.text }
+      }
+      // Suggestions whose names are already wire values preserve typed casing.
+      const sameName =
+        field.catalogue?.namesOnly && raw.toLowerCase() === String(choice?.value).toLowerCase()
+      const value = sameName ? raw : String(choice?.value ?? raw)
+      if (!validSearchValue(field, value)) {
+        return {
+          error: field.type === 'uuid' ? 'SearchInvalidUUID' : 'SearchInvalidExpression',
+          field
+        }
+      }
+      if (!phrase && /[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
+      if (!values.includes(value)) values.push(value)
+    }
+    if (values.length > 1 && !canOr(field, mode)) return { error: 'SearchUnsupportedOr', field }
+    const supported = operators(field)
+    const operator =
+      values.length > 1 || !supported.includes(mode)
+        ? mode === 'icontains' && !supported.includes('icontains_any')
+          ? 'icontains_all'
+          : multi[mode]
+        : mode
+    if (!operator || !supported.includes(operator)) {
+      return { error: 'SearchInvalidExpression', field }
+    }
+    if (
+      conditions.some(
+        (item) =>
+          item.key === key &&
+          logic[index].inner !== 'OR' &&
+          item.logic?.inner !== 'OR' &&
+          (logic[index].outer !== 'OR' || item.logic?.block === logic[index].block) &&
+          !canRepeat(field, mode) &&
+          !canRepeat(field, item.operator === 'in' ? 'exact' : item.operator)
+      )
+    ) {
+      return { error: 'SearchUnsupportedAnd', field }
+    }
+    conditions.push({
+      key,
+      value: values.join(','),
+      operator,
+      ...(phrase && { literal: true }),
+      ...(field.exclude && schema.pairs.has(key) && { excluded: true }),
+      ...((tokens.blocks || (logic[index].inner === 'OR' && tokens.clauses.length > 1)) && {
+        logic: logic[index]
+      }),
+      ...(field.displayName && { displayName: field.displayName })
+    })
+  }
+  // Keep the existing multi-value lookup for a single field. Remember whether
+  // the user explicitly chose the field again, independently of the wire format.
+  const first = tokens.clauses[0]
+  if (
+    tokens.clauses.length > 1 &&
+    tokens.joins.every((join) => join.value === 'OR') &&
+    !conditions.some((condition) => condition.literal) &&
+    canOr(first.field, first.mode) &&
+    tokens.clauses.every(({ field, mode }) => field === first.field && mode === first.mode)
+  ) {
+    const values = [...new Set(conditions.flatMap((tag) => tag.value.split(',')))]
+    const combined = { ...conditions[0], value: values.join(','), operator: multi[first.mode] }
+    if (tokens.clauses.slice(1).some((clause) => !clause.inherited)) combined.repeatField = true
+    delete combined.logic
+    return { conditions: [combined] }
+  }
+  const unsupported = validateAlternatives(conditions, schema.names)
+  return unsupported ? { error: unsupported } : { conditions }
+}
+
+// A displayed value can contain an operator or a literal AND. Use the original
+// conditions for highlighting, never parse the translated label as a query.
+export const matchIcons = {
+  icontains: 'search-contains',
+  startswith: 'search-prefix',
+  exact: 'search-exact',
+  excludeExact: 'search-exclude-exact',
+  excludeContains: 'search-exclude-contains'
+}
+
+export function labelParts(text, match = 'exact') {
+  const boundary = text.indexOf(': ')
+  if (boundary < 0) return [{ type: 'value', text }]
+  return [
+    { type: 'key', text: text.slice(0, boundary) },
+    { type: 'operator', text: ': ', match },
+    { type: 'value', text: text.slice(boundary + 2) }
+  ]
+}
+
+function valueLabels(valueLabel) {
+  if (Array.isArray(valueLabel)) return valueLabel
+  return typeof valueLabel === 'string' && valueLabel ? valueLabel.split(',') : []
+}
+
+function displayValues({ value, valueLabel, literal }) {
+  if (literal) return [value]
+  const labels = valueLabels(valueLabel)
+  return labels.length && labels.every(Boolean) ? labels : String(value).split(',')
+}
+
+function conditionParts(condition, display, schema, single) {
+  const parts = []
+  const { key, label, value, valueLabel, operator, choice, treeText, displayName, excluded } =
+    condition
+  if (condition.literal) {
+    return [{ type: 'value', text: display ? value : JSON.stringify(value) }]
+  }
+  if (display && treeText) {
+    return labelParts(treeText)
+  }
+  const variant =
+    displayName &&
+    schema?.fields.find((item) => item.value === key && item.displayName === displayName)
+  const name = (display ? label : variant?.label || schema?.labels.get(key)) || key
+  const labels = valueLabels(valueLabel)
+  const negative =
+    (display && excluded) || (schema?.pairs.has(key) && schema.byKey.get(key)?.exclude)
+  if (display && !negative && choice && labels.length === 1 && labels[0] === name) {
+    return [{ type: 'value', text: name }]
+  }
+  const { prefix, separator: tail } = fieldSyntax(
+    fieldSymbol(key, operator, choice && !negative),
+    negative
+  )
+  const separator = display ? (tail === ':' ? ': ' : ' = ') : tail
+  const match =
+    operator === 'startswith'
+      ? 'startswith'
+      : ['in', 'exact'].includes(operator)
+        ? 'exact'
+        : 'icontains'
+  const repeat = operator === 'icontains_all'
+  const values = display ? displayValues(condition) : String(value).split(',')
+  const choiceLabels = (variant || schema?.names.get(key.toLowerCase()))?.choiceNames?.labels
+  const comma = !single && condition.logic?.inner !== 'OR'
+  const join = repeat ? ' AND ' : comma ? ',' : ' OR '
+  for (const [index, item] of values.entries()) {
+    if (index) parts.push({ type: 'join', text: join })
+    if (key !== 'search' && (!index || repeat || condition.repeatField)) {
+      if (prefix) parts.push({ type: 'operator', text: prefix, modifier: true })
+      parts.push(
+        { type: 'key', text: name },
+        { type: 'operator', text: separator, match, ...(negative && { excluded: true }) }
+      )
+    }
+    const text = choiceLabels?.get(item) ?? item
+    parts.push({
+      type: 'value',
+      text: display ? text : quoteValue(text, key === 'search' ? schema : undefined)
+    })
+  }
+  return parts
+}
+
+function groupParts(conditions, render, translate = (join) => join) {
+  const parts = []
+  const blocks = logicalBlocks(conditions)
+  const join = (op) => parts.push({ type: 'join', text: ' ' + translate(op) + ' ' })
+  for (const [index, { tags, outer, inner }] of blocks.entries()) {
+    const wrap =
+      blocks.length > 1 &&
+      inner !== outer &&
+      (tags.length > 1 || tags.some((tag) => inner === 'OR' && String(tag.value).includes(',')))
+    if (index) join(outer)
+    if (wrap) parts.push({ type: 'operator', text: '(' })
+    for (const [at, condition] of tags.entries()) {
+      if (at) join(inner)
+      parts.push(...render(condition, at ? inner : index ? outer : undefined))
+    }
+    if (wrap) parts.push({ type: 'operator', text: ')' })
+  }
+  return parts
+}
+
+export function expressionParts(conditions, display = false, schema) {
+  return groupParts(conditions, (condition, join) => {
+    const parts = conditionParts(condition, display, schema, conditions.length === 1)
+    // After OR a bare value would inherit the previous field when edited.
+    if (!display && join === 'OR' && condition.key === 'search') {
+      parts.unshift({ type: 'key', text: 'search' }, { type: 'operator', text: ':' })
+    }
+    return parts
+  })
+}
+
+// Editing and copying use the raw prefix. Summaries store the match once,
+// and ConditionText places the modifier and separator around the field name.
+export function appliedParts(condition) {
+  if (condition.alternatives) {
+    return condition.alternatives.flatMap((item, index) => [
+      ...(index ? [{ type: 'join', text: ' OR ' }] : []),
+      ...labelParts(item.text, 'icontains')
+    ])
+  }
+  const parts = condition.conditions
+    ? expressionParts(condition.conditions, true)
+    : labelParts(
+        condition.text,
+        condition.source === 'date' || condition.source === 'label' || condition.snapshot?.label
+          ? 'icontains'
+          : 'exact'
+      )
+  return parts.filter((part) => !part.modifier)
+}
+
+// Explain the actual lookup rather than replacing punctuation in the displayed
+// text. Names, paths and values can themselves contain '-', ':' or '='.
+function describeCondition(condition, t, keywordFields) {
+  if (condition.treeTitle) return condition.treeTitle
+  const { key, label, operator, excluded } = condition
+  const separator = operator === 'icontains_all' ? t('SearchHintAnd') : t('Or')
+  const values = displayValues(condition)
+  function describe(value) {
+    if (key === 'search') {
+      return keywordFields ? t('SearchHintContains', { field: keywordFields, value }) : value
+    }
+    const params = { field: label || key, value }
+    if (excluded) return t('SearchHintExclude', params)
+    if (operator === 'startswith') return t('SearchHintStartsWith', params)
+    if (operator === 'exact' || operator === 'in') return t('SearchHintEquals', params)
+    return t('SearchHintContains', params)
+  }
+  return condition.repeatField || key === 'search'
+    ? values.map(describe).join(' ' + separator + ' ')
+    : describe(values.join(' ' + separator + ' '))
+}
+
+export function describeExpression(conditions, t, keywordFields) {
+  return groupParts(
+    conditions,
+    (condition) => [{ type: 'text', text: describeCondition(condition, t, keywordFields) }],
+    (op) => (op === 'OR' ? t('Or') : t('SearchHintAnd'))
+  )
+    .map(({ text }) => text)
+    .join('')
+}
+
+export function formatExpression(conditions, display = false, schema) {
+  return expressionParts(conditions, display, schema)
+    .map((part) => part.text)
+    .join('')
+}

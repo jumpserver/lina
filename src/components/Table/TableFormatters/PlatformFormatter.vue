@@ -1,7 +1,7 @@
 <template>
   <span class="platform-td">
     <span class="icon-zone">
-      <img :src="icon" alt="" class="asset-icon" @error="fallbackPlatformIcon" />
+      <PlatformIcon :src="icon" class="asset-icon" />
     </span>
     <span class="platform-name">{{ value.name }}</span>
   </span>
@@ -9,7 +9,7 @@
 
 <script>
 import BaseFormatter from './base.vue'
-import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
+import { loadPlatformIcon } from '@/utils/jms/index'
 import * as _ from 'lodash-es'
 
 export default {
@@ -45,8 +45,7 @@ export default {
         return _.get(this.row, this.formatterArgs.platformAttr)
       }
     }
-  },
-  methods: { fallbackPlatformIcon }
+  }
 }
 </script>
 
@@ -58,8 +57,8 @@ export default {
   gap: 0.5rem;
 
   .icon-zone {
-    width: 20px;
-    height: 1.5em;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
 
     .asset-icon {

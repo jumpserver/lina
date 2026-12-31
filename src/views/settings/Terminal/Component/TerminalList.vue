@@ -140,14 +140,7 @@ export default {
               diskNormal: 80,
               diskHigh: 99
             }),
-            formatterArgs: {
-              classChoices: {
-                offline: 'fa fa-chain-broken text-danger',
-                critical: 'fa fa-bolt text-warning',
-                high: 'fa fa-exclamation-triangle text-info',
-                normal: 'fa fa-check text-primary'
-              }
-            }
+            formatterArgs: { statusLabel: true }
           },
           remote_addr: {
             sortable: 'custom'

@@ -12,6 +12,7 @@
 <script>
 import { createSourceIdCache } from '@/api/common'
 import { getErrorResponseMsg } from '@/utils/common/index'
+import { bulkActionMenuProps, prepareActionMenu } from '../../actionMenu'
 import { cleanActions } from './utils'
 
 import DataActions from '@/components/Common/DataActions/index.vue'
@@ -19,6 +20,14 @@ import * as _ from 'lodash-es'
 
 const defaultTrue = { type: [Boolean, Function, String], default: true }
 const defaultFalse = { type: [Boolean, Function, String], default: false }
+
+function withToolbarMenu(action) {
+  return {
+    ...bulkActionMenuProps,
+    ...action,
+    popperClass: ['table-bulk-action-dropdown', action.popperClass].filter(Boolean).join(' ')
+  }
+}
 
 export default {
   name: 'LeftSide',
@@ -180,7 +189,10 @@ export default {
       const extras = this.compactActions
         ? this.extraActions.map((action) => ({ iconOnly: true, ...action }))
         : this.extraActions
-      const actions = [...this.defaultActions, ...extras]
+      // Element Plus anchors a split menu to the caret, so bottom-start follows its divider.
+      const actions = [...this.defaultActions, ...extras].map((action) =>
+        action?.split ? withToolbarMenu(action) : action
+      )
       return cleanActions(actions, true, {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
@@ -192,7 +204,7 @@ export default {
       }
       const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
       const title = this.moreActionsTitle || this.$t('MoreActions')
-      return {
+      return withToolbarMenu({
         name: 'moreActions',
         title: this.compactActions ? '' : title,
         icon: this.compactActions ? 'action-more' : '',
@@ -200,12 +212,13 @@ export default {
         dropdownTitle: this.hasSelectedRows
           ? this.$t('BatchProcessing', { number: this.selectedRows.length })
           : '',
+        prepareDropdown: prepareActionMenu,
         dropdown: cleanActions(actions, true, {
           selectedRows: this.selectedRows,
           reloadTable: this.reloadTable
         }),
         type: this.moreActionsType
-      }
+      })
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0

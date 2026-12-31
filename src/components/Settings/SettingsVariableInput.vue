@@ -33,15 +33,13 @@
         :max-visible-rows="4"
       >
         <template #cell-name="{ value: name }">
-          <button
-            type="button"
+          <CopyButton
             class="settings-variable-input__copy"
-            :title="$t('ClickCopy')"
-            :aria-label="`${$t('ClickCopy')}: ${formatVariable(name)}`"
-            @click="copyVariable(name)"
+            :label="formatVariable(name)"
+            :value="formatVariable(name)"
           >
             {{ formatVariable(name) }}
-          </button>
+          </CopyButton>
         </template>
       </SettingsList>
     </div>
@@ -53,7 +51,6 @@ import { useId } from 'vue'
 import SettingsInput from './SettingsInput.vue'
 import SettingsList from './SettingsList.vue'
 import SettingsExpandIcon from './SettingsExpandIcon.vue'
-import { copy } from '@/utils/common/index'
 
 export default {
   name: 'SettingsVariableInput',
@@ -89,9 +86,6 @@ export default {
   methods: {
     formatVariable(name) {
       return '${' + name + '}'
-    },
-    copyVariable(name) {
-      copy(this.formatVariable(name))
     }
   }
 }
@@ -146,6 +140,7 @@ export default {
 
 .settings-variable-input__copy {
   position: static;
+  flex-direction: row-reverse;
 }
 
 .settings-variable-input__copy::after {

@@ -5,8 +5,6 @@
 </template>
 
 <script>
-// eslint-disable-next-line no-unused-vars
-import * as echarts from 'echarts'
 import { mix } from '@/utils/theme/color'
 import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
@@ -128,12 +126,13 @@ export default {
             barWidth: '20%',
             borderWidth: 0,
             itemStyle: {
-              color: new echarts.graphic.LinearGradient(
-                0,
-                0,
-                0,
-                1,
-                [
+              color: {
+                type: 'linear',
+                x: 0,
+                y: 0,
+                x2: 0,
+                y2: 1,
+                colorStops: [
                   {
                     offset: 0,
                     color: TwoLevelColor
@@ -143,8 +142,8 @@ export default {
                     color: ThreeLevelColor
                   }
                 ],
-                false
-              )
+                global: false
+              }
             },
             label: {
               show: false

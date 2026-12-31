@@ -5,6 +5,7 @@
 </template>
 
 <script lang="jsx">
+import StatusLabel from '@/components/Table/TableFormatters/StatusLabel.vue'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 export default {
@@ -79,6 +80,8 @@ export default {
             }
           },
           status: {
+            quickFilter: true,
+            formatterArgs: { statusLabel: true },
             width: '100px',
             label: vm.$t('Status'),
             formatter: (row) => {
@@ -87,8 +90,9 @@ export default {
                 ready: 'Ready',
                 processing: 'Processing'
               }
-              if (statusMap[row.meta.status]) {
-                return <span>{vm.$t(statusMap[row.meta.status])}</span>
+              const status = row.meta?.status
+              if (statusMap[status]) {
+                return <StatusLabel status={status}>{vm.$t(statusMap[status])}</StatusLabel>
               }
               return <span>–</span>
             }

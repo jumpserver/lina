@@ -36,6 +36,7 @@ import {
   Upload,
   Warning
 } from '@element-plus/icons-vue'
+import CheckIcon from './CheckIcon.vue'
 import Search from './SearchIcon.vue'
 
 export const legacyIconComponents = {
@@ -45,7 +46,7 @@ export const legacyIconComponents = {
   'el-icon-arrow-up': ArrowUp,
   'el-icon-back': Back,
   'el-icon-bell': Bell,
-  'el-icon-check': Check,
+  'el-icon-check': CheckIcon,
   'el-icon-circle-check': CircleCheck,
   'el-icon-circle-close': CircleClose,
   'el-icon-close': Close,

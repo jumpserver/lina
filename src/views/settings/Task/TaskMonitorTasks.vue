@@ -6,9 +6,11 @@
 </template>
 
 <script>
+import { formatDurationColumn } from '@/utils/common/duration'
 import { h } from 'vue'
 import ListTable from '@/components/Table/ListTable/index.vue'
-import { TagChoicesFormatter } from '@/components/Table/TableFormatters'
+import CellActions from '@/components/Table/CellActions.vue'
+import { taskStatusFormatterMeta } from '@/components/const'
 import { openTaskPage } from '@/utils/jms'
 
 export default {
@@ -28,6 +30,7 @@ export default {
           'kwargs',
           'date_start',
           'date_finished',
+          'time_cost',
           'actions'
         ],
         columnsShow: {
@@ -42,23 +45,13 @@ export default {
           uuid: {
             label: this.$t('TaskID'),
             width: '310px',
-            formatter: (row) => h('span', row.id)
+            formatter: (row) => h(CellActions, { copy: !!row.id, value: row.id })
           },
+          time_cost: { minWidth: '135px', formatter: formatDurationColumn },
           state: {
             label: this.$t('State'),
-            width: '125px',
-            formatter: TagChoicesFormatter,
-            formatterArgs: {
-              getTagType: ({ cellValue }) =>
-                ({
-                  SUCCESS: 'success',
-                  FAILURE: 'danger',
-                  RETRY: 'warning',
-                  REVOKED: 'warning',
-                  RUNNING: 'primary',
-                  STARTED: 'primary'
-                })[cellValue] || 'info'
-            }
+            ...taskStatusFormatterMeta,
+            minWidth: '180px'
           },
           args: {
             label: this.$t('TaskMonitorArgs'),
@@ -81,7 +74,7 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  name: 'detail',
+                  name: 'log',
                   title: this.$t('Log'),
                   callback: ({ row }) => openTaskPage(row.id)
                 }

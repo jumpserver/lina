@@ -20,7 +20,7 @@
           <el-button
             link
             :aria-label="$t('Refresh')"
-            :title="$t('Refresh')"
+            v-button-tooltip="$t('Refresh')"
             :disabled="!detail || detail.loading"
             @click="detail.reload()"
           >
@@ -119,6 +119,7 @@ export default {
           label: this.$t(label),
           minWidth: type === 'passkeys' ? '110px' : '130px',
           formatter: markRaw(CredentialCount),
+          className: type === 'private_token' ? undefined : 'amount-link-column',
           formatterArgs: {
             existsOnly: type === 'private_token',
             onClick: ({ row }) => this.openDetails(row, type)

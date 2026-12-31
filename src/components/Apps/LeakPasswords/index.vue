@@ -60,7 +60,7 @@
         <el-button
           class="settings-list__icon-button"
           :disabled="!canManage || busy || hasDraft"
-          :title="$t('Import')"
+          v-button-tooltip="$t('Import')"
           :aria-label="$t('Import')"
           @click="importVisible = true"
         >
@@ -69,7 +69,7 @@
         <el-button
           class="settings-list__icon-button"
           :disabled="!canManage || busy || hasDraft"
-          :title="$t('Export')"
+          v-button-tooltip="$t('Export')"
           :aria-label="$t('Export')"
           @click="openExport"
         >
@@ -124,19 +124,17 @@
           </template>
           <template v-else>
             <el-button
-              class="settings-list__row-icon"
-              text
-              :title="$t('Edit')"
+              class="table-action-btn is-lead-action"
+              v-button-tooltip="$t('Edit')"
               :aria-label="$t('Edit')"
               :disabled="!canManage || pending"
               @click="startEdit(item)"
             >
-              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
+              <template #icon><svg-icon icon-class="action-edit" /></template>
             </el-button>
             <el-button
-              class="settings-list__row-icon settings-list__row-icon--danger weak-passwords__remove"
-              text
-              :title="$t('Remove')"
+              class="table-action-btn"
+              v-button-tooltip="$t('Remove')"
               :aria-label="$t('Remove')"
               :disabled="!canManage || (pending && !pendingIds.includes(item.id))"
               :loading="pendingIds.includes(item.id)"
@@ -556,6 +554,7 @@ export default {
 <style lang="scss" scoped>
 .weak-passwords__row-actions {
   display: flex;
+  justify-content: center;
   gap: 6px;
 }
 .weak-passwords__value {

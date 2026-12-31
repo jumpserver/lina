@@ -15,9 +15,14 @@
         {{ item.url }}: <b>{{ item.count }}</b>
       </el-tag>
     </div>
-    <el-icon class="sql-query-tip__close" :title="$t('Close')" @click="handleClose">
-      <Close />
-    </el-icon>
+    <button
+      type="button"
+      class="sql-query-tip__close"
+      :aria-label="$t('Close')"
+      @click="handleClose"
+    >
+      <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
+    </button>
   </div>
 </template>
 
@@ -75,18 +80,5 @@ export default {
   gap: 5px;
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.sql-query-tip__close {
-  align-self: flex-start;
-  flex: 0 0 auto;
-  margin-top: 3px;
-  font-size: 14px;
-  color: var(--color-text-secondary, #909399);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--color-primary);
-  }
 }
 </style>

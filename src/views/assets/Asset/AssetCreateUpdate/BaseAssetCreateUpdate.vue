@@ -8,6 +8,7 @@ import { encryptPassword } from '@/utils/session-encrypt'
 import { getUpdateObjURL, setUrlParam, getSelectedAssetNodeId } from '@/utils/common/index'
 import { assetFieldsMeta, getWebAssetSettingDefaults } from '@/views/assets/const'
 import { getAssetProtocolChoices, getAssetProtocolHelpKey } from '@/views/assets/assetProtocols'
+import { normalizeExtraAddressType } from '@/views/assets/extraAddresses'
 import * as _ from 'lodash-es'
 
 const getRelatedId = (value) => value?.pk ?? value?.id ?? value?.value ?? value
@@ -32,6 +33,20 @@ const normalizeNodeIds = (nodes) => {
   return nodes
     .map((item) => getNodeId(item))
     .filter((item) => item !== undefined && item !== null && item !== '')
+}
+
+const cloneAssetAccount = (account) => {
+  if (!account.follow_template || !account.source_id) return account
+
+  // 跟随模板的账号按「模板添加」创建，不能带上触发凭据复制的原账号 ID。
+  return {
+    template: account.source_id,
+    follow_template: true,
+    name: account.name,
+    username: account.username,
+    secret_type: account.secret_type?.value ?? account.secret_type,
+    privileged: account.privileged
+  }
 }
 
 const hasRemovedPlatformProtocol = (selectedProtocols, platformProtocols) => {
@@ -99,7 +114,7 @@ export default {
         updateSuccessNextRoute: this.updateSuccessNextRoute,
         hasDetailInMsg: false,
         fields: [
-          [this.$t('Basic'), ['name', 'address', 'platform', 'nodes', 'owner']],
+          [this.$t('Basic'), ['name', 'address', 'extra_addresses', 'platform', 'nodes', 'owner']],
           [this.$t('Protocol'), ['protocols']],
           [this.$t('Account'), ['accounts']],
           [this.$t('Other'), ['directory_services', 'zone', 'labels', 'is_active', 'comment']]
@@ -110,6 +125,12 @@ export default {
           return values
         },
         afterGetFormValue: (value) => {
+          value.extra_addresses = Object.entries(value.extra_addresses || {}).map(
+            ([address, type]) => [address, normalizeExtraAddressType(type)]
+          )
+          if (this.$context.get('action') === 'clone' && Array.isArray(value.accounts)) {
+            value.accounts = value.accounts.map(cloneAssetAccount)
+          }
           if (getUpdateId(this) && value.protocols?.some((p) => p.name === 'svnc')) {
             this.configuredSvncPlatformId = getRelatedId(value.platform)
             this.setPlatformConstrains()
@@ -120,6 +141,14 @@ export default {
           let url = this.url
           const id = getUpdateId(this)
           const values = _.cloneDeep(validValues)
+          if (Array.isArray(values.extra_addresses)) {
+            values.extra_addresses = Object.fromEntries(
+              values.extra_addresses.map(([address, type]) => [
+                address.trim(),
+                normalizeExtraAddressType(type)
+              ])
+            )
+          }
           if ('owner' in values) {
             values.owner = getRelatedId(values.owner) || null
           }
@@ -148,7 +177,8 @@ export default {
           } else {
             const accounts = values?.accounts || []
             values.accounts = accounts.map((item) => {
-              item['secret'] = encryptPassword(item['secret'])
+              if (item.template && item.follow_template) return item
+              item.secret = encryptPassword(item.secret)
               return item
             })
           }

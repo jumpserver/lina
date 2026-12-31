@@ -9,13 +9,14 @@
       'drawer',
       {
         'drawer__no-footer': !hasFooter,
-        'drawer--custom-header': headerOwner,
+        'drawer--custom-header': headerOwner || !!$slots.heading,
         'drawer--detail': isDetail,
         'drawer--expanded': expanded
       }
     ]"
     :modal="modal"
-    :resizable="resizable && !expanded"
+    :resizable="resizable"
+    :expanded="expanded"
     :size="drawerSize"
     :title="title"
     custom-class="drawer"
@@ -25,15 +26,32 @@
     @update:model-value="handleUpdateModelValue"
   >
     <template #header="{ titleId, titleClass }">
-      <span v-show="!headerOwner" :id="titleId" :class="titleClass" role="heading" aria-level="2">
+      <div
+        v-if="$slots.heading"
+        :id="titleId"
+        class="drawer__header-target"
+        role="heading"
+        aria-level="2"
+      >
+        <slot name="heading" />
+      </div>
+      <span
+        v-else
+        v-show="!headerOwner"
+        :id="titleId"
+        :class="titleClass"
+        role="heading"
+        aria-level="2"
+      >
         {{ title }}
+        <span :id="helpTargetId" class="drawer__title-help" />
       </span>
       <div v-show="headerOwner" :id="headerTargetId" class="drawer__header-target" />
       <button
         v-if="isDetail && resizable"
         class="drawer__expand"
         type="button"
-        :title="expandLabel"
+        v-button-tooltip="expandLabel"
         :aria-label="expandLabel"
         @click="expanded = !expanded"
       >
@@ -69,6 +87,14 @@ import {
   TAB_NAVIGATION_SCOPE
 } from './context'
 
+// Start at the existing form width, with room to widen it on touch tablets.
+const formSizing = {
+  defaultSize: '80%',
+  get maxWidthRatio() {
+    return window.matchMedia('(min-width: 720px) and (any-pointer: coarse)').matches ? 0.96 : 0.8
+  }
+}
+
 // A deliberately small form width should never be inherited by a table of related objects.
 const detailSizing = {
   storageKey: 'detailDrawerWidth',
@@ -89,6 +115,7 @@ export default {
       ),
       [DRAWER_HEADER_CONTEXT]: {
         targetId: this.headerTargetId,
+        helpTargetId: this.helpTargetId,
         title: computed(() => this.title),
         claim: (owner) => {
           this.headerOwner = owner
@@ -142,11 +169,12 @@ export default {
   data() {
     return {
       expanded: false,
-      formSize: this.size ?? getStoredDrawerWidth(),
+      formSize: this.size ?? getStoredDrawerWidth(formSizing),
       detailSize: this.size ?? getStoredDrawerWidth(detailSizing),
       headerTargetId: `drawer-header-${this.$.uid}`,
+      helpTargetId: `drawer-title-help-${this.$.uid}`,
       headerOwner: null,
-      drawerResize: useDrawerResize(),
+      drawerResize: useDrawerResize(formSizing),
       detailResize: useDrawerResize(detailSizing),
       loading: false,
       formLabelWidth: '80px'
@@ -157,7 +185,6 @@ export default {
       return this.componentProps?.drawerContext?.action === 'detail'
     },
     drawerSize() {
-      if (this.expanded) return '100%'
       return this.isDetail ? this.detailSize : this.formSize
     },
     expandLabel() {
@@ -170,7 +197,7 @@ export default {
   },
   watch: {
     size(val) {
-      this.formSize = val ?? getStoredDrawerWidth()
+      this.formSize = val ?? getStoredDrawerWidth(formSizing)
       this.detailSize = val ?? getStoredDrawerWidth(detailSizing)
     },
     isDetail() {
@@ -204,10 +231,36 @@ export default {
 </script>
 
 <style lang="scss">
+// Keep the mask in sync with the sliding panel while the detail mounts.
+// Fading the solid backdrop avoids repainting the full viewport on every frame.
+.el-overlay.el-modal-drawer:not(.drawer-layer-nested):has(> .drawer--detail) {
+  &:is(.el-drawer-fade-enter-active, .el-drawer-fade-leave-active) {
+    background-color: transparent;
+    transition-property: opacity;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-color: var(--el-overlay-color-lighter);
+      transition: opacity var(--el-transition-duration);
+    }
+  }
+
+  &:is(.el-drawer-fade-enter-from, .el-drawer-fade-leave-to)::before {
+    opacity: 0;
+  }
+}
+
 .el-drawer.drawer.ltr,
 .el-drawer.drawer.rtl {
   min-width: max(100px, 20vw);
   max-width: min(2000px, 80vw);
+
+  @media (min-width: 720px) and (any-pointer: coarse) {
+    max-width: min(2000px, 96vw);
+  }
 
   &.drawer--detail {
     min-width: min(480px, 100vw);
@@ -218,7 +271,7 @@ export default {
       border-radius: 0;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 719px) {
       min-width: 100%;
       max-width: 100%;
 
@@ -237,6 +290,10 @@ export default {
     --page-content-top-padding: 10px;
     --page-content-bottom-padding: 12px;
     --page-section-gap: 8px;
+
+    > .el-drawer__dragger {
+      display: none;
+    }
 
     .el-drawer__header {
       padding-inline: var(--page-inline-padding);
@@ -262,6 +319,11 @@ export default {
     line-height: 1.5;
   }
 
+  .drawer__title-help:not(:empty) {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
   .drawer__expand {
     flex: none;
     display: inline-grid;
@@ -269,20 +331,29 @@ export default {
     margin-inline: 8px 2px;
     width: 32px;
     height: 32px;
+    padding: 0;
     border: 0;
-    border-radius: 4px;
     background: transparent;
-    color: var(--el-text-color-regular);
+    color: var(--el-text-color-secondary);
     font-size: 16px;
     cursor: pointer;
 
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-color-primary);
+    > .el-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--list-corner-radius, 4px);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
+      outline: none;
+    }
+
+    &:is(:hover, :focus-visible, :active) > .el-icon {
+      background-color: var(--el-fill-color);
+    }
+
+    &:active > .el-icon {
+      background-image: var(--button-pressed-overlay);
     }
   }
 

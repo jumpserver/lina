@@ -56,22 +56,14 @@
                 :data-message-type="rule.message_type"
               >
                 <th scope="row">
-                  <el-tooltip
+                  <span
                     v-if="events[rule.message_type]"
-                    :content="events[rule.message_type].description"
-                    :trigger="['hover', 'focus']"
-                    :show-after="200"
-                    :popper-style="{
-                      maxWidth: 'min(320px, calc(100vw - 32px))',
-                      overflowWrap: 'anywhere'
-                    }"
-                    placement="top-start"
-                    effect="light"
+                    v-button-tooltip:bottom-start="events[rule.message_type].description"
+                    class="subscription-rule__event-name"
+                    tabindex="0"
                   >
-                    <span class="subscription-rule__event-name" tabindex="0">{{
-                      eventName(rule)
-                    }}</span>
-                  </el-tooltip>
+                    {{ eventName(rule) }}
+                  </span>
                   <template v-else>{{ eventName(rule) }}</template>
                 </th>
                 <td class="subscription-rule__count">
@@ -262,6 +254,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@use '@/styles/mixin';
+
 .subscription-page {
   min-width: 0;
   overflow: clip;
@@ -311,6 +305,7 @@ export default {
   }
 
   .subscription-rule__count {
+    position: relative;
     padding-inline: 0;
   }
 
@@ -398,14 +393,15 @@ export default {
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: start;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
   cursor: pointer;
 
-  &:enabled:hover {
-    background: var(--el-bg-color);
-    box-shadow: inset 0 0 0 1px var(--el-border-color);
+  &:enabled {
+    @include mixin.cell-link-hit-area;
+
+    &:is(:hover, :focus-visible) {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
 
   &:disabled {

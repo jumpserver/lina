@@ -14,9 +14,8 @@ RUN set -ex \
 
 WORKDIR /data
 
-RUN corepack enable && corepack prepare yarn@4.13.0 --activate
-
 COPY package.json yarn.lock .yarnrc.yml ./
+RUN corepack enable && corepack install
 
 ARG NPM_MIRROR="https://registry.npmjs.org"
 RUN --mount=type=cache,target=/root/.yarn/berry/cache,id=lina-yarn-cache \

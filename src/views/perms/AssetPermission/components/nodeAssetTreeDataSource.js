@@ -1,6 +1,8 @@
 import { createNodeAssetTreeDataSource } from '@/components/Tree/NodeAssetTree/dataSource'
+import { USER_TREE_RESOURCE_TYPES } from '@/components/Tree/UserTree/provider'
 
 const PERMISSION_METRICS_URL = '/api/v1/perms/asset-permissions/tree-metrics/'
+const RESOURCE_TYPES = new Set(['node', 'asset', ...USER_TREE_RESOURCE_TYPES])
 
 function resourceItems(nodes) {
   const seen = new Set()
@@ -10,7 +12,7 @@ function resourceItems(nodes) {
     const type = node?.type
     const id = node?.resourceId
     const key = `${type}:${id}`
-    if (!id || !['node', 'asset'].includes(type) || seen.has(key)) {
+    if (!id || !RESOURCE_TYPES.has(type) || seen.has(key)) {
       continue
     }
     seen.add(key)
@@ -19,22 +21,30 @@ function resourceItems(nodes) {
   return items
 }
 
-/**
- * Configure the shared XTree data-source contract for the admin asset and
- * permission APIs. The feature component supplies permission-specific state;
- * XTree remains the only tree renderer and loading engine.
- */
-export function createAssetPermissionTreeDataSource(request) {
-  return createNodeAssetTreeDataSource(request, {
-    metrics: {
-      method: 'post',
-      url: PERMISSION_METRICS_URL,
-      when: ({ nodes }) => resourceItems(nodes).length > 0,
-      empty: { results: [] },
-      data: ({ mode, nodes }) => ({
-        resources: resourceItems(nodes),
-        metric: mode
-      })
+function permissionFilters(filters) {
+  // ListTable normalizes query values to strings. Keep text searches such as "false" intact.
+  const values = { ...filters }
+  for (const [key, value] of Object.entries(values)) {
+    if ((key.startsWith('is_') || key === 'from_ticket') && ['true', 'false'].includes(value)) {
+      values[key] = value === 'true'
     }
+  }
+  return values
+}
+
+export const permissionMetrics = {
+  method: 'post',
+  url: PERMISSION_METRICS_URL,
+  when: ({ nodes }) => resourceItems(nodes).length > 0,
+  empty: { results: [] },
+  data: ({ metrics, nodes, filters, fresh }) => ({
+    resources: resourceItems(nodes),
+    metrics,
+    filters: permissionFilters(filters),
+    fresh
   })
+}
+
+export function createAssetPermissionTreeDataSource(request) {
+  return createNodeAssetTreeDataSource(request, { metrics: permissionMetrics })
 }

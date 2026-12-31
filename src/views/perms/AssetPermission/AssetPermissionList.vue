@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="$attrs" :help-tip="helpMsg">
+  <Page v-bind="$attrs" :help-message="$t('AssetPermissionHelpMsg')">
     <AssetTreeTable
       ref="AssetTreeTable"
       :additional-tree-views="additionalTreeViews"
@@ -24,6 +24,7 @@
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable'
 import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
+import { permissionCountSettings } from '@/components/Tree/permissionCounts'
 import Page from '@/layout/components/Page'
 import { mapGetters } from 'vuex'
 import { setUrlParam, updateUrlParams } from '@/utils/common/index'
@@ -42,44 +43,52 @@ export default {
   data() {
     return {
       createDrawer: () => import('./AssetPermissionCreateUpdate.vue'),
-      helpMsg: this.$t('AssetPermissionHelpMsg'),
       quickFilter: [
         {
           label: this.$t('QuickFilter'),
           options: [
             {
               label: this.$t('Invalid'),
+              help: this.$t('PermissionFilter.InvalidHelp'),
               filter: {
                 is_valid: false
               }
             },
             {
               label: this.$t('Valid'),
+              help: this.$t('PermissionFilter.ValidHelp'),
+              conflicts: { is_expired: true, is_active: false },
               active: true,
               filter: {
                 is_valid: true
               }
             },
             {
-              label: this.$t('Expired'),
+              label: this.$t('PermissionFilter.Expired'),
+              help: this.$t('PermissionFilter.ExpiredHelp'),
+              conflicts: { is_valid: true },
               filter: {
                 is_expired: true
               }
             },
             {
               label: this.$t('Disabled'),
+              help: this.$t('PermissionFilter.DisabledHelp'),
+              conflicts: { is_valid: true },
               filter: {
                 is_active: false
               }
             },
             {
-              label: this.$t('NoResource'),
+              label: this.$t('PermissionFilter.Incomplete'),
+              help: this.$t('PermissionFilter.NoResourceHelp'),
               filter: {
                 is_no_resource: true
               }
             },
             {
               label: this.$t('FromTicket'),
+              help: this.$t('PermissionFilter.FromTicketHelp'),
               filter: {
                 from_ticket: true
               }
@@ -92,17 +101,14 @@ export default {
         nodeUrl: '/api/v1/perms/asset-permissions/',
         settingsCacheKey: 'asset-permission',
         showPermissionScope: true,
-        metricModes: ['permission_direct', 'permission_effective'],
+        ...permissionCountSettings(this),
+        // Count all rules on the asset tree when it is independent of the list.
+        unlinkedAmountFilters: {},
         defaultMetricMode: 'permission_effective',
-        defaultPermissionScope: 'effective',
-        searchLimit: 1000,
         dataSource: createAssetPermissionTreeDataSource(this.$axios),
         callback: {
           onSelected: (event, treeNode, context) => {
             this.handlePermissionTreeSelected(treeNode, context)
-          },
-          onPermissionScopeChange: (permissionScope, currentNode) => {
-            this.handlePermissionScopeChange(permissionScope, currentNode)
           }
         }
       }),
@@ -118,19 +124,15 @@ export default {
             showRefresh: true,
             showSearch: true,
             showUserOrder: true,
-            defaultPermissionScope: 'effective',
+            ...permissionCountSettings(this, true),
             settingsCacheKey: 'asset-permission',
-            searchLimit: 1000,
             childrenLimit: 100,
             childrenPagination: true,
             dataSource: createAssetPermissionUserTreeDataSource(this.$axios),
             readOnly: true,
             callback: {
               onSelected: (event, treeNode, context) => {
-                this.handlePermissionUserTreeSelected(treeNode, context)
-              },
-              onPermissionScopeChange: (permissionScope, currentNode) => {
-                this.handlePermissionScopeChange(permissionScope, currentNode)
+                this.handlePermissionTreeSelected(treeNode, context)
               }
             }
           }
@@ -190,6 +192,7 @@ export default {
         }
       },
       headerActions: {
+        searchConfig: { getUrlQuery: true, excludeFields: ['all', 'include_inherited'] },
         hasLabelSearch: true,
         hasBulkDelete: true,
         hasBulkUpdate: true,
@@ -240,63 +243,37 @@ export default {
   methods: {
     clearPermissionTreeFilters(url) {
       return updateUrlParams(url, {
-        node_id: null,
-        asset_id: null,
-        user_id: null,
-        user_group_id: null,
-        ungrouped_users: null,
-        all: null,
-        include_inherited: null
+        permission_target: null,
+        permission_target_id: null,
+        permission_scope: null
       })
     },
     handlePermissionTreeSelected(treeNode, context = {}) {
       const type = treeNode?.meta?.type
-      const resourceId = treeNode?.meta?.data?.id
-      if (!resourceId || !['node', 'asset'].includes(type)) {
-        return
-      }
-
-      let url = this.clearPermissionTreeFilters(this.treeSetting.url)
-      url = updateUrlParams(url, {
-        node_id: type === 'node' ? resourceId : null,
-        asset_id: type === 'asset' ? resourceId : null,
-        include_inherited: context.permissionScope === 'direct' ? false : null
-      })
-      this.$refs.AssetTreeTable?.updateTableUrl?.(url)
-    },
-    handlePermissionUserTreeSelected(treeNode, context = {}) {
-      const type = treeNode?.meta?.type
       const resourceId = treeNode?.meta?.data?.resource_id ?? treeNode?.meta?.data?.id
+      if (type === 'organization') return this.handlePermissionTreeSelectionClear()
       if (
         !resourceId ||
-        !['organization', 'user_group', 'ungrouped_users', 'user'].includes(type)
+        !['node', 'asset', 'user_group', 'ungrouped_users', 'user'].includes(type)
       ) {
         return
       }
-
-      let url = this.clearPermissionTreeFilters(this.treeSetting.url)
-      if (type === 'user_group') {
-        url = setUrlParam(url, 'user_group_id', resourceId)
-      } else if (type === 'ungrouped_users') {
-        url = setUrlParam(url, 'ungrouped_users', true)
-      } else if (type === 'user') {
-        url = setUrlParam(url, 'user_id', resourceId)
-      }
-      if (type === 'user_group' || type === 'user') {
-        url = updateUrlParams(url, {
-          include_inherited: context.permissionScope === 'direct' ? false : null
-        })
-      }
+      // The list may independently filter by asset_id or user_id, even when
+      // the clicked tree target is another resource of that same type.
+      const url = updateUrlParams(this.treeSetting.url, {
+        permission_target: type,
+        permission_target_id: resourceId,
+        permission_scope: context.permissionScope || 'effective'
+      })
       this.$refs.AssetTreeTable?.updateTableUrl?.(url)
     },
-    handlePermissionTreeReady({ tree } = {}) {
+    handlePermissionTreeReady({ name, tree } = {}) {
       const selected = tree?.getSelectedNodes?.()[0]
       const context = tree?.getTreeSnapshot?.() || {}
-      const type = selected?.meta?.type
-      if (['node', 'asset'].includes(type)) {
+      if (name === 'LabelTree' && selected) {
+        this.$refs.AssetTreeTable.getAssetsUrl(selected)
+      } else if (selected) {
         this.handlePermissionTreeSelected(selected, context)
-      } else if (['organization', 'user_group', 'ungrouped_users', 'user'].includes(type)) {
-        this.handlePermissionUserTreeSelected(selected, context)
       } else {
         this.handlePermissionTreeSelectionClear()
       }
@@ -305,24 +282,12 @@ export default {
       const url = this.clearPermissionTreeFilters(this.treeSetting.url)
       this.$refs.AssetTreeTable?.updateTableUrl?.(url)
     },
-    handlePermissionScopeChange(permissionScope, currentNode) {
-      if (currentNode) {
-        return
-      }
-      const currentUrl =
-        this.$refs.AssetTreeTable?.$refs.TreeList?.iTableConfig?.url || this.treeSetting.url
-      const url = updateUrlParams(currentUrl, {
-        all: null,
-        include_inherited: permissionScope === 'direct' ? false : null
-      })
-      this.$refs.AssetTreeTable?.updateTableUrl?.(url)
-    },
     reloadAssetTreeTable() {
       this.$refs.AssetTreeTable?.reloadTable?.()
       this.reloadVisiblePermissionMetrics()
     },
     reloadVisiblePermissionMetrics() {
-      this.$refs.AssetTreeTable?.reloadVisibleTreeMetrics?.()
+      this.$refs.AssetTreeTable?.reloadVisibleTreeMetrics?.({ allViews: true })
     },
     handlePermBulkUpdate() {
       this.updateSelectedDialogSetting.visible = false

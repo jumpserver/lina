@@ -15,11 +15,11 @@
 </template>
 
 <script>
+import { connectivityTabs } from '@/views/accounts/menuTabs'
 import { TabPage } from '@/layout/components'
 import TaskList from './TaskList.vue'
 import ExecutionList from './ExecutionList.vue'
 import RecordList from './RecordList.vue'
-import { getConnectivityConfig } from './config'
 
 const legacyExecutionTabs = ['AccountConnectivityExecutions', 'AssetConnectivityExecutions']
 
@@ -44,27 +44,7 @@ export default {
   },
   computed: {
     submenu() {
-      const configs = ['account', 'asset'].map(getConnectivityConfig)
-      return [
-        {
-          name: 'ConnectivityTasks',
-          title: this.$t('ConnectivityTasks'),
-          component: 'TaskList',
-          hidden: !configs.some((config) => this.$hasPerm(config.viewPermission))
-        },
-        {
-          name: 'ConnectivityExecutions',
-          title: this.$t('ExecutionHistory'),
-          component: 'ExecutionList',
-          hidden: !configs.some((config) => this.$hasPerm(config.viewExecutionPermission))
-        },
-        {
-          name: 'ConnectivityRecords',
-          title: this.$t('ExecutionRecord'),
-          component: 'RecordList',
-          hidden: !configs.some((config) => this.$hasPerm(config.viewExecutionPermission))
-        }
-      ]
+      return connectivityTabs(this)
     },
     activeTab() {
       return this.submenu.find((tab) => tab.name === this.activeMenu && !tab.hidden)

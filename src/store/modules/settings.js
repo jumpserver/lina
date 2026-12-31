@@ -68,6 +68,11 @@ const mutations = {
   SET_WATERMARK_SETTINGS: (state, settings) => {
     Object.assign(state.publicSettings, settings)
   },
+  SET_ANNOUNCEMENT: (state, { enabled, announcement }) => {
+    if (typeof enabled !== 'boolean' || !announcement || typeof announcement !== 'object') return
+    state.publicSettings.ANNOUNCEMENT_ENABLED = enabled
+    state.publicSettings.ANNOUNCEMENT = announcement
+  },
   SET_AUTH_METHODS: (state, methods) => {
     state.authMethods = methods
   },

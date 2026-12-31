@@ -62,7 +62,7 @@ export default {
             return this.$hasPerm('terminal.delete_virtualapp')
           },
           updateRoute: 'VirtualAppUpdate',
-          deleteSuccessRoute: 'Applets'
+          deleteSuccessRoute: { name: 'VirtualApps', query: { tab: 'VirtualApp' } }
         },
         titlePrefix: this.$tc('VirtualAppDetail')
       }

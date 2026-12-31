@@ -98,7 +98,7 @@ export default {
             name: 'Revisions'
           }
         ],
-        hasRightSide: false
+        hasRightSide: Boolean(this.$context.getScope('overlay')?.getRowActions)
       }
     }
   }

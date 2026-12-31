@@ -508,6 +508,8 @@ export default {
       hidden: true,
       meta: {
         title: i18n.t('OpsWorkspace.AllWorkspaces'),
+        sidebarTabs: 'top',
+        sidebarTabIcon: 'nav-grid',
         permissions: []
       }
     },

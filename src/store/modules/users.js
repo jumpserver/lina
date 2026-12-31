@@ -7,6 +7,7 @@ import {
   setPreOrgLocal
 } from '@/utils/jms/auth'
 import orgUtil from '@/utils/jms/org'
+import { scopedLocalStorage } from '@/utils/storage'
 import store from '@/store'
 import { resetRegisteredRouter } from '@/router/registry'
 import * as _ from 'lodash-es'
@@ -17,9 +18,11 @@ const getDefaultState = () => {
     currentOrg: '',
     preOrg: '',
     profile: {},
+    navigationLayout: 'sidebar',
     username: '',
     auditOrgs: [],
     consoleOrgs: [],
+    pamOrgs: [],
     workbenchOrgs: [],
     noRootWorkbenchOrgs: [],
     usingOrgs: [],
@@ -34,6 +37,17 @@ const getDefaultState = () => {
 
 const state = getDefaultState()
 
+const navigationLayoutKey = (userId) => `navigationLayout:${userId}`
+
+function persistOrgSelection({ username, currentOrg, preOrg }, org) {
+  if (currentOrg && !currentOrg.autoEnter && !currentOrg.is_system) {
+    preOrg = currentOrg
+    setPreOrgLocal(username, currentOrg)
+  }
+  saveCurrentOrgLocal(username, org)
+  return preOrg
+}
+
 const mutations = {
   RESET_STATE: (state) => {
     Object.assign(state, getDefaultState())
@@ -42,12 +56,17 @@ const mutations = {
     state.token = token
   },
   SET_PROFILE: (state, profile) => {
+    // Profile refreshes must preserve the current choice even when storage is blocked.
+    if (state.profile.id !== profile.id) {
+      const layout = profile.id && scopedLocalStorage.getItem(navigationLayoutKey(profile.id))
+      state.navigationLayout = layout === 'tabs' ? 'tabs' : 'sidebar'
+    }
     state.profile = profile
     state.username = profile.username
     state.perms = profile.perms
     state.isSuperAdmin = profile['is_superuser']
     state.consoleOrgs = profile['console_orgs']
-    state.pamOrgs = profile['pam_orgs']
+    state.pamOrgs = profile['pam_orgs'] || []
     state.workbenchOrgs = profile['workbench_orgs']
     state.noRootWorkbenchOrgs = profile['workbench_orgs'].filter((item) => {
       return item.id !== '00000000-0000-0000-0000-000000000000'
@@ -55,6 +74,13 @@ const mutations = {
     state.auditOrgs = profile['audit_orgs']
     state.currentOrg = getCurrentOrgLocal(profile.username)
     state.preOrg = getPreOrgLocal(profile.username)
+  },
+  SET_NAVIGATION_LAYOUT(state, layout) {
+    if (layout !== 'sidebar' && layout !== 'tabs') return
+    state.navigationLayout = layout
+    if (state.profile.id) {
+      scopedLocalStorage.setItem(navigationLayoutKey(state.profile.id), layout)
+    }
   },
   SET_USING_ORGS: (state, orgs) => {
     state.usingOrgs = orgs
@@ -74,14 +100,8 @@ const mutations = {
     state.consoleOrgs = state.consoleOrgs.filter((i) => i.id !== org.id)
   },
   SET_CURRENT_ORG(state, org) {
-    // 系统组织不设置成 Pre org
-    const currentOrg = state.currentOrg
-    if (currentOrg && !currentOrg.autoEnter && !currentOrg.is_system) {
-      state.preOrg = currentOrg
-      setPreOrgLocal(state.username, currentOrg)
-    }
+    state.preOrg = persistOrgSelection(state, org)
     state.currentOrg = org
-    saveCurrentOrgLocal(state.username, org)
   },
   SET_MFA_VERIFY(state) {
     state.MFAVerifyAt = new Date().valueOf()
@@ -149,6 +169,9 @@ const actions = {
   setCurrentOrg({ commit }, data) {
     commit('SET_CURRENT_ORG', data)
   },
+  saveOrgForReload({ state }, org) {
+    persistOrgSelection(state, org)
+  },
   enterSettingOrg({ commit }) {
     const systemOrg = {
       id: orgUtil.SYSTEM_ORG_ID,
@@ -197,22 +220,19 @@ const actions = {
   setMFAVerify({ commit }) {
     commit('SET_MFA_VERIFY')
   },
-  changeToView({ commit }, viewName) {
-    const mapper = {
-      console: state.consoleOrgs,
-      audit: state.auditOrgs,
-      workbench: state.workbenchOrgs,
-      jobs: state.workbenchOrgs,
-      tickets: state.consoleOrgs,
-      settings: state.consoleOrgs
-    }
-    const usingOrgs = mapper[viewName] || state.consoleOrgs
-    console.debug('Set using orgs: ', viewName, usingOrgs)
-    commit('SET_USING_ORGS', usingOrgs)
+  changeToView({ commit, state }, viewName) {
+    commit('SET_USING_ORGS', viewOrganizations(state, viewName))
   },
   ifFirstLogin({ commit }, flag) {
     commit('SET_IS_FIRST_LOGIN', flag)
   }
+}
+
+export function viewOrganizations(users, viewName) {
+  if (viewName === 'audit') return users.auditOrgs
+  if (viewName === 'workbench' || viewName === 'jobs') return users.workbenchOrgs
+  if (viewName === 'pam') return users.pamOrgs
+  return users.consoleOrgs
 }
 
 export default {

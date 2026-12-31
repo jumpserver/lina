@@ -10,20 +10,31 @@ export const AIAuditFormatter = {
   render() {
     const { row, cellValue } = this
     const value = cellValue || '-'
-    if (!row.user?.endsWith(' - AI')) return value
+    const source = 'AI'
+    if (!row.user?.endsWith(` - ${source}`)) return value
 
     const name = 'ChatAIConversationAudit'
     const id = row.session
     const linked =
       id && this.$hasPerm('chat_ai.view_auditconversation') && this.$router.hasRoute(name)
-    const label = this.$t('ChatAI') + (linked ? ' →' : '')
+    const title = linked ? this.$t('ChatAIConversationAudit') : this.$t('ChatAI')
     const type = linked ? 'primary' : 'info'
-    const tag = () => h(ElTag, { size: 'small', effect: 'plain', type }, () => label)
-    if (!linked) return h('span', [tag(), ' ', value])
+    const style = {
+      color: 'color-mix(in srgb, var(--el-tag-text-color), var(--el-text-color-primary))',
+      fontWeight: 600,
+      userSelect: 'none'
+    }
+    const tag = h(ElTag, { size: 'small', type, title, style }, () => source)
+    let badge = tag
+    if (linked) {
+      const to = { name, query: { session_id: id, oid: row.org_id || this.$route.query.oid } }
+      const link = { to, 'aria-label': title, onClick: (e) => e.stopPropagation() }
+      badge = h(RouterLink, link, () => tag)
+    }
 
-    const to = { name, query: { session_id: id, oid: row.org_id || this.$route.query.oid } }
-    const title = this.$t('ChatAIConversationAudit')
-    const link = { to, title, 'aria-label': title, onClick: (e) => e.stopPropagation() }
-    return h('span', [h(RouterLink, link, tag), ' ', value])
+    return h('span', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, [
+      h('span', { class: 'text-overflow', style: { flex: 1 }, title: value }, value),
+      badge
+    ])
   }
 }

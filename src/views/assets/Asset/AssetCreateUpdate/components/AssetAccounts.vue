@@ -10,38 +10,53 @@
     </el-link>
     <div v-else class="accounts el-data-table">
       <el-table :data="accounts" class="el-table--fit el-table--border">
-        <el-table-column :label="$tc('Name')" prop="name" />
-        <el-table-column :label="$tc('Username')" prop="username" />
+        <el-table-column :label="$tc('Name')" prop="name">
+          <template #default="{ row }">
+            <CellActions :value="row.name" :copy="!!row.name" />
+          </template>
+        </el-table-column>
+        <el-table-column :label="$tc('Username')" prop="username">
+          <template #default="{ row }">
+            <CellActions :value="row.username" :copy="!!row.username" />
+          </template>
+        </el-table-column>
         <el-table-column :label="$tc('Privileged')" prop="privileged">
           <template #default="scope">
-            <i v-if="scope.row['privileged']" class="fa fa-check text-primary" />
-            <span v-else>-</span>
+            <ChoicesFormatter :cell-value="scope.row.privileged" />
           </template>
         </el-table-column>
         <el-table-column :label="$tc('TemplateAdd')" prop="template">
           <template #default="scope">
-            <i v-if="scope.row['template']" class="fa fa-check text-primary" />
-            <span v-else>-</span>
+            <ChoicesFormatter :cell-value="!!scope.row.template" />
           </template>
         </el-table-column>
         <el-table-column
           :label="$tc('Actions')"
           align="center"
-          class-name="buttons"
+          class-name="buttons action-column"
           fixed="right"
           width="135"
         >
+          <template #header><ActionColumnHeader /></template>
           <template #default="scope">
-            <el-button size="small" type="danger" @click="removeAccount(scope.row)">
-              <template #icon><svg-icon icon-class="action-remove" /></template>
-            </el-button>
             <el-button
-              :disabled="!!scope.row.template"
+              v-if="!scope.row.template"
+              v-button-tooltip="$t('Edit')"
+              :aria-label="$t('Edit')"
+              class="table-action-btn"
               size="small"
-              type="primary"
               @click="onEditClick(scope.row)"
             >
-              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
+              <template #icon><svg-icon icon-class="action-edit" /></template>
+            </el-button>
+            <el-button
+              v-button-tooltip="$t('Remove')"
+              :aria-label="$t('Remove')"
+              class="table-action-btn"
+              size="small"
+              @click="removeAccount(scope.row)"
+            >
+              <template #icon><svg-icon icon-class="action-remove" /></template>
             </el-button>
           </template>
         </el-table-column>
@@ -85,6 +100,12 @@
     />
   </div>
 </template>
+
+<script setup>
+import CellActions from '@/components/Table/CellActions.vue'
+import ChoicesFormatter from '@/components/Table/TableFormatters/ChoicesFormatter.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
 
 <script>
 import Drawer from '@/components/Drawer/index.vue'
@@ -154,15 +175,7 @@ export default {
   },
   methods: {
     removeAccount(account) {
-      this.accounts = this.accounts.filter((item) => {
-        if (account.id && item.id) {
-          return item.id !== account.id
-        } else if (account.username && item.username) {
-          return item.username !== account.username
-        } else {
-          return account.name !== item.name
-        }
-      })
+      this.accounts = this.accounts.filter((item) => item !== account)
     },
     onEditClick(account) {
       this.account = account

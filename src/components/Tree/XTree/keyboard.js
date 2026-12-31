@@ -14,7 +14,29 @@ function showHover(viewport, row) {
   row.classList.add('is-keyboard-hover')
 }
 
+function expandArrow(row) {
+  const arrow = row.querySelector('.el-tree-node__expand-icon')
+  if (
+    arrow?.classList.contains('is-leaf') &&
+    !row.parentElement.classList.contains('x-tree-node--loadable')
+  ) {
+    return null
+  }
+  return arrow
+}
+
 export const treeRowProps = {
+  onClickCapture(event) {
+    // Both renderers select the row before emitting node-click. Route blank
+    // space on a branch through the chevron so expansion preserves selection.
+    const { target } = event
+    if (!target.matches('.el-tree-node, .el-tree-node__content, .x-tree__node')) return
+    const row = target.closest('.el-tree-node').firstElementChild
+    const arrow = expandArrow(row)
+    if (!arrow) return
+    event.stopPropagation()
+    arrow.click()
+  },
   onFocusin({ currentTarget: viewport, target }) {
     if (!target.matches(ROW_TARGET)) return
     const row = target.closest('.el-tree-node').firstElementChild
@@ -57,10 +79,10 @@ async function focusVirtualRow(tree, viewport, id) {
 }
 
 // Inserting a page above the focused row can replace its DOM element.
-export function updateVirtualRows(vm) {
+export function updateVirtualRows(vm, rows = vm.treeData) {
   const { tree, treeViewport } = vm.$refs
   const focused = treeViewport?.querySelector('.is-keyboard-hover')?.parentElement
-  tree?.setData(vm.treeData)
+  tree?.setData(rows)
   if (!focused) return
   const id = focused.dataset.key
   nextTick(() => {
@@ -115,15 +137,12 @@ export function navigateTree(event, vm) {
   if (key === 'ArrowLeft' || key === 'ArrowRight') {
     showHover(viewport, row)
     const expand = key === 'ArrowRight'
-    const arrow = row.querySelector('.el-tree-node__expand-icon')
+    const arrow = expandArrow(row)
     // The virtual renderer keeps the chevron closed while children load.
     const expanded = vm.useVirtualTree
       ? vm.expandedNodeIds.has(item.dataset.key)
       : item.classList.contains('is-expanded')
     if (expanded === expand || !arrow) return
-    if (arrow.classList.contains('is-leaf') && !item.classList.contains('x-tree-node--loadable')) {
-      return
-    }
     if (expand && row.querySelector('[aria-busy="true"]')) return
     arrow.click()
     return

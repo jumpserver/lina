@@ -10,11 +10,24 @@
 </template>
 
 <script lang="jsx">
+import { taskStatusFormatterMeta } from '@/components/const'
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
 import RecordViewSecret from '@/components/Apps/ChangeSecret/RecordViewSecret.vue'
 import { ElMessageBox } from 'element-plus'
+
+const verificationIcons = {
+  faChoices: {
+    pending: 'status-loading',
+    success: 'action-activate',
+    failed: 'status-failure',
+    unverified: 'status-warning'
+  },
+  classChoices: { success: 'text-primary', failed: 'text-danger', unverified: 'text-warning' }
+}
+
 export default {
   name: 'AccountChangeSecretRecord',
   components: {
@@ -32,7 +45,7 @@ export default {
           'asset',
           'account',
           'date_finished',
-          'is_success',
+          'status',
           'verification_status',
           'error',
           'actions'
@@ -74,34 +87,24 @@ export default {
               }
             }
           },
-          is_success: {
-            label: this.$t('Success'),
-            formatter: (row) => {
-              if (row.status === 'pending') {
-                return <i class="fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check-circle text-primary" />
-              }
-              return <i class="fa fa-times-circle text-danger" />
-            }
-          },
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           verification_status: {
+            quickFilter: true,
             label: this.$t('Test'),
+            formatterArgs: verificationIcons,
             formatter: (row) => {
-              if (row.verification_status === 'pending') {
-                return <i class="fa fa-spinner fa-spin" />
-              }
-              if (row.verification_status === 'success') {
-                return <i class="fa fa-check-circle text-primary" />
-              }
-              if (row.verification_status === 'failed') {
-                return <i class="fa fa-times-circle text-danger" title={row.verification_error} />
-              }
-              if (row.verification_status === 'unverified') {
-                return <i class="fa fa-exclamation-triangle text-warning" />
-              }
-              return '-'
+              const value = row.verification_status
+              const icon = verificationIcons.faChoices[value]
+              if (!icon) return '-'
+              return (
+                <StatusIcon
+                  icon={icon}
+                  class={verificationIcons.classChoices[value]}
+                  v-button-tooltip_verbatim={
+                    value === 'failed' ? row.verification_error : undefined
+                  }
+                />
+              )
             }
           },
           actions: {

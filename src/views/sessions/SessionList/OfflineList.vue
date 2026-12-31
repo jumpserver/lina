@@ -44,12 +44,11 @@ export default {
         {
           name: 'replay',
           title: this.$t('Replay'),
-          icon: 'action-play',
-          type: 'warning',
+          icon: 'action-play-circle',
           // TODO 当前版本 magnus 代理的 mongodb 协议的 session 不支持 replay
           can: ({ row }) =>
             vm.hasPerms(row, 'view') &&
-            !(row.protocol === 'mongodb' && row.terminal.type === 'magnus'),
+            !(row.protocol === 'mongodb' && row.terminal?.type === 'magnus'),
           callback: function ({ row, tableData }) {
             const oid = row.org_id || vm.$store.getters.currentOrg?.id || ''
             const replayUrl = `/luna/replay/${row.id}${oid ? `?oid=${encodeURIComponent(oid)}` : ''}`

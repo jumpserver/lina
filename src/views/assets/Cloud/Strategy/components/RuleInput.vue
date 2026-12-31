@@ -97,6 +97,7 @@ export default {
           },
           {
             prop: 'action',
+            actionColumn: true,
             label: this.$t('Action'),
             align: 'center',
             width: '100px',
@@ -104,6 +105,8 @@ export default {
               return (
                 <div class="input-button">
                   <el-button
+                    class="table-action-btn"
+                    aria-label={this.$t('Delete')}
                     icon={() => <SvgIcon iconClass="action-delete" />}
                     size="small"
                     style={{ flexShrink: 0 }}

@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { clearSettingHighlight, highlightSetting } from '@/components/Settings/highlight'
+import { focusFromShortcut } from '@/components/Settings/inputModality'
 import i18n from '@/i18n/i18n'
 import { message } from '@/utils/vue/message'
 
@@ -88,11 +89,13 @@ function findTarget(root, entry) {
 }
 
 function showTarget(root, entry, keyboard) {
-  const tab = entry.type === 'tab'
-  const atTop = tab || entry.type === 'page'
+  const atTop = entry.type === 'tab' || entry.type === 'page'
+  const heading = root.closest('.page')?.querySelector('.page-heading-left')
   const target = atTop
-    ? (tab && root.closest('.tab-page')?.querySelector('[role="tab"][aria-selected="true"]')) ||
-      root.closest('.page')?.querySelector('.page-title-wrap')
+    ? heading?.querySelector('.detail-heading__title, .tab-page-more__trigger.is-active') ||
+      heading?.querySelector(
+        '[role="tab"][aria-selected="true"], .page-title-trigger, .page-title-wrap'
+      )
     : findTarget(root, entry)
   if (atTop || !target) {
     root.scrollTop = 0
@@ -107,28 +110,21 @@ function showTarget(root, entry, keyboard) {
       ?.dispatchEvent(new CustomEvent('select-setting-section', { detail: target }))
   }
   if (!target) return
-  let inlineOutset = 4
   if (keyboard) {
     // Preserve the existing tab order of management buttons and tab headers.
     if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
       target.tabIndex = -1
       target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
     }
-    target.focus({ preventScroll: true })
-    // The native focus ring follows the label box, not the highlight shadow.
-    if (!atTop && target.matches('span, h3, h4, .settings-catalog-card__title')) {
-      target.classList.add('settings-search-focus')
-      target.addEventListener('blur', () => target.classList.remove('settings-search-focus'), {
-        once: true
-      })
-      inlineOutset = 0
-    }
+    focusFromShortcut(target)
   }
-  highlightSetting(target, { hold: 1200, inlineOutset })
+  return target
 }
 
 function contentReady(root, entry) {
-  if (entry.type === 'tab' || entry.type === 'page') return true
+  // A resource page first renders a generic title. Measure its name after loading.
+  if (entry.type === 'page') return !root.querySelector('.generic-detail-page__loading')
+  if (entry.type === 'tab') return true
   if (entry.card) {
     const catalog = root.querySelector('.settings-catalog[aria-busy="false"]')
     return catalog && !catalog.querySelector('.settings-catalog__message--error')
@@ -148,8 +144,20 @@ function locateWhenReady(router, entry, keyboard, onReady) {
   const main = document.querySelector('.app-main')
   if (!main) return
   const observer = new MutationObserver(check)
-  const unwatch = router.afterEach((_to, _from, failure) => {
-    if (!failure) cancel()
+  const unwatch = router.afterEach((to, from, failure) => {
+    if (failure) return
+    // The destination table consumes its filters and replaces the URL. This
+    // completes the same visit, even if the page heading was already visible.
+    if (
+      from.query._globalSearch &&
+      !to.query._globalSearch &&
+      from.path === to.path &&
+      from.query.oid === to.query.oid
+    ) {
+      check()
+      return
+    }
+    cancel()
   })
   let frame
   let tabTimer
@@ -161,6 +169,7 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     cancelLocation = null
   }
   function check() {
+    if (entry.type === 'page' && router.currentRoute.value.query._globalSearch) return
     const pane = activePane()
     // The route can change before the tab binding catches up. Give the
     // observer a chance to see the requested tab before reporting a mismatch.
@@ -175,16 +184,23 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     tabTimer = undefined
     const root = pane || (!entry.tab && main.querySelector('.wrapper-content'))
     if (!root) return
+    if (
+      entry.type === 'page' &&
+      root.closest('.generic-detail-page') &&
+      root.querySelector('.el-result')
+    ) {
+      return cancel()
+    }
     if (!contentReady(root, entry)) return
     observer.disconnect()
     reveal(root, entry)
     // Let the section expand and the responsive grid finish measuring.
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
+        if (!root.isConnected) return cancel()
+        const target = showTarget(root, entry, keyboard)
         cancel()
-        if (!root.isConnected) return
-        pane?.dispatchEvent(new Event('reveal-tab'))
-        showTarget(root, entry, keyboard)
+        if (target) highlightSetting(target, router)
         onReady?.()
       })
     })
@@ -202,6 +218,22 @@ export function cancelSettingsNavigation() {
   currentRequest++
   cancelLocation?.()
   clearSettingHighlight()
+}
+
+// Menu and resource results share the same focus, cancellation and highlight lifecycle.
+export async function navigateToSearchPage(router, target, keyboard, onReady) {
+  cancelSettingsNavigation()
+  const request = currentRequest
+  const failure = await router.push(target)
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+  await nextTick()
+  const current = router.currentRoute.value
+  if (request !== currentRequest || (target.name && target.name !== current.name)) return
+  if (typeof target === 'string') {
+    const { path } = router.resolve(target)
+    if (current.path !== path && !current.path.startsWith(path + '/')) return
+  }
+  locateWhenReady(router, { type: 'page' }, keyboard, onReady)
 }
 
 export async function navigateToSetting(router, entry, keyboard, onReady) {

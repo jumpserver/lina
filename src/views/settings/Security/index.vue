@@ -1,10 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-tip="helpMessage"
-    :content-centered="false"
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :content-centered="false">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -12,6 +7,7 @@
 </template>
 
 <script>
+import { securityTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import Auth from './Auth.vue'
 import Password from './Password.vue'
@@ -45,35 +41,7 @@ export default {
   data() {
     return {
       activeMenu: 'LoginSession',
-      submenu: [
-        {
-          title: this.$t('SecurityLoginSessionLayout.Title'),
-          name: 'LoginSession'
-        },
-        {
-          title: this.$t('AuthSecurity'),
-          name: 'Auth'
-        },
-        {
-          title: this.$t('AuthLimit'),
-          name: 'AuthLimit'
-        },
-        {
-          title: this.$t('PasswordSecurity'),
-          name: 'Password'
-        },
-        {
-          title: this.$t('SessionSecurity'),
-          name: 'Session'
-        }
-      ]
-    }
-  },
-  computed: {
-    helpMessage() {
-      return this.activeMenu === 'LoginSession'
-        ? this.$t('SecurityLoginSessionLayout.PolicyHelp')
-        : ''
+      submenu: securityTabs(this)
     }
   }
 }

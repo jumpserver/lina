@@ -299,7 +299,7 @@ export default {
             setTimeout(() => this.$router.push(route), 100)
           }
         } else {
-          this.$store.dispatch('common/finishDrawerActionMeta', { action: vm.action, row: res })
+          vm.finishDrawerAction(res)
         }
       }
     },
@@ -396,13 +396,22 @@ export default {
       return getRuntimeActionMeta(this)
     },
     async setDrawerMeta() {
+      const owner = this.$store.state.common.drawerActionMeta
       const drawActionMeta = await this.getDrawerMeta()
       if (drawActionMeta && drawActionMeta.action) {
+        this.drawerOwner = owner
         this.drawer = true
         this.action = drawActionMeta.action
         this.row = drawActionMeta.row
         this.actionId = drawActionMeta.id || this.row?.id
       }
+    },
+    finishDrawerAction(row) {
+      // Each opening gets fresh metadata, even when the same host edits the same row again.
+      // A late save must never close the parent or a newer editor.
+      if (this.drawerOwner !== this.$store.state.common.drawerActionMeta) return false
+      this.$store.dispatch('common/finishDrawerActionMeta', { action: this.action, row })
+      return true
     },
     setMethod() {
       if (this.submitMethod instanceof Function) {

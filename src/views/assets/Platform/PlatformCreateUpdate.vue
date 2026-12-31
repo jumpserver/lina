@@ -28,6 +28,7 @@ export default {
   components: {
     GenericCreateUpdatePage
   },
+  emits: ['submitSuccess'],
   data() {
     return {
       loading: true,
@@ -140,8 +141,9 @@ export default {
     }
   },
   methods: {
-    onSubmitSuccess() {
+    onSubmitSuccess(res) {
       this.$store.dispatch('assets/cleanPlatforms')
+      this.$emit('submitSuccess', res)
     },
     updateSuMethodOptions() {
       const options = this.suMethods.filter((i) => {

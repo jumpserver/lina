@@ -148,7 +148,7 @@ export default {
         }
         assetTree = innerTree
       }
-      if (!targetNodeId || assetTree?.assetScope === '1') {
+      if (!targetNodeId || (this.dialogTreeAssetScope || assetTree?.assetScope) === '1') {
         return nodeIds
       }
 

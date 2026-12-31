@@ -172,7 +172,7 @@ export default {
             hidden: () => !hasHostResults(this.JobExecutionDetail)
           }
         ],
-        hasRightSide: false
+        actions: { hasUpdate: false, hasDelete: false }
       }
     }
   }

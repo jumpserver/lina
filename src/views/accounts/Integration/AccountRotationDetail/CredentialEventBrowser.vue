@@ -35,6 +35,7 @@
         :header-actions="headerActions"
         :table-metadata-provider="getCycleMetadata"
         activation-refresh="never"
+        @tag-search="syncCycleFilters"
         @loaded="handleCyclesLoaded"
       >
         <template #search-after>
@@ -45,14 +46,14 @@
               :start-placeholder="$t('DateStart')"
               :end-placeholder="$t('DateEnd')"
               :aria-label="$t('DateStart')"
-              @change="loadCycles(1)"
+              @change="setCycleDates"
             />
             <el-select
               v-model="kindFilter"
               clearable
               :placeholder="$t('PolicyCycleType')"
               :aria-label="$t('PolicyCycleType')"
-              @change="loadCycles(1)"
+              @change="$refs.cycleTable.setSearchValues({ kind: $event })"
             >
               <el-option
                 v-for="(label, value) in cycleKinds"
@@ -66,7 +67,7 @@
               clearable
               :placeholder="$t('Status')"
               :aria-label="$t('Status')"
-              @change="loadCycles(1)"
+              @change="$refs.cycleTable.setSearchValues({ cycle_status: $event })"
             >
               <el-option
                 v-for="(label, value) in cycleStatuses"
@@ -158,7 +159,7 @@
             <h4 class="record-heading">
               <el-icon><Guide /></el-icon>{{ $t('PolicyCycleStages') }}
               <el-tooltip
-                :content="$t('PolicyCycleStagesHelp')"
+                :content="$tooltipText($t('PolicyCycleStagesHelp'))"
                 :popper-style="{ maxWidth: '360px' }"
               >
                 <button
@@ -213,7 +214,7 @@
               <el-icon><Timer /></el-icon>
               {{ $t('RotationSourceWaitingEvent') }}
               <el-tooltip
-                :content="$t('SourceNoTrafficDurationHelp')"
+                :content="$tooltipText($t('SourceNoTrafficDurationHelp'))"
                 :popper-style="{ maxWidth: '360px' }"
               >
                 <button
@@ -414,8 +415,10 @@
                   </div>
                   <el-input
                     v-model="search"
-                    :placeholder="$t('PolicyEventClientSearch')"
+                    :placeholder="searchPlaceholder"
                     :aria-label="$t('PolicyEventClientSearch')"
+                    @focus="searchFocused = true"
+                    @blur="searchFocused = false"
                     clearable
                   />
                   <el-empty
@@ -563,6 +566,7 @@ import {
   reviewApplicationFailure
 } from '@/api/applicationCredential'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { subscribedAccountLabel } from '../components/subscriptionAccount'
 import { applicationFailureLabel } from '../components/applicationFailure'
 import {
@@ -634,6 +638,7 @@ export default {
       detailRequest: 0,
       latestRequest: 0,
       search: this.initialClient?.instance_id || '',
+      searchFocused: false,
       receiptFilter: '',
       recipientPage: 1,
       observationTimer: null,
@@ -658,7 +663,7 @@ export default {
     headerActions() {
       return {
         hasLeftActions: false,
-        hasSearch: false,
+        hasSearch: true,
         hasImport: false,
         hasExport: false,
         handleRefreshClick: () => this.loadCycles()
@@ -881,6 +886,10 @@ export default {
       }
       return filters
     },
+    searchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      return searchFieldHint([this.$t('InstanceID'), this.$t('Application')])
+    },
     filteredRecipients() {
       const search = this.search.trim().toLowerCase()
       return (this.recipientEvent?.recipients || [])
@@ -1039,7 +1048,31 @@ export default {
       }
     },
     async getCycleMetadata() {
-      return { actions: { GET: {} }, filters: {}, ordering: { fields: [] } }
+      const choice = (label, values) => ({
+        type: 'choice',
+        label: this.$t(label),
+        operators: ['exact'],
+        choices: Object.entries(values).map(([value, key]) => ({ value, label: this.$t(key) }))
+      })
+      return {
+        actions: { GET: {} },
+        ordering: { fields: [] },
+        search: { operators: [] },
+        filters: {
+          kind: choice('PolicyCycleType', cycleKinds),
+          cycle_status: choice('Status', cycleStatuses),
+          started_after: { type: 'datetime', label: this.$t('DateStart'), operators: ['exact'] },
+          started_before: { type: 'datetime', label: this.$t('DateEnd'), operators: ['exact'] }
+        }
+      }
+    },
+    syncCycleFilters(query) {
+      this.kindFilter = query.kind || ''
+      this.statusFilter = query.cycle_status || ''
+      this.dateRange =
+        query.started_after && query.started_before
+          ? [new Date(query.started_after), new Date(query.started_before)]
+          : null
     },
     async requestCycles(url, config) {
       this.cyclesFailed = false
@@ -1058,23 +1091,17 @@ export default {
         this.openCycle(this.initialCycleId)
       }
     },
-    async loadCycles(reset = false) {
+    setCycleDates(range) {
+      this.$refs.cycleTable.setSearchValues({
+        started_after: range?.[0]?.toISOString(),
+        started_before: range?.[1]?.toISOString()
+      })
+    },
+    async loadCycles() {
       if (this.latest) return this.loadLatestCycle()
       const table = this.$refs.cycleTable?.dataTable
       if (!table) return
-      if (reset) {
-        await table.search(
-          {
-            kind: this.kindFilter || '',
-            cycle_status: this.statusFilter || '',
-            started_after: this.dateRange?.length ? new Date(this.dateRange[0]).toISOString() : '',
-            started_before: this.dateRange?.length ? new Date(this.dateRange[1]).toISOString() : ''
-          },
-          true
-        )
-      } else {
-        await table.getList()
-      }
+      await table.getList()
       if (this.drawerVisible) await this.loadCycle(this.cycleId, { silent: true })
     },
     async openCycle(id) {

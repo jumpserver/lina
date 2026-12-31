@@ -1,7 +1,22 @@
+import isFalsey from './is-falsey.js'
+
 export const valueSeparator = '~'
 export const paramSeparator = ','
 export const queryFlag = 'q='
 export const queryPattern = new RegExp(queryFlag + '.*' + paramSeparator)
+
+// Commas belong to a single filter (e.g. name__in). Multiple submissions of
+// the same field must survive pagination, tree updates and export as separate
+// parameters. Leave unrelated arrays, such as lists of IDs, in their CSV form.
+export function normalizeQuery(query, fields) {
+  const result = {}
+  for (const [key, value] of Object.entries(query || {})) {
+    if (isFalsey(value)) continue
+    const repeated = Array.isArray(value) && (fields?.has(key) || key.includes('__'))
+    result[key] = repeated ? value.map((item) => String(item).trim()) : String(value).trim()
+  }
+  return result
+}
 
 /**
  * 转换query对象成可附在url上的字符串
@@ -17,12 +32,7 @@ export function stringify(query, equal = valueSeparator, delimiter = paramSepara
   return Object.keys(query)
     .flatMap((k) => {
       const value = query[k]
-      const shouldRepeat =
-        equal === '=' &&
-        delimiter === '&' &&
-        /__(?:exact|icontains|startswith|in|icontains_any|icontains_all)$/.test(k) &&
-        Array.isArray(value)
-      const values = shouldRepeat ? value : [value]
+      const values = equal === '=' && delimiter === '&' && Array.isArray(value) ? value : [value]
       return values.map((item) => `${k}${equal}${encodeURIComponent(item)}`)
     })
     .join(delimiter)

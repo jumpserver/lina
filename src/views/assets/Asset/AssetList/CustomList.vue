@@ -1,13 +1,13 @@
 <template>
-  <BaseList v-bind="config" :help-message="helpMessage" />
+  <CategoryList v-bind="config" />
 </template>
 
 <script>
-import BaseList from './components/BaseList'
+import CategoryList from './components/CategoryList'
 
 export default {
   components: {
-    BaseList
+    CategoryList
   },
   data() {
     return {
@@ -23,16 +23,6 @@ export default {
           }
         }
       }
-    }
-  },
-  computed: {
-    helpMessage() {
-      const hasPlatform = this.$store.state.assets.platforms.some(
-        (platform) => platform.category.value === 'custom'
-      )
-      return hasPlatform
-        ? this.$t('CustomHelpMessage')
-        : this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
     }
   }
 }

@@ -3,49 +3,45 @@
     <hamburger
       v-if="isMobile"
       :is-active="sidebar.opened"
-      class="hamburger-container is-show-menu"
+      class="hamburger-container"
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li v-if="!isMobile && showLogo" class="left-item">
-        <div class="nav-logo">
-          <Logo :collapse="false" />
-        </div>
+      <li
+        v-if="!isMobile && (showLogo || organizationEnabled)"
+        class="left-item nav-logo"
+        :class="{ collapsed: !sidebar.opened }"
+      >
+        <Logo v-if="showLogo" :collapse="!sidebar.opened" />
       </li>
       <li ref="controls" class="left-item organization-item">
-        <Organization v-if="showOrganization" class="organization" />
+        <!-- The 28px select sits 6px inside the header. Keep the same 4px gap as the icon menus. -->
+        <Organization
+          v-if="showOrganization"
+          class="organization"
+          :compact="compactOrganization"
+          :menu-offset="10"
+        />
       </li>
     </ul>
     <ul ref="tools" class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
       <li v-if="canSearch" ref="search" class="header-item header-search">
         <Search
-          :class="{ 'is-compact': compactSearch }"
+          :class="{ 'is-compact': compactSearch, 'has-tablet-shortcut': showIPadShortcut }"
           :can-search-settings="canSearchSettings"
-          :can-search-all="canSearchAll"
+          :organization-enabled="organizationEnabled"
+          :switchable-views="switchableViews"
+          :switchable-orgs="switchableOrgs"
+          :resource-types="resourceTypes"
         />
       </li>
-      <li class="header-item header-icon">
-        <SiteMessages />
-      </li>
+      <li :ref="(el) => (notificationTargets.announcement = el)" class="header-item header-icon" />
+      <li :ref="(el) => (notificationTargets.messages = el)" class="header-item header-icon" />
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
-        <el-tooltip
-          :disabled="$hideButtonTooltips"
-          :content="$tc('WebTerminal')"
-          :show-after="500"
-          effect="dark"
-        >
-          <WebTerminal :aria-label="$tc('WebTerminal')" />
-        </el-tooltip>
+        <WebTerminal />
       </li>
       <li v-if="ticketsEnabled" class="header-item header-hover">
-        <el-tooltip
-          :disabled="$hideButtonTooltips"
-          :content="$tc('Ticket')"
-          :show-after="500"
-          effect="dark"
-        >
-          <Tickets />
-        </el-tooltip>
+        <Tickets />
       </li>
       <li
         v-if="canSearchSettings"
@@ -75,9 +71,9 @@
 import { hasJumpGate } from '@/utils/jumpgate'
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
+import { isIPad } from '@/components/Settings/searchShortcut'
 import Hamburger from '@/components/Widgets/Hamburger'
 import AccountDropdown from './AccountDropdown'
-import SiteMessages from './SiteMessages'
 import Help from './Help'
 import WebTerminal from './WebTerminal'
 import Tickets from './Tickets'
@@ -85,15 +81,9 @@ import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
-
-// Keep the measurement and rendered widths in sync even before the stylesheet loads.
-const headerSizes = {
-  '--organization-min-width': '180px',
-  '--controls-gap': '8px',
-  '--search-width': '220px',
-  '--search-margin': '5px',
-  '--search-icon-width': '36px'
-}
+import { headerSizes } from './headerSizes'
+import { searchResourceTypes } from './resourceSearch'
+import { availableViews } from './viewNavigation'
 
 export default {
   components: {
@@ -103,32 +93,45 @@ export default {
     Help,
     Tickets,
     WebTerminal,
-    SiteMessages,
     SystemSetting,
     Logo,
     Search
   },
   mixins: [inputModality],
+  inject: ['notificationTargets'],
   props: {
     organizationEnabled: Boolean,
     showOrganization: Boolean
   },
   emits: ['organization-placement'],
   data() {
-    return { compactSearch: true, headerSizes }
+    return { compactSearch: true, compactOrganization: false, showIPadShortcut: false, headerSizes }
   },
   computed: {
     ...mapGetters(['sidebar', 'publicSettings', 'isMobile']),
+    switchableViews() {
+      const { viewRoutes, currentViewRoute } = this.$store.getters
+      return availableViews(viewRoutes).filter((view) => view.name !== currentViewRoute?.name)
+    },
+    switchableOrgs() {
+      // organizationEnabled already includes the license and the current page's visibility.
+      if (!this.organizationEnabled || this.$route.meta.disableOrgsChange) return []
+      const { usingOrgs, currentOrg } = this.$store.getters
+      return usingOrgs.filter((org) => org.id && !org.disabled && org.id !== currentOrg?.id)
+    },
     canSearch() {
-      return this.canSearchAll || this.canSearchSettings
+      return (
+        this.resourceTypes.length > 0 ||
+        this.canSearchSettings ||
+        this.switchableViews.length > 0 ||
+        this.switchableOrgs.length > 0
+      )
     },
     canSearchSettings() {
       return this.$hasPerm('settings.view_setting')
     },
-    canSearchAll() {
-      return this.$hasPerm(
-        'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
-      )
+    resourceTypes() {
+      return searchResourceTypes(this.$store.getters.currentUser, this.$router, this.$t)
     },
     ticketsEnabled() {
       return (
@@ -142,6 +145,7 @@ export default {
     }
   },
   watch: {
+    'sidebar.opened': 'scheduleHeaderLayout',
     organizationEnabled: 'scheduleHeaderLayout',
     canSearch: 'scheduleHeaderLayout'
   },
@@ -175,19 +179,31 @@ export default {
         parseFloat(getComputedStyle(tools).marginRight) -
         actionsWidth -
         px('--controls-gap')
-      const org = this.organizationEnabled ? px('--organization-min-width') : 0
-      const icon = this.canSearch ? px('--search-icon-width') : 0
-      this.compactSearch = width < org + px('--search-width') + px('--search-margin')
+      const expandedWidth = px('--expanded-control-width')
+      const expandedOrgWidth = this.organizationEnabled ? expandedWidth : 0
+      const compactWidth = px('--compact-control-width')
+      this.compactSearch = width < expandedOrgWidth + expandedWidth + px('--search-margin')
 
-      // A long account name can ellipsize to make room for the organization and search icon.
+      // A long account name can ellipsize to make room for the organization and search.
       const name = profile.querySelector('.account-name')
       const available = width + (name?.getBoundingClientRect().width || 0)
-      const fits = available >= org + icon
+      const shortcutWidth = px('--compact-search-shortcut-width')
+      this.showIPadShortcut =
+        isIPad && available >= shortcutWidth + (this.organizationEnabled ? compactWidth : 0)
+      const compactSearchWidth = this.showIPadShortcut ? shortcutWidth : compactWidth
+      const searchWidth = this.canSearch ? compactSearchWidth : 0
+      this.compactOrganization =
+        this.organizationEnabled && available < expandedOrgWidth + searchWidth
+      const organizationWidth = this.compactOrganization ? compactWidth : expandedOrgWidth
+      const fits = available >= organizationWidth + searchWidth
       profile.style.setProperty(
         '--account-name-limit',
-        Math.max(0, available - icon - (fits ? org : 0)) + 'px'
+        Math.max(0, available - searchWidth - (fits ? organizationWidth : 0)) + 'px'
       )
-      this.$emit('organization-placement', fits ? 'header' : 'sidebar')
+      this.$emit(
+        'organization-placement',
+        !fits ? 'sidebar' : this.compactOrganization ? 'compact' : 'header'
+      )
     },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
@@ -197,10 +213,6 @@ export default {
 </script>
 <style lang="scss" scoped>
 @use '@/styles/variables' as *;
-
-:global(.nav-header-dropdown.el-dropdown__popper .el-dropdown-menu) {
-  margin: 4px 0;
-}
 
 .navbar {
   --nav-control-radius: 4px;
@@ -222,24 +234,40 @@ export default {
     list-style: none;
   }
 
-  .is-show-menu {
-    display: none;
-  }
-
   .hamburger-container {
+    position: relative;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    line-height: 32px;
+    width: var(--nav-control-height);
+    height: var(--nav-control-height);
     margin: 0 8px;
-    padding: 1px 8px !important;
-    border-radius: 5px;
+    padding: 0;
+    border-radius: var(--nav-control-radius);
     border: 0;
-    background-color: var(--nav-hover-bg);
+    background-color: rgba(255, 255, 255, 0.08);
     color: #fff;
     cursor: pointer;
+
+    // Extend the touch target into the gutters without enlarging the visible button.
+    &::after {
+      content: '';
+      position: absolute;
+      width: $headerHeight;
+      height: $headerHeight;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--nav-hover-bg);
+      }
+    }
+
+    &:active,
+    &[aria-expanded='true'] {
+      background-color: var(--nav-hover-bg);
+    }
 
     &:focus-visible {
       outline: 2px solid currentColor;
@@ -248,12 +276,10 @@ export default {
   }
 
   .navbar-left {
-    $logo-width: 200px;
-
     display: flex;
     align-items: stretch;
     flex: 1 0 auto;
-    gap: 16px;
+    gap: var(--page-inline-padding, 20px);
     margin-right: var(--controls-gap);
     height: $headerHeight;
 
@@ -262,13 +288,14 @@ export default {
       align-items: center;
       flex: 0 0 auto;
 
-      .nav-logo {
-        display: flex;
-        align-items: center;
-        height: 100%;
-        width: $logo-width;
+      &.nav-logo {
+        width: $sideBarWidth;
 
-        &:hover {
+        &.collapsed {
+          width: $sideBarCollapsedWidth;
+        }
+
+        &:not(:empty):hover {
           background: var(--nav-hover-bg);
         }
       }
@@ -279,11 +306,72 @@ export default {
         min-width: 0;
       }
 
+      // On phones the compact trigger follows the hamburger, not a logo rail.
+      &:first-child .organization.is-compact {
+        justify-content: center;
+      }
+
       .organization {
         display: flex;
         align-items: center;
-        max-width: min(100%, 360px, max(var(--organization-min-width), 28vw));
+        width: var(--expanded-control-width);
         height: 100%;
+
+        &:not(.is-compact) {
+          :deep(.el-select__wrapper) {
+            padding-inline-start: var(--page-heading-icon-inset);
+            gap: var(--page-heading-icon-gap);
+          }
+
+          :deep(.el-select__prefix) {
+            width: var(--page-title-icon-size);
+            justify-content: center;
+          }
+        }
+
+        &.is-compact {
+          width: var(--compact-control-width);
+          justify-content: flex-start;
+
+          :deep(.el-select__wrapper) {
+            justify-content: center;
+            width: var(--nav-control-height);
+            padding: 0;
+            gap: 0;
+
+            &::after {
+              content: '';
+              position: absolute;
+              inset: -6px -4px;
+            }
+          }
+
+          :deep(.el-select__selection) {
+            flex: none;
+            width: 0;
+            overflow: hidden;
+          }
+
+          :deep(.el-select__suffix) {
+            display: none;
+          }
+        }
+
+        @media (hover: hover) {
+          :deep(
+            .el-select__wrapper.is-hovering:not(.is-disabled) .el-select__caret:not(.is-reverse)
+          ) {
+            opacity: 1;
+          }
+        }
+
+        :deep(.el-select__wrapper:has(.el-select__caret.is-reverse)) {
+          .el-select__prefix,
+          .el-select__placeholder,
+          .el-select__caret {
+            opacity: 0.72;
+          }
+        }
       }
 
       // 未找到与之对应的
@@ -384,7 +472,7 @@ export default {
       & :deep(.el-link__inner),
       & :deep(.el-dropdown),
       & :deep(.el-dropdown-link),
-      & :deep(.el-tooltip__trigger),
+      & :deep(.header-menu-trigger),
       & :deep(.header-tools) {
         display: flex;
         align-items: center;
@@ -427,14 +515,26 @@ export default {
       opacity: 0.88;
     }
 
-    .header-item:not(.header-search):hover::before,
-    &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
+    .header-item:not(.header-search):is(:hover, :active)::before,
+    &:not(.is-pointer)
+      .header-item:has(.header-menu-trigger:focus-visible:not(.focus-restored))::before {
       content: '';
       position: absolute;
       inset: 0 0.5px;
       z-index: -1;
       background: var(--nav-hover-bg);
       pointer-events: none;
+
+      .mobile & {
+        height: var(--nav-control-height);
+        margin: auto;
+        border-radius: var(--nav-control-radius);
+      }
+    }
+
+    // Keep the full hit area. The avatar and text link need their natural width.
+    .mobile & .header-item:not(.header-search, .header-profile, .header-jumpgate)::before {
+      width: var(--nav-control-height);
     }
   }
 }
@@ -442,9 +542,13 @@ export default {
 @media screen and (max-width: 992px) {
   .navbar {
     .navbar-right {
-      --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
+      --nav-action-padding: clamp(6px, 10vw - 24px, 10px);
 
       margin-right: 4px;
+
+      &:has(.announcement-toggle) {
+        --nav-action-padding: clamp(6px, 8vw - 20px, 10px);
+      }
 
       // Let the text link yield space before shrinking the touch targets.
       .header-jumpgate {

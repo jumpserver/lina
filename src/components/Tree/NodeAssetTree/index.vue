@@ -6,9 +6,13 @@
       'is-search-visible': treeSetting.showSearch && searchVisible
     }"
     class="node-asset-tree"
+    data-tooltip-boundary
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
+      :locked="innerTree?.moveLocked"
+      :node-actions="innerTree?.nodeActionSettings"
+      :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
       :show-menu="hasToolsMenu"
@@ -17,51 +21,77 @@
       @focus-search="focusSearchInput"
     >
       <template v-if="$slots['tree-header']" #header><slot name="tree-header" /></template>
-      <TreeSettingsGroup
+      <TreeSettingsSubmenu
         v-if="treeSetting.showDisplayContent"
-        :title="$t('NodeAssetTreeDisplayContent')"
+        icon="tree-nodes"
+        :title="$t('TreeMenu.NodeContent')"
+        :group-title="$t('NodeAssetTreeDisplayContent')"
         :model-value="displayMode"
         :options="nodeDisplayOptions"
         @change="handleDisplayModeChange"
-      />
+      >
+        <template v-if="includeAssets">
+          <TreeSettingsGroup
+            v-model:enabled="assetAddressVisible"
+            muted
+            toggle-icon="language-globe"
+            :title="$t('assetAddress')"
+          />
+          <TreeSettingsGroup
+            v-if="showAssetOrder"
+            :title="$t('NodeAssetTreeAssetOrder')"
+            :model-value="assetOrder"
+            :options="assetOrderOptions"
+            @change="handleAssetOrderChange"
+          />
+        </template>
+      </TreeSettingsSubmenu>
       <template v-if="treeSetting.showMetrics">
-        <TreeSettingsGroup
+        <TreeSettingsSubmenu
           v-for="group in metricGroups"
+          :icon="group.value === 'permission' ? 'tree-counts' : 'nav-monitor'"
           :key="group.value"
           :title="group.label"
+          :group-title="$t('NodeAssetTreeMetric')"
           :aria-label="$t('NodeAssetTreeMetric') + ' ' + group.label"
           :model-value="metricMode"
           :options="group.options"
           @change="setMetricMode"
         />
       </template>
-      <TreeSettingsGroup
-        v-if="treeSetting.showPermissionScope"
+      <PermissionCountMenu
+        v-if="permissionColumns"
+        :enabled="showRuleCounts"
+        :model-value="permissionCounts"
+        :options="treeSetting.permissionCountOptions"
+        @change="setPermissionCounts"
+      />
+      <TreeSettingsSubmenu
+        v-else-if="treeSetting.showPermissionScope"
+        icon="tree-counts"
         v-model:enabled="showRuleCounts"
         :title="$t('NodeAssetTreeMetricPermission')"
+        :group-title="$t('NodeAssetTreeMetric')"
         :aria-label="$t('PermissionScope')"
         :model-value="permissionScope"
         :options="permissionScopeOptions"
         :toggle-hint="$t('TreePermissionListHelp')"
         @change="setPermissionScope"
       />
-      <TreeSettingsGroup
-        v-if="treeSetting.showAccountScope"
-        v-model:enabled="countsVisible"
-        :title="$t('TreeAccountScope')"
-        :aria-label="$t('AccountScope')"
-        :model-value="metricMode"
-        :options="accountScopeOptions"
-        :list-hint="$t('TreeScopeCountListHelp')"
-        @change="setMetricMode"
+      <TreeCountMenu
+        v-if="treeSetting.showAccountScope || hasAssetCountSetting"
+        v-bind="resourceMenu"
+        @change="setResourceCounts"
       />
       <TreeSettingsGroup
-        v-else-if="hasAssetCountSetting"
-        v-model:enabled="countsVisible"
-        :title="$t('NodeAssetTreeMetricAsset')"
+        v-if="includeAssets && !treeSetting.showDisplayContent"
+        v-model:enabled="assetAddressVisible"
+        toggle-icon="language-globe"
+        :title="$t('NodeAssetTreeShowAssetAddress')"
       />
-      <TreeSettingsGroup
-        v-if="showAssetOrder"
+      <TreeSettingsSubmenu
+        v-if="showAssetOrder && !treeSetting.showDisplayContent"
+        icon="nav-sliders"
         :title="$t('NodeAssetTreeAssetOrder')"
         :model-value="assetOrder"
         :options="assetOrderOptions"
@@ -85,86 +115,76 @@
         </li>
       </template>
       <template #panel-search>
-        <el-tooltip
-          :content="searchPlaceholder"
-          :disabled="!showSearchPlaceholderTooltip"
-          :show-after="400"
-          placement="top"
+        <el-input
+          ref="searchInput"
+          aria-keyshortcuts="T"
+          v-model="searchKeyword"
+          :aria-label="searchPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
+          class="node-asset-tree__search-control node-asset-tree__search-input"
+          clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
+          @input="handleSearchInput"
+          @keydown.enter.prevent="handleSearchEnter"
+          @keydown.esc.stop.prevent="toggleSearch"
         >
-          <el-input
-            ref="searchInput"
-            aria-keyshortcuts="T"
-            v-model="searchKeyword"
-            :aria-label="searchPlaceholder"
-            :placeholder="visibleSearchPlaceholder"
-            class="node-asset-tree__search-control node-asset-tree__search-input"
-            clearable
-            @input="handleSearchInput"
-            @keydown.enter.prevent="handleSearchEnter"
-            @keydown.esc.stop.prevent="toggleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-            <template v-if="!treeSetting.showDisplayContent" #suffix>
-              <el-dropdown
-                v-bind="treeDropdownProps"
-                ref="searchSettingsDropdown"
-                :hide-on-click="false"
-                placement="bottom-end"
-                popper-class="x-tree-tools-popper node-asset-tree-search-settings-popper"
-                @command="handleSearchSetting"
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+          <template #suffix>
+            <kbd v-if="!searchKeyword" class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
+            <el-dropdown
+              v-if="includeAssets && !treeSetting.showDisplayContent"
+              v-bind="treeDropdownProps"
+              ref="searchSettingsDropdown"
+              :hide-on-click="false"
+              placement="bottom-end"
+              popper-class="x-tree-tools-popper node-asset-tree-search-settings-popper"
+              @command="handleSearchSetting"
+            >
+              <button
+                :aria-label="$t('NodeAssetTreeSearchAdvanced')"
+                :class="{ 'is-filtered': searchTarget !== 'all' }"
+                class="node-asset-tree__search-settings-trigger"
+                type="button"
+                @click.stop
+                @pointerdown.stop
               >
-                <button
-                  :aria-label="$t('NodeAssetTreeSearchAdvanced')"
-                  :class="{ 'is-filtered': searchTarget !== 'all' }"
-                  class="node-asset-tree__search-settings-trigger"
-                  type="button"
-                  @click.stop
-                  @pointerdown.stop
-                >
-                  <el-icon><Operation /></el-icon>
-                </button>
-                <template #dropdown>
-                  <el-dropdown-menu v-bind="treeMenuProps" class="x-tree-tools__menu">
-                    <li class="x-tree-settings__title">{{ $t('NodeAssetTreeSearchTarget') }}</li>
+                <el-icon><Operation /></el-icon>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu v-bind="treeMenuProps" class="x-tree-tools__menu">
+                  <li class="x-tree-settings__title">{{ $t('NodeAssetTreeSearchTarget') }}</li>
+                  <el-dropdown-item
+                    v-for="option in searchTargetOptions"
+                    :key="option.value"
+                    :class="{ 'is-selected': searchTarget === option.value }"
+                    :aria-current="searchTarget === option.value"
+                    :command="option.value"
+                  >
+                    <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
+                    <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
+                    <span>{{ option.label }}</span>
+                  </el-dropdown-item>
+                  <template v-if="searchTarget === 'asset'">
+                    <li class="x-tree-tools__divider" />
                     <el-dropdown-item
-                      v-for="option in searchTargetOptions"
-                      :key="option.value"
-                      :class="{ 'is-selected': searchTarget === option.value }"
-                      :command="option.value"
+                      :class="{ 'is-selected': searchIncludeParents }"
+                      role="menuitemcheckbox"
+                      :aria-checked="searchIncludeParents"
+                      command="include-parents"
                     >
-                      <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
-                      <span>{{ option.label }}</span>
-                      <svg-icon
-                        v-if="searchTarget === option.value"
-                        class="x-tree-tools__check"
-                        icon-class="tree-check"
-                      />
+                      <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
+                      <span class="x-tree-tools__icon"><svg-icon icon-class="nav-network" /></span>
+                      <span>{{ $t('NodeAssetTreeSearchIncludeParents') }}</span>
                     </el-dropdown-item>
-                    <template v-if="searchTarget === 'asset'">
-                      <li class="x-tree-tools__divider" />
-                      <el-dropdown-item
-                        :class="{ 'is-selected': searchIncludeParents }"
-                        command="include-parents"
-                      >
-                        <span class="x-tree-tools__icon"
-                          ><svg-icon icon-class="nav-network"
-                        /></span>
-                        <span>{{ $t('NodeAssetTreeSearchIncludeParents') }}</span>
-                        <svg-icon
-                          v-if="searchIncludeParents"
-                          class="x-tree-tools__check"
-                          icon-class="tree-check"
-                        />
-                      </el-dropdown-item>
-                    </template>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </template>
-          </el-input>
-        </el-tooltip>
+                  </template>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+        </el-input>
       </template>
     </TreeToolbar>
 
@@ -227,14 +247,24 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
 import Icon from '@/components/Widgets/Icon'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreePlatformIcon from '@/components/Tree/TreePlatformIcon.vue'
-import { useTreeCountVisibility } from '@/components/Tree/countPreference'
+import {
+  useTreeCountVisibility,
+  useTreeVisibilityPreference
+} from '@/components/Tree/countPreference'
 import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
 import NodeOptions from './NodeOptions.vue'
+import TreeSettingsSubmenu from '@/components/Tree/TreeSettingsSubmenu.vue'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
+import TreeCountMenu from '../TreeCountMenu.vue'
+import { resourceCountMenu } from '../resourceCounts'
+import PermissionCountMenu from '@/components/Tree/PermissionCountMenu.vue'
+import { initialPermissionCounts, permissionCountMixin } from '@/components/Tree/permissionCounts'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
@@ -251,9 +281,13 @@ import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-const MAX_SEARCH_RESULTS = 100
 const ASSET_ORDER_VALUES = Object.freeze(['name', 'address'])
 const DISPLAY_SEARCH_TARGETS = Object.freeze({ both: 'all', nodes: 'node', assets: 'asset' })
+const SEARCH_FIELDS = {
+  all: ['WFNodeName', 'AssetName', 'Address'],
+  node: ['WFNodeName'],
+  asset: ['AssetName', 'Address']
+}
 const NODE_DISPLAY_VALUES = Object.keys(DISPLAY_SEARCH_TARGETS)
 const ASSET_ICON_MAP = Object.freeze({
   database: 'fa-database',
@@ -340,11 +374,15 @@ function responseWithResults(response, results) {
  */
 export default {
   name: 'NodeAssetTree',
+  mixins: [permissionCountMixin],
   components: {
     Icon,
     NodeOptions,
+    PermissionCountMenu,
+    TreeCountMenu,
     TreeFolderIcon,
     TreePlatformIcon,
+    TreeSettingsSubmenu,
     TreeSettingsGroup,
     TreeToolbar,
     XTree
@@ -372,8 +410,10 @@ export default {
   ],
   setup({ setting }) {
     return {
+      innerTree: useTemplateRef('tree'),
       treeDropdownProps,
       treeMenuProps,
+      assetAddressVisible: useTreeVisibilityPreference(setting.assetAddressPreferenceKey),
       ...useTreeSearchVisibility(setting),
       ...useTreeCountVisibility(setting)
     }
@@ -420,7 +460,7 @@ export default {
       defaultPermissionScope = 'effective'
     }
     return {
-      assetOrder: defaultAssetOrder,
+      preferredAssetOrder: defaultAssetOrder,
       childTruncations: [],
       displayMode:
         this.setting.showDisplayContent && NODE_DISPLAY_VALUES.includes(cachedSettings.displayMode)
@@ -429,19 +469,21 @@ export default {
       metricMode: defaultMode,
       nodeSettings: new Map(),
       permissionScope: defaultPermissionScope,
+      ...initialPermissionCounts(this.setting, cachedSettings),
       showRuleCounts:
         this.setting.showPermissionScope === false || cachedSettings.showRuleCounts !== false,
       actionRoot: null,
       searchFocusFrame: null,
       searchIncludeParents: defaultSearchIncludeParents,
       searchKeyword: '',
-      searchPlaceholderOverflow: false,
-      searchPlaceholderResizeObserver: null,
       searchState: { active: false, truncated: false },
       customSearchTarget: defaultTarget
     }
   },
   computed: {
+    structureLoading() {
+      return this.$refs.tree?.structureLoading
+    },
     treeSetting() {
       return createXTreeSetting({
         showCollapse: true,
@@ -456,7 +498,6 @@ export default {
         minHeight: '360px',
         childrenAssetLimit: 100,
         childrenNodeLimit: 100,
-        searchLimit: MAX_SEARCH_RESULTS,
         ...this.setting,
         loadMode: this.setting.loadMode || X_TREE_LOAD_MODES.LAZY
       })
@@ -475,7 +516,21 @@ export default {
       return this.treeSetting.assetIconMode === 'platform'
     },
     effectiveMetricMode() {
-      return this.metricMode
+      return this.permissionColumns?.[0]?.key || this.metricMode
+    },
+    rootPermissionColumns() {
+      if (!this.permissionColumns) return
+      // An organization root cannot inherit rules. Show its direct count only once.
+      const counts = this.permissionCounts.map((scope) =>
+        scope === 'effective' ? 'direct' : scope
+      )
+      return this.treeSetting.permissionCountOptions
+        .filter(({ value }) => counts.includes(value))
+        .map((column) =>
+          column.value === 'total'
+            ? { ...column, help: this.$t('UserTreeAmountTipOrganization') }
+            : column
+        )
     },
     activeAmountTypes() {
       if (this.treeSetting.countResource === 'none') {
@@ -517,43 +572,46 @@ export default {
         }
       ]
     },
-    accountScopeOptions() {
-      return [
-        {
-          icon: 'nav-network',
-          label: this.$t('AssetScopeWithDescendants'),
-          help: this.$t('AccountScopeWithDescendantsHelp'),
-          value: 'account_all'
-        },
-        {
-          icon: 'nav-folder',
-          label: this.$t('AssetScopeDirect'),
-          help: this.$t('AccountScopeDirectHelp'),
-          value: 'account_direct'
-        }
-      ]
+    accountScope() {
+      if (this.treeSetting.showAccountScope) return this.metricMode === 'account_direct' ? '1' : '0'
+    },
+    selectedResourceScope() {
+      return this.$refs.tree?.selectedResourceScope
+    },
+    dualResourceCounts() {
+      return (
+        this.treeSetting.showAccountScope &&
+        this.countsVisible &&
+        this.bothCounts &&
+        this.displayMode !== 'assets'
+      )
+    },
+    resourceMenu() {
+      return resourceCountMenu(this, this.accountScope)
+    },
+    assetOrder() {
+      // Keep the saved preference when addresses are temporarily hidden.
+      return this.assetAddressVisible ? this.preferredAssetOrder : 'name'
     },
     assetOrderOptions() {
-      return [
+      const options = [
         {
-          icon: 'nav-tag',
+          icon: 'tree-name',
           label: this.$t('NodeAssetTreeAssetOrderName'),
           value: 'name'
-        },
-        {
-          icon: 'nav-link',
-          label: this.$t('NodeAssetTreeAssetOrderAddress'),
-          value: 'address'
         }
       ]
+      if (this.assetAddressVisible) {
+        options.push({
+          icon: 'language-globe',
+          label: this.$t('NodeAssetTreeAssetOrderAddress'),
+          value: 'address'
+        })
+      }
+      return options
     },
     nodeDisplayOptions() {
       return [
-        {
-          icon: 'nav-grid',
-          label: this.$t('NodeAssetTreeDisplayBoth'),
-          value: 'both'
-        },
         {
           icon: 'nav-folder',
           label: this.$t('NodeAssetTreeDisplayNodes'),
@@ -563,6 +621,11 @@ export default {
           icon: 'nav-monitor',
           label: this.$t('NodeAssetTreeDisplayAssets'),
           value: 'assets'
+        },
+        {
+          icon: 'nav-grid',
+          label: this.$t('NodeAssetTreeDisplayBoth'),
+          value: 'both'
         }
       ]
     },
@@ -573,7 +636,7 @@ export default {
           label: this.$t('NodeAssetTreeMetricAsset'),
           options: [
             {
-              icon: 'nav-network',
+              icon: 'tree-nodes',
               label: this.$t('AssetScopeWithDescendants'),
               help: this.$t('NodeAssetTreeMetricAssetAll'),
               value: 'asset_all'
@@ -620,20 +683,19 @@ export default {
       return this.treeSetting.showAssetOrder && this.displayMode !== 'nodes'
     },
     hasAssetCountSetting() {
-      return (
-        this.showCountToggle &&
-        this.treeSetting.countResource === 'asset' &&
-        !this.treeSetting.showPermissionScope
-      )
+      if (!this.showCountToggle || this.treeSetting.showPermissionScope) return false
+      return this.treeSetting.countResource === 'asset'
     },
     hasToolsMenu() {
       return (
+        !!this.innerTree?.nodeActionSettings ||
         this.showRootOptions ||
         this.treeSetting.showMetrics ||
         this.treeSetting.showPermissionScope ||
         this.treeSetting.showAccountScope ||
         this.hasAssetCountSetting ||
         this.treeSetting.showDisplayContent ||
+        this.includeAssets ||
         this.showAssetOrder
       )
     },
@@ -641,6 +703,7 @@ export default {
       return this.treeSetting.showSearch || this.hasToolsMenu
     },
     searchTarget() {
+      if (!this.includeAssets) return 'node'
       return this.treeSetting.showDisplayContent
         ? DISPLAY_SEARCH_TARGETS[this.displayMode]
         : this.customSearchTarget
@@ -661,22 +724,16 @@ export default {
       ]
     },
     visibleSearchPlaceholder() {
-      if (!this.searchPlaceholderOverflow) return this.searchPlaceholder
-      return this.searchTargetOptions.find((option) => option.value === this.searchTarget).label
-    },
-    showSearchPlaceholderTooltip() {
-      return !this.searchKeyword && this.searchPlaceholderOverflow
+      if (!this.searchFocused) return this.$t('Search')
+      const fields = SEARCH_FIELDS[this.searchTarget] || SEARCH_FIELDS.all
+      return searchFieldHint(fields.map((key) => this.$t(key)))
     },
     currentSearchContext() {
-      const configuredLimit = Math.max(
-        1,
-        Number(this.treeSetting.searchLimit) || MAX_SEARCH_RESULTS
-      )
       return {
         includeParents:
           this.searchTarget !== 'asset' ||
           (!this.treeSetting.showDisplayContent && this.searchIncludeParents),
-        limit: Math.min(configuredLimit, MAX_SEARCH_RESULTS),
+        limit: this.treeSetting.searchLimit,
         target: this.searchTarget
       }
     },
@@ -686,6 +743,15 @@ export default {
         : null
       return {
         ...this.treeSetting,
+        listTreeScope: this.dualResourceCounts ? 'all' : this.listTreeScope,
+        accountScope: this.accountScope,
+        dualResourceCounts: this.dualResourceCounts,
+        amountColumns: this.permissionColumns,
+        getAmountColumns: this.permissionColumns ? this.getPermissionColumns : undefined,
+        activeAmountKey: `permission_${this.currentPermissionScope}`,
+        listTreeDisplay: this.displayMode === 'both' ? 'all' : this.displayMode,
+        listTreeOrder: this.assetOrder,
+        normalizeListTree: normalizeNodeAssetResponse,
         amountPredicate: this.shouldHandleAmount,
         amountTypes: this.activeAmountTypes,
         amountsEnabled: this.treeSetting.showPermissionScope
@@ -712,7 +778,7 @@ export default {
         getNodeLabelParts: this.getResourceLabelParts,
         getChildrenViewOptions: this.getNodeViewOptions,
         getNodeKey: (node) => node?.meta?.data?.tree_id ?? node?.id,
-        getNodeAmountTitle: this.getMetricAmountTitle,
+        getNodeAmountTitle: this.treeSetting.getNodeAmountTitle || this.getMetricAmountTitle,
         initialData,
         lazyLoad: true,
         loadChildren: this.loadChildren,
@@ -738,18 +804,15 @@ export default {
   created() {
     this.debouncedSearch = _.debounce(this.searchNow, 250)
   },
-  mounted() {
-    if (this.searchVisible) this.observeSearchPlaceholder()
-  },
   watch: {
-    showRuleCounts: 'persistSettings',
-    searchPlaceholder() {
-      this.$nextTick(this.updateSearchPlaceholderOverflow)
-    }
+    assetOrder() {
+      if (this.treeSetting.showDisplayContent) return this.restartTreeView('sort')
+      return this.applyLoadedNodeSettings()
+    },
+    showRuleCounts: 'persistSettings'
   },
   beforeUnmount() {
     this.debouncedSearch?.cancel()
-    this.searchPlaceholderResizeObserver?.disconnect()
     window.cancelAnimationFrame(this.searchFocusFrame)
   },
   methods: {
@@ -822,10 +885,7 @@ export default {
       if (typeof this.provider.search !== 'function') {
         return []
       }
-      const response = await this.provider.search({
-        ...payload,
-        limit: Math.min(Number(payload.limit) || 1000, 1000)
-      })
+      const response = await this.provider.search(payload)
       const normalized = normalizeNodeAssetResponse(
         this.withMetricValues(response, this.metricMode)
       )
@@ -837,13 +897,23 @@ export default {
       }
       return normalized
     },
-    async loadMetrics(nodeIds, { fresh, nodes, signal }) {
+    getPermissionColumns(node) {
+      if (!this.permissionColumns) return
+      if (this.isAsset(node)) return this.leafPermissionColumns
+      // A search result can start below the root. Only organization roots have numeric keys.
+      const key = node?.meta?.data?.tree_key
+      return /^\d+$/.test(key) ? this.rootPermissionColumns : this.permissionColumns
+    },
+    async loadMetrics(nodeIds, { fresh, nodes, signal, filters }) {
       if (typeof this.provider.metrics !== 'function') {
         return { results: [] }
       }
       const response = await this.provider.metrics({
         fresh,
         mode: this.effectiveMetricMode,
+        includeDirect: this.dualResourceCounts,
+        metrics: this.permissionMetricKeys(nodes),
+        filters,
         nodeIds,
         nodes: nodes.map(toNodeAssetResource),
         search: this.searchState.active
@@ -898,7 +968,8 @@ export default {
       this.$emit('children-truncated', truncation)
       this.treeSetting.callback?.onChildrenTruncated?.(truncation)
     },
-    handleSearchInput() {
+    handleSearchInput(value) {
+      if (!value.trim()) return this.handleSearchEnter()
       this.debouncedSearch()
     },
     handleSearchEnter() {
@@ -929,9 +1000,6 @@ export default {
     toggleSearch() {
       this.toggleSearchVisibility()
       if (!this.searchVisible) {
-        this.searchPlaceholderResizeObserver?.disconnect()
-        this.searchPlaceholderResizeObserver = null
-        this.searchPlaceholderOverflow = false
         this.$refs.searchSettingsDropdown?.handleClose()
         this.searchKeyword = ''
         this.debouncedSearch.cancel()
@@ -944,43 +1012,8 @@ export default {
         this.searchFocusFrame = window.requestAnimationFrame(() => {
           this.searchFocusFrame = null
           this.$refs.searchInput?.focus?.()
-          this.observeSearchPlaceholder()
         })
       })
-    },
-    observeSearchPlaceholder() {
-      this.searchPlaceholderResizeObserver?.disconnect()
-      const input = this.$refs.searchInput?.input
-      if (!input) {
-        return
-      }
-      if (typeof ResizeObserver !== 'undefined') {
-        this.searchPlaceholderResizeObserver = new ResizeObserver(
-          this.updateSearchPlaceholderOverflow
-        )
-        this.searchPlaceholderResizeObserver.observe(input)
-      }
-      this.updateSearchPlaceholderOverflow()
-    },
-    updateSearchPlaceholderOverflow() {
-      const input = this.$refs.searchInput?.input
-      if (!input || typeof window === 'undefined') {
-        this.searchPlaceholderOverflow = false
-        return
-      }
-      const style = window.getComputedStyle(input)
-      const canvas = document.createElement('canvas')
-      const context = canvas.getContext('2d')
-      if (!context) {
-        this.searchPlaceholderOverflow = false
-        return
-      }
-      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-      const horizontalPadding =
-        (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
-      const availableWidth = Math.max(0, input.clientWidth - horizontalPadding)
-      this.searchPlaceholderOverflow =
-        context.measureText(this.searchPlaceholder).width > availableWidth + 1
     },
     handleSearchStateChange(state) {
       if (state.error) {
@@ -996,20 +1029,35 @@ export default {
     handleTreeInitFinish(tree) {
       this.$emit('tree-init-finish', tree)
     },
-    handleSelected(event, data) {
+    handleSelected(event, data, { amountKey, assetScope, refresh } = {}) {
       const resource = toNodeAssetResource(data)
+      this.selectPermissionCount(event, data, amountKey)
+      const scope = this.dualResourceCounts ? (assetScope ?? '0') : this.accountScope
       const context = {
-        metricMode: this.effectiveMetricMode,
-        ...(this.effectiveMetricMode.startsWith('account_')
-          ? { assetScope: this.effectiveMetricMode === 'account_direct' ? '1' : '0' }
-          : {}),
-        permissionAll: this.permissionScope === 'direct' ? '0' : '1',
-        permissionScope: this.permissionScope,
+        metricMode:
+          scope == null
+            ? this.effectiveMetricMode
+            : scope === '1'
+              ? 'account_direct'
+              : 'account_all',
+        ...(scope != null && { assetScope: scope }),
+        ...(refresh && { refresh }),
+        permissionAll: this.currentPermissionScope === 'direct' ? '0' : '1',
+        permissionScope: this.currentPermissionScope,
         search: this.searchState.active ? { ...this.searchState } : null
       }
       this.treeSetting.callback?.onSelected?.(event, data, context)
       this.$emit('select', resource, context)
       this.$emit('selected', resource, context)
+    },
+    setResourceCounts(values) {
+      this.countsVisible = values.length > 0
+      if (!this.treeSetting.showAccountScope) return
+      this.bothCounts = values.length > 1
+      if (!values.length) return
+      const mode = values.includes('0') ? 'account_all' : 'account_direct'
+      if (this.metricMode !== mode) this.setMetricMode(mode)
+      else this.notifyMetricModeChange(mode)
     },
     setMetricMode(value) {
       if (!getAllowedMetricModes(this.treeSetting).includes(value)) {
@@ -1025,7 +1073,9 @@ export default {
       }
       this.persistSettings()
       if (previousMode !== value) {
-        this.reloadVisibleMetrics({ allLoaded: true, fresh: false, resetNormal: true })
+        if (!this.treeSetting.showAccountScope) {
+          this.reloadVisibleMetrics({ allLoaded: true, fresh: false, resetNormal: true })
+        }
         this.notifyMetricModeChange(value)
       }
       if (previousScope !== this.permissionScope) {
@@ -1044,11 +1094,18 @@ export default {
         const scope = value === 'account_direct' ? '1' : '0'
         this.treeSetting.callback?.onAssetScopeChange?.(scope, current)
         if (current) {
-          this.handleSelected(null, current)
+          this.$refs.tree.selectNode(current, scope)
+          this.handleSelected(null, current, { assetScope: scope })
         }
       }
     },
     setPermissionScope(value) {
+      if (this.permissionColumns) {
+        if (this.treeSetting.permissionCountOptions.some((option) => option.value === value)) {
+          this.setPermissionCounts([value])
+        }
+        return
+      }
       if (value !== 'direct' && value !== 'effective') {
         return
       }
@@ -1077,10 +1134,11 @@ export default {
     },
     persistSettings() {
       writeCachedSettings(this.treeSetting, {
-        assetOrder: this.assetOrder,
+        assetOrder: this.preferredAssetOrder,
         metricMode: this.metricMode,
         permissionScope: this.permissionScope,
         ...(this.treeSetting.showPermissionScope && { showRuleCounts: this.showRuleCounts }),
+        ...(this.permissionColumns && { permissionCounts: this.permissionCounts }),
         ...(this.treeSetting.showDisplayContent
           ? { displayMode: this.displayMode }
           : { searchIncludeParents: this.searchIncludeParents, searchTarget: this.searchTarget })
@@ -1104,14 +1162,15 @@ export default {
       await this.$nextTick()
       if (this.searchKeyword.trim()) await this.searchNow()
     },
-    async handleAssetOrderChange(value) {
-      if (!ASSET_ORDER_VALUES.includes(value) || value === this.assetOrder) {
+    handleAssetOrderChange(value) {
+      if (
+        value === this.assetOrder ||
+        !this.assetOrderOptions.some((item) => item.value === value)
+      ) {
         return
       }
-      this.assetOrder = value
+      this.preferredAssetOrder = value
       this.persistSettings()
-      if (this.treeSetting.showDisplayContent) return this.restartTreeView('sort')
-      await this.applyLoadedNodeSettings()
     },
     nodeOptionGroups(node) {
       return [
@@ -1136,6 +1195,7 @@ export default {
       )
     },
     getNodeSetting(node, field, fallback) {
+      if (field === 'assetOrder' && !this.assetAddressVisible) return 'name'
       const value = this.nodeSettings.get(String(node?.id ?? ''))?.[field]
       return value === undefined ? fallback : value
     },
@@ -1225,8 +1285,12 @@ export default {
         return [data?.name || data?.meta?.data?.value || '']
       }
       const name = data?.meta?.data?.name || data?.name || ''
+      if (!this.assetAddressVisible) return [name || this.$t('Asset')]
       const address = data?.address || data?.meta?.data?.address || ''
-      return name && address ? [name, ` (${address})`] : [name || address]
+      if (!name || !address) return [name || address]
+      // The same asset can appear under parents with different sort orders.
+      const order = this.nodeSettings.get(data.pId)?.assetOrder ?? this.assetOrder
+      return order === 'address' ? [address, ` · ${name}`] : [name, ` · ${address}`]
     },
     shouldHandleAmount(data) {
       return this.activeAmountTypes.includes(data?.meta?.type)
@@ -1256,19 +1320,13 @@ export default {
     },
     getMetricAmountTitle(node) {
       if (this.effectiveMetricMode.startsWith('account_')) {
+        const help = this.treeSetting.countHelp
         if (this.isAsset(node)) {
-          return this.$t('AssetTreeAmountTipAccount')
+          return help?.asset || this.$t('AssetTreeAmountTipAccount')
         }
-        return this.$t(
-          this.effectiveMetricMode === 'account_direct'
-            ? 'NodeTreeAmountTipAccountDirect'
-            : 'NodeTreeAmountTipAccountAll'
-        )
-      }
-      const keyMap = {
-        asset_all: 'NodeAssetTreeAmountTipAssetAll',
-        asset_direct: 'NodeAssetTreeAmountTipAssetDirect',
-        search_assets: 'NodeAssetTreeAmountTipSearchAssets'
+        return this.effectiveMetricMode === 'account_direct'
+          ? help?.direct || this.$t('NodeTreeAmountTipAccountDirect')
+          : help?.all || this.$t('NodeTreeAmountTipAccountAll')
       }
       if (this.effectiveMetricMode === 'permission_direct') {
         return this.$t(
@@ -1284,11 +1342,19 @@ export default {
             : 'NodeAssetTreeAmountTipPermissionNodeEffective'
         )
       }
-      const key = keyMap[this.effectiveMetricMode]
-      return key ? this.$t(key) : ''
+      if (this.effectiveMetricMode === 'search_assets') {
+        return this.$t('NodeAssetTreeAmountTipSearchAssets')
+      }
+      if (this.effectiveMetricMode === 'asset_direct') {
+        return this.$t('NodeAssetTreeAmountTipAssetDirect')
+      }
+      return this.effectiveMetricMode === 'asset_all'
+        ? this.$t('NodeAssetTreeAmountTipAssetAll')
+        : ''
     },
     async refresh() {
       this.childTruncations = []
+      this.debouncedSearch.cancel()
       this.searchKeyword = ''
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()
@@ -1314,17 +1380,41 @@ export default {
     getAllNodes() {
       return this.$refs.tree?.getAllNodes?.() || []
     },
+    getNodePath(id) {
+      return this.$refs.tree?.getNodePath(id) || []
+    },
     getTreeSnapshot() {
+      const snapshot = this.$refs.tree?.getTreeSnapshot?.()
       return {
-        ...this.$refs.tree?.getTreeSnapshot?.(),
+        ...snapshot,
         effectiveMetricMode: this.effectiveMetricMode,
-        metricMode: this.metricMode,
-        permissionScope: this.permissionScope,
+        metricMode:
+          this.dualResourceCounts && snapshot?.assetScope === '1'
+            ? 'account_direct'
+            : this.metricMode,
+        permissionScope: this.currentPermissionScope,
         search: { ...this.searchState }
       }
     },
-    selectNode(node) {
-      return this.$refs.tree?.selectNode?.(node)
+    loadNodePath(key, isCurrent) {
+      // XTree uses the provider's prefixed tree keys, not resource UUIDs.
+      const parts = key.split(':')
+      const path = parts.map((_, i) => 'node:' + parts.slice(0, i + 1).join(':'))
+      return this.$refs.tree?.loadNodePath(path, isCurrent)
+    },
+    expandToNode(id, options) {
+      return this.$refs.tree?.expandToNode(id, options)
+    },
+    restoreAssetScope(scope) {
+      if (this.treeSetting.showAccountScope && !this.dualResourceCounts) {
+        this.metricMode = scope === '1' ? 'account_direct' : 'account_all'
+      }
+    },
+    clearSelection() {
+      return this.$refs.tree?.clearSelection()
+    },
+    selectNode(node, scope) {
+      return this.$refs.tree?.selectNode?.(node, scope)
     },
     hideRMenu() {
       return this.$refs.tree?.hideRMenu?.()

@@ -79,8 +79,7 @@ const pageContentLayout = await load('layout/components/pageContentLayout.js', {
 })
 const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
-  PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
-  TabView: {},
+  Icon: {},
   Page: {},
   TAB_NAVIGATION_CONTEXT,
   TAB_NAVIGATION_SCOPE,
@@ -800,8 +799,6 @@ test('a custom page back action works with short history while dashboards remain
     EnterpriseUpgradeMask: {},
     UserConfirmDialog: {},
     isSubPageRoute: () => true,
-    PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
-    unref,
     window: { history }
   })
   const vm = { $route: { path: '/tickets/tickets/create' }, goBack: Page.props.goBack.default }
@@ -1032,7 +1029,7 @@ test('detail actions appear once, beside visible tabs or in the page or drawer h
           ])
         }
       },
-      TabView: () => h('div')
+      Icon: {}
     }
   }
   const render = await template('GenericDetailPage')
@@ -1244,9 +1241,8 @@ test('asset selection passes relation limits through to the picker dialog', asyn
   assert.match(await renderToString(app), /picker/)
 })
 
-test('narrow detail pages fold panels into a rail that opens one at a time', async () => {
-  const width = Vue.ref(1000)
-  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
+function loadTwoColPage(width) {
+  return load('layout/components/Page/TwoColPage.vue', {
     computed,
     nextTick,
     provide: Vue.provide,
@@ -1255,6 +1251,11 @@ test('narrow detail pages fold panels into a rail that opens one at a time', asy
     useContainerWidth: () => width,
     DetailPanelRail: {}
   })
+}
+
+test('narrow detail pages fold panels into a rail that opens one at a time', async () => {
+  const width = Vue.ref(1000)
+  const TwoCol = await loadTwoColPage(width)
   let layout
   let view
   const app = renderer().createApp({
@@ -1303,15 +1304,7 @@ test('narrow detail pages fold panels into a rail that opens one at a time', asy
 
 test('relation tabs keep their editors beside the table down to 680px', async () => {
   const width = Vue.ref(800)
-  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
-    computed,
-    nextTick,
-    provide: Vue.provide,
-    ref: Vue.ref,
-    shallowReactive: Vue.shallowReactive,
-    useContainerWidth: () => width,
-    DetailPanelRail: {}
-  })
+  const TwoCol = await loadTwoColPage(width)
   let layout
   let view
   const app = renderer().createApp({

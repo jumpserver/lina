@@ -207,6 +207,12 @@ async function createAccountForm(get) {
       fields: [
         { name: 'asset', resource: 'asset', type: 'string', required: true },
         {
+          name: 'secret_type',
+          type: 'choice',
+          default: 'password',
+          choices: [{ value: 'password' }, { value: 'ssh_key' }]
+        },
+        {
           name: 'accounts',
           resource: 'account',
           depends_on: 'asset',
@@ -253,7 +259,8 @@ test('account picker resets with asset/organization and ignores obsolete request
   assert.deepEqual(requests[1].config.params, {
     org_id: 'org-1',
     field: 'accounts',
-    asset: 'asset-2'
+    asset: 'asset-2',
+    secret_type: 'password'
   })
   form.param_accounts = ['name,with,commas']
   assert.deepEqual(vm.cleanFormValue(form).request_data.accounts, ['name,with,commas'])
@@ -601,6 +608,15 @@ test('reapply hydrates resource labels, original workflow and file paths without
     { value: 'asset-1', label: 'Server (127.0.0.1)' }
   ])
   assert.equal(vm.cleanFormValue(vm.initial).source_ticket_id, 'old')
+  assert.equal(vm.initial.param_secret_type, 'password')
+  source.request_data.secret_type = 'ssh_key'
+  await vm.configure()
+  assert.equal(vm.cleanFormValue(vm.initial).request_data.secret_type, 'ssh_key')
+  assert.deepEqual(vm.initial.param_accounts, ['root'])
+  source.request_data.secret_type = 'unknown'
+  await vm.configure()
+  assert.equal(vm.formReady, false)
+  assert.equal(vm.loadError, true)
   source.type = 'file_transfer'
   vm.plugins.push({
     type: 'file_transfer',
@@ -698,6 +714,118 @@ test('saving a file transfer excludes uploaded files and attachments after confi
   assert.equal(values.attachments[0].name, 'proof.pdf')
   assert.deepEqual(values.param_files, ['temp-id'])
   assert.deepEqual(values.param_attachments, ['attachment-id'])
+})
+
+async function savedFormWithFailedOptions(kind) {
+  const vm = await createAccountForm(async () => [])
+  vm.$route = { query: { form_id: 'saved', edit_template: kind === 'template' ? '1' : '0' } }
+  vm.$axios.get = async (url) => {
+    if (!url.includes('/ticket-forms/')) throw new Error('offline')
+    return {
+      id: 'saved',
+      kind,
+      name: 'Production',
+      type: 'change_secret',
+      org_id: 'org-1',
+      workflow_id: 'flow',
+      request_data: { asset: 'server', secret_type: 'ssh_key', accounts: ['admin', 'ops'] },
+      warnings: []
+    }
+  }
+  await vm.configure()
+  return vm
+}
+
+test('changing credential type clears same-name accounts and discards a pending retry', async () => {
+  const vm = await savedFormWithFailedOptions('draft')
+  const form = { ...vm.initial }
+  const update = (patch) => Object.assign(form, patch)
+  const requests = []
+  vm.$axios.get = (url, { params }) => new Promise((resolve) => requests.push({ params, resolve }))
+  const accounts = vm.fieldsMeta.param_accounts
+  assert.equal(accounts.el.validateEvent, false)
+  assert.equal(accounts.required, true)
+  const pending = accounts.on['visible-change']([true], update)
+  assert.equal(requests[0].params.secret_type, 'ssh_key')
+  const type = vm.fieldsMeta.param_secret_type
+  assert.equal(type.type, 'radio-group')
+  form.param_secret_type = 'password'
+  const change = type.on.change([form.param_secret_type], update)
+  assert.deepEqual(form.param_accounts, [])
+  assert.equal(requests[1].params.asset, 'server')
+  assert.equal(requests[1].params.secret_type, 'password')
+  requests[1].resolve(['admin'])
+  await change
+  requests[0].resolve(['ops'])
+  await pending
+  assert.deepEqual(accounts.el.options, [{ value: 'admin', label: 'admin' }])
+  assert.deepEqual(form.param_accounts, [])
+})
+
+test('saving only a comment preserves draft and template selections while options are offline', async () => {
+  for (const kind of ['draft', 'template']) {
+    const vm = await savedFormWithFailedOptions(kind)
+    const values = { ...vm.initial, comment: 'Revised' }
+    assert.equal(vm.invalidWorkflow, false)
+    assert.equal(vm.prefillWarnings, false)
+    assert.equal(vm.pendingAccounts, true)
+    let saved
+    vm.$axios.put = async (url, payload) => {
+      saved = payload
+    }
+    vm.$router = { push() {} }
+    vm.$message = { success() {} }
+    await vm.ticketFormButtons[0].callback(values, { validateField: async () => true })
+    assert.equal(saved.comment, 'Revised')
+    assert.equal(saved.workflow_id, 'flow')
+    assert.equal(saved.request_data.secret_type, 'ssh_key')
+    assert.deepEqual(saved.request_data.accounts, ['admin', 'ops'])
+  }
+})
+
+test('only successful retries remove unavailable selections from a saved form', async () => {
+  for (const accounts of [['admin', 'ops'], ['ops'], []]) {
+    const vm = await savedFormWithFailedOptions('draft')
+    const values = { ...vm.initial }
+    const update = (patch) => Object.assign(values, patch)
+    const retry = vm.fieldsMeta.param_accounts.on['visible-change']
+    await retry([true], update)
+    assert.deepEqual(values.param_accounts, ['admin', 'ops'])
+    assert.equal(vm.prefillWarnings, false)
+    vm.$axios.get = async (url) => (url.includes('/workflows/') ? [] : accounts)
+    await retry([true], update)
+    assert.deepEqual(values.param_accounts, accounts)
+    assert.equal(vm.prefillWarnings, accounts.length < 2)
+    assert.equal(vm.accountStates.accounts.failed, false)
+    assert.equal(vm.pendingAccounts, false)
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, '')
+    assert.equal(vm.invalidWorkflow, true)
+    vm.$axios.get = async () => {
+      throw new Error('offline')
+    }
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, '')
+  }
+})
+
+test('retry respects manual account removals and asset changes', async () => {
+  const vm = await savedFormWithFailedOptions('draft')
+  const values = { ...vm.initial, param_accounts: ['ops'] }
+  const update = (patch) => Object.assign(values, patch)
+  const handlers = vm.fieldsMeta.param_accounts.on
+  handlers.change([values.param_accounts], update)
+  vm.$axios.get = async () => ['admin']
+  await handlers['visible-change']([true], update)
+  assert.deepEqual(values.param_accounts, [])
+
+  vm.$axios.get = async () => {
+    throw new Error('offline')
+  }
+  await vm.fieldsMeta.param_asset.on.change(['new-server'], update)
+  vm.$axios.get = async () => ['admin', 'ops']
+  await handlers['visible-change']([true], update)
+  assert.deepEqual(values.param_accounts, [])
 })
 
 test('templates open as editable new requests and only explicit template editing updates the original', async () => {
@@ -800,7 +928,9 @@ test('a saved draft can be updated without a workflow and saved separately as an
   vm.$axios.post = async (url, payload) => calls.push({ url, payload })
   vm.$axios.put = async (url, payload) => calls.push({ url, payload })
   vm.$router = { push: (route) => calls.push({ route }) }
-  vm.$message = { success() {} }
+  const messages = []
+  vm.$message = { success: (message) => messages.push(message) }
+  vm.$t = (key, params) => (key === 'TicketDraftSaved' ? params.menu : key)
   vm.plugins[0].resource_adjustment = true
   await vm.configure()
   assert.equal(vm.fieldsMeta.org_id.el.disabled, true)
@@ -821,6 +951,7 @@ test('a saved draft can be updated without a workflow and saved separately as an
   assert.equal(calls[1].payload.date_updated, draft.date_updated)
   assert.equal(calls[1].payload.source_ticket_id, 'old-ticket')
   assert.deepEqual(calls[2].route, { name: 'MyTicketList' })
+  assert.deepEqual(messages, ['TicketTemplateSaved', 'RequestTickets → TicketDrafts'])
   vm.$route.query.edit_template = '1'
   await vm.configure()
   assert.equal(vm.formReady, false)

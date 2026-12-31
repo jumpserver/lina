@@ -1,40 +1,35 @@
 <template>
   <DetailFormatter :col="col" :row="row" :prevent-click="formatterArgs.preventClick">
-    <el-popover
-      ref="popover"
-      :disabled="popoverClosed || !showItems"
-      :show-after="500"
+    <TableInfoPopover
+      v-if="showItems"
+      :key="row.id"
       :title="title"
-      placement="top-start"
-      trigger="hover"
-      width="400"
-      @show="getAsyncItems"
+      :loading="loading"
+      popper-class="amount-info-popover"
+      @before-enter="getAsyncItems"
     >
-      <div class="detail-content">
-        <div
-          v-for="[index, item] of Object.entries(items)"
-          :key="getKey(item, index)"
-          class="detail-item"
-        >
-          <span class="detail-item-name">{{ item }}</span>
-        </div>
+      <ul v-if="items.length" :aria-label="title">
+        <li v-for="(item, index) in items" :key="index">{{ item }}</li>
+      </ul>
+      <div v-else class="table-info-status" role="status">
+        {{ $t(failed ? 'LoadFailed' : 'NoData') }}
       </div>
-      <template #reference>
-        <span @click="closePopover">{{ amount }}</span>
+      <template #reference="{ hide }">
+        <span @click="!formatterArgs.preventClick && hide()">{{ amount }}</span>
       </template>
-    </el-popover>
+    </TableInfoPopover>
+    <span v-else>{{ amount }}</span>
   </DetailFormatter>
 </template>
 
 <script>
+import TableInfoPopover from '../TableInfoPopover.vue'
 import DetailFormatter from './DetailFormatter.vue'
 import BaseFormatter from './base.vue'
 
 export default {
   name: 'AmountFormatter',
-  components: {
-    DetailFormatter
-  },
+  components: { DetailFormatter, TableInfoPopover },
   extends: BaseFormatter,
   props: {
     formatterArgsDefault: {
@@ -54,16 +49,16 @@ export default {
     }
   },
   data() {
-    const formatterArgs = Object.assign(this.formatterArgsDefault, this.col.formatterArgs || {})
     return {
-      formatterArgs: formatterArgs,
-      listData: formatterArgs.async ? [] : this.cellValue || [],
-      amount: '',
-      asyncGetDone: false,
-      popoverClosed: false
+      loadedItems: null,
+      request: null,
+      failed: false
     }
   },
   computed: {
+    formatterArgs() {
+      return { ...this.formatterArgsDefault, ...this.col.formatterArgs }
+    },
     title() {
       if (this.formatterArgs.title) {
         return this.formatterArgs.title
@@ -71,80 +66,40 @@ export default {
       const label = this.col?.label || this.col?.prop || ''
       return String(label).replace('amount', '').replace('数量', '')
     },
-    cellValueToRemove() {
-      return this.formatterArgs.cellValueToRemove || []
+    amount() {
+      if (this.formatterArgs.async) return this.cellValue
+      if (!this.cellValue || typeof this.cellValue !== 'object') return 0
+      const values = Array.isArray(this.cellValue) ? this.cellValue : Object.keys(this.cellValue)
+      const excluded = this.formatterArgs.cellValueToRemove || []
+      return values.filter((value) => !excluded.includes(value)).length
+    },
+    loading() {
+      return this.formatterArgs.async && !this.failed && this.loadedItems === null
     },
     items() {
-      if (this.formatterArgs.async && !this.asyncGetDone) {
-        return [this.$t('Loading') + '...']
-      }
-      const getItem = this.formatterArgs.getItem || ((item) => item.name)
-
-      let data = []
-
-      if (Array.isArray(this.listData)) {
-        data = this.listData.map((item) => getItem(item)).filter(Boolean)
-      } else if (this.listData && typeof this.listData === 'object') {
-        data = Object.entries(this.listData)
-          .map(([key, value]) => {
-            const item = { key: key, value: value }
-            return getItem(item)
-          })
-          .filter(Boolean)
-      }
-
-      return data
+      const data = this.formatterArgs.async ? this.loadedItems : this.cellValue
+      const values = Array.isArray(data)
+        ? data
+        : Object.entries(data || {}).map(([key, value]) => ({ key, value }))
+      return values.map((item) => this.formatterArgs.getItem(item)).filter(Boolean)
     },
     showItems() {
-      return this.amount !== 0 && this.amount !== ''
+      return this.formatterArgs.showItems && this.amount > 0
     }
   },
   watch: {
-    cellValue: {
-      handler(newValue) {
-        // listData 需要重新赋值一遍 items 重新计算
-        this.listData = newValue
-        this.computeAmount()
-      }
-    }
-  },
-  async mounted() {
-    this.computeAmount()
-  },
-  activated() {
-    this.popoverClosed = false
-  },
-  deactivated() {
-    this.closePopover()
+    'row.id': 'resetItems',
+    cellValue: 'resetItems'
   },
   beforeUnmount() {
-    this.closePopover()
+    this.request?.abort()
   },
   methods: {
-    closePopover() {
-      this.popoverClosed = true
-      this.$refs.popover?.hide?.()
-    },
-    computeAmount() {
-      if (this.formatterArgs.async) {
-        this.amount = this.cellValue
-      } else {
-        let cellValue = []
-        if (Array.isArray(this.cellValue)) {
-          cellValue = this.cellValue
-        } else if (this.cellValue && typeof this.cellValue === 'object') {
-          cellValue = Object.keys(this.cellValue)
-        } else {
-          cellValue = []
-        }
-
-        this.amount = (
-          cellValue?.filter((value) => !this.cellValueToRemove.includes(value)) || []
-        ).length
-      }
-    },
-    getKey(item, index) {
-      return index + item
+    resetItems() {
+      this.request?.abort()
+      this.request = null
+      this.loadedItems = null
+      this.failed = false
     },
     getDefaultUrl() {
       const url = new URL(this.url, location.origin)
@@ -152,46 +107,33 @@ export default {
       return url.pathname
     },
     async getAsyncItems() {
-      if (!this.formatterArgs.async) {
-        return
+      if (!this.formatterArgs.async || this.request || this.loadedItems !== null) return
+      const { url, params, transform } = this.formatterArgs.ajax
+      const controller = new AbortController()
+      this.request = controller
+      this.failed = false
+      try {
+        const response = await this.$axios.get(url || this.getDefaultUrl(), {
+          params,
+          signal: controller.signal
+        })
+        if (controller.signal.aborted) return
+        const data = transform
+          ? transform(response)
+          : response[this.col.prop.replace('_amount', '')]
+        this.loadedItems = data || []
+      } catch {
+        if (!controller.signal.aborted) this.failed = true
+      } finally {
+        if (this.request === controller) this.request = null
       }
-      if (this.asyncGetDone) {
-        return
-      }
-      const url = this.formatterArgs.ajax.url || this.getDefaultUrl()
-      const params = this.formatterArgs.ajax.params || {}
-      const transform =
-        this.formatterArgs.ajax.transform || ((resp) => resp[this.col.prop.replace('_amount', '')])
-      const response = await this.$axios.get(url, { params: params })
-      this.listData = transform(response)
-      this.asyncGetDone = true
     }
   }
 }
 </script>
-<style lang="scss" scoped>
-.detail-content {
-  padding: 5px 10px;
-  max-height: 60vh;
-  min-height: 200px;
-  overflow-y: auto;
-}
 
-.detail-item {
-  border-bottom: 1px solid var(--color-border);
-  padding: 5px 0;
-  margin-bottom: 0;
-
-  &:hover {
-    background-color: #f5f7fa;
-  }
-}
-
+<style scoped>
 :deep(.detail) {
   padding: 0 5px;
-}
-
-.detail-item:first-child {
-  //border-top: 1px solid #EBEEF5;
 }
 </style>

@@ -1,37 +1,22 @@
 <template>
   <div>
-    <component
-      :is="tableTooltip || 'el-tooltip'"
-      v-if="formatterArgs.hasTips"
-      :show-after="500"
-      placement="bottom"
-    >
-      <template #content>
-        <div>
-          <template v-if="tipsIsArray">
-            <div v-for="tip of tips" :key="tip">
-              <span>{{ tip }}</span>
-              <br />
-            </div>
-          </template>
-          <span v-else>
-            {{ tips }}
-          </span>
-        </div>
-      </template>
-      <i :class="'fa ' + iconClass" />
-    </component>
-    <i v-else :class="'fa ' + iconClass" />
+    <StatusIcon
+      v-button-tooltip.verbatim="tipText"
+      standalone
+      :icon="icon"
+      :class="statusKey + 'Status'"
+    />
   </div>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import StatusIcon from './StatusIcon.vue'
 
 export default {
   name: 'StatusFormatter',
   extends: BaseFormatter,
-  inject: { tableTooltip: { default: null } },
+  components: { StatusIcon },
   props: {
     formatterArgsDefault: {
       type: Object,
@@ -56,16 +41,17 @@ export default {
     }
   },
   computed: {
-    iconClass() {
-      const key = this.formatterArgs.getChoicesKey(this.cellValue)
-      return this.formatterArgs.faChoices[key] + ' ' + key + 'Status'
+    statusKey() {
+      return this.formatterArgs.getChoicesKey(this.cellValue)
     },
-    tips() {
-      const vm = this
-      return this.formatterArgs.getTip(this.cellValue, vm)
+    icon() {
+      return this.formatterArgs.faChoices[this.statusKey] || ''
     },
-    tipsIsArray() {
-      return Array.isArray(this.tips)
+    tipText() {
+      if (!this.formatterArgs.hasTips) return ''
+      const value = this.formatterArgs.getTip(this.cellValue, this)
+      const tips = Array.isArray(value) ? value : [value]
+      return tips.map((tip) => this.$tooltipText(tip)).join('\n')
     }
   }
 }

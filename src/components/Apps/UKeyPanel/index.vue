@@ -134,7 +134,9 @@
         />
       </el-form>
       <template #footer>
-        <el-button @click="cancelInputDialog">{{ $t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" @click="cancelInputDialog">{{
+          $t('Cancel')
+        }}</el-button>
         <el-button type="primary" @click="confirmInputDialog">{{ $t('Confirm') }}</el-button>
       </template>
     </el-dialog>

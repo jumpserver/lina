@@ -4,7 +4,14 @@
       v-if="imageSrc || icon?.name"
       :class="['detail-heading__icon', { 'is-round': imageSrc && icon.round }]"
     >
-      <img v-if="imageSrc" :key="imageSrc" :src="imageSrc" alt="" @error="failedSrc = imageSrc" />
+      <component
+        :is="icon.component || 'img'"
+        v-if="imageSrc"
+        :key="imageSrc"
+        :src="imageSrc"
+        alt=""
+        @error="failedSrc = imageSrc"
+      />
       <Icon v-else-if="icon.name" :icon="icon.name" />
     </span>
 
@@ -12,7 +19,7 @@
       <div class="detail-heading__line">
         <span v-if="!compact" class="detail-heading__title" :title="title">{{ title }}</span>
         <template v-for="badge in badges" :key="badge.key">
-          <el-tooltip :disabled="!badge.tip" placement="bottom" :show-after="300">
+          <el-tooltip :disabled="!badge.tip" placement="bottom">
             <template #content>
               <div class="detail-heading__tip">
                 <div v-for="(line, index) in toLines(badge.tip)" :key="index">{{ line }}</div>

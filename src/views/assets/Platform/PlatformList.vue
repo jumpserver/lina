@@ -1,11 +1,10 @@
 <template>
   <TabPage
     :content-centered="false"
-    v-if="!loading"
+    v-if="tabsReady"
     v-model:active-menu="tab.activeMenu"
-    :help-tip="platformPageHelpMsg"
+    :help-tip="$t('PlatformPageHelpMsg')"
     :submenu="tab.submenu"
-    style="--tab-page-icon-size: 16px"
   >
     <GenericListTable
       :key="tab.activeMenu"
@@ -20,11 +19,11 @@
 
 <script>
 import { TabPage } from '@/layout/components'
+import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { fallbackPlatformIcon } from '@/utils/jms/index'
-import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
+import { platformTabs } from '@/views/assets/menuTabs'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
@@ -32,12 +31,12 @@ export default {
     TabPage,
     GenericListTable
   },
+  setup: useTabPageLoading,
   data() {
     const vm = this
     return {
       createDrawer: () => import('@/views/assets/Platform/PlatformCreateUpdate.vue'),
       detailDrawer: () => import('@/views/assets/Platform/PlatformDetail/index.vue'),
-      loading: true,
       tab: {
         submenu: [],
         activeMenu: 'host'
@@ -59,8 +58,8 @@ export default {
         columnsMeta: {
           name: {
             formatterArgs: {
-              getIcon: ({ row }) => row.icon_url,
-              onIconError: fallbackPlatformIcon
+              iconComponent: 'PlatformIcon',
+              getIcon: ({ row }) => row.icon_url
             }
           },
           assets_amount: {
@@ -183,12 +182,6 @@ export default {
     }
   },
   computed: {
-    platformPageHelpMsg() {
-      if (this.tab.activeMenu === 'custom' && !this.headerActions.moreCreates.dropdown.length) {
-        return this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
-      }
-      return this.$t('PlatformPageHelpMsg')
-    },
     url() {
       return `/api/v1/assets/platforms/?category=${this.tab.activeMenu}`
     }
@@ -196,24 +189,22 @@ export default {
   watch: {
     'tab.activeMenu'() {
       this.changeMoreCreates()
+    },
+    tabsReady: {
+      flush: 'post',
+      handler(ready) {
+        if (!ready) return
+        const { id, name } = this.$route.query
+        if (id) this.$refs.genericListTable.onDetail({ row: { id, name } })
+      }
     }
   },
-  activated() {},
   async mounted() {
     try {
       await this.setCategoriesTab()
     } finally {
       this.changeMoreCreates()
       this.loading = false
-    }
-
-    const name = this.$route.query?.name
-    const platform = this.$route.query?.id
-
-    if (platform) {
-      this.$nextTick(() => {
-        this.$refs.genericListTable.onDetail({ row: { id: platform, name } })
-      })
     }
   },
   methods: {
@@ -234,22 +225,8 @@ export default {
       this.headerActions.moreCreates.dropdown = types
     },
     async setCategoriesTab() {
-      const state = await this.$store.dispatch('assets/getAssetCategories')
-      for (const item of state.assetCategories) {
-        this.tab.submenu.push({
-          name: item.value,
-          title: item.label,
-          icon: assetCategoryIcons[item.value] || 'nav-shapes'
-        })
-      }
-      // The API omits custom until the first custom platform is installed.
-      if (!state.assetCategories.some((item) => item.value === 'custom')) {
-        this.tab.submenu.push({
-          name: 'custom',
-          title: this.$t('CustomType'),
-          icon: assetCategoryIcons.custom
-        })
-      }
+      await this.$store.dispatch('assets/getAssetCategories')
+      this.tab.submenu = platformTabs(this)
     }
   }
 }

@@ -77,9 +77,11 @@ export default {
               hasDelete: true,
               extraActions: [
                 {
+                  name: 'publish',
+                  icon: 'action-upload',
                   title: this.$t('Publish'),
                   can: this.$hasPerm('terminal.change_virtualapppublication'),
-                  callback: ({ row, reloadTable }) => vm.publish(row).then(reloadTable)
+                  callback: ({ row, reload }) => vm.publish(row).then(() => reload())
                 }
               ]
             }

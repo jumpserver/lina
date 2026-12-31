@@ -3,16 +3,16 @@
     <Teleport v-if="showToolBar" :to="toolbarTarget || 'body'" :disabled="!toolbarTarget">
       <div class="actions" :class="{ 'header-actions': toolbarTarget }">
         <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
-          <el-tooltip
+          <el-button
             v-if="!item.isScrollButton || showScrollButton"
-            :disabled="$hideButtonTooltips"
-            :content="item.tip"
-            :show-after="500"
+            v-button-tooltip="item.tip"
+            size="small"
+            type="default"
+            :aria-label="item.tip"
+            @click="item.callback()"
           >
-            <el-button size="small" type="default" :aria-label="item.tip" @click="item.callback()">
-              <svg-icon :icon-class="item.icon" />
-            </el-button>
-          </el-tooltip>
+            <svg-icon :icon-class="item.icon" />
+          </el-button>
         </div>
       </div>
     </Teleport>

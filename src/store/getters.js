@@ -19,6 +19,7 @@ const getters = {
   },
   currentRole: (state) => state.users.currentRole,
   currentUser: (state) => state.users.profile,
+  navigationLayout: (state) => state.users.navigationLayout,
   currentViewRoute: (state) => state.permission.currentViewRoute,
   viewRoutes: (state) => state.permission.addRoutes,
   publicSettings: (state) => state.settings.publicSettings,
@@ -37,7 +38,8 @@ const getters = {
   isSystemAdmin: (state) =>
     state.users.profile.system_roles.some((i) => i?.id === '00000000-0000-0000-0000-000000000001'),
   sqlQueryCounter: (state) => state.common.sqlQueryCounter,
-  showSqlQueryCounter: (state) => state.common.showSqlQueryCounter,
+  showSqlQueryCounter: (state) =>
+    import.meta.env.VITE_SHOW_SQL_QUERY_COUNTER !== 'false' && state.common.showSqlQueryCounter,
   inDrawer: (state) => state.common.inDrawer,
   drawerCloseNonce: (state) => state.common.drawerCloseNonce
 }

@@ -33,6 +33,7 @@
 
 <script lang="jsx">
 import ListTable from '@/components/Table/ListTable'
+import TableInfoPopover from '@/components/Table/TableInfoPopover.vue'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import Drawer from '@/components/Drawer/index.vue'
 import {
@@ -92,27 +93,25 @@ export default {
             label: this.$t('Status'),
             width: '200px',
             formatter: (row) => (
-              <el-tooltip
-                content={this.$t('CredentialRotationLockedHelp')}
-                disabled={row.status === 'idle'}
+              <el-tag
+                v-button-tooltip={
+                  row.status === 'idle' ? '' : this.$t('CredentialRotationLockedHelp')
+                }
+                type={!row.is_active ? 'info' : row.status === 'idle' ? 'success' : 'warning'}
+                style={{
+                  height: 'auto',
+                  minHeight: '24px',
+                  lineHeight: '20px',
+                  whiteSpace: 'normal'
+                }}
               >
-                <el-tag
-                  type={!row.is_active ? 'info' : row.status === 'idle' ? 'success' : 'warning'}
-                  style={{
-                    height: 'auto',
-                    minHeight: '24px',
-                    lineHeight: '20px',
-                    whiteSpace: 'normal'
-                  }}
-                >
-                  {this.mode === 'subscription'
-                    ? this.$t(row.is_active ? 'Enabled' : 'Disabled')
-                    : credentialStatusLabel(
-                        this.selectedCredential?.id === row.id ? this.selectedCredential : row,
-                        this.$t
-                      )}
-                </el-tag>
-              </el-tooltip>
+                {this.mode === 'subscription'
+                  ? this.$t(row.is_active ? 'Enabled' : 'Disabled')
+                  : credentialStatusLabel(
+                      this.selectedCredential?.id === row.id ? this.selectedCredential : row,
+                      this.$t
+                    )}
+              </el-tag>
             )
           },
           ...(this.mode === 'subscription'
@@ -224,37 +223,41 @@ export default {
         ? this.$t('AllApplicationAccounts')
         : accounts.map(subscribedAccountLabel).join(', ') || '-'
       return (
-        <el-tooltip
-          placement="top"
+        <TableInfoPopover
           trigger={['hover', 'focus']}
+          title={this.$t('CredentialPolicyAccountScope')}
+          popper-class="subscription-accounts-popover"
           disabled={row.subscription_all_authorized}
           v-slots={{
-            content: () => (
-              <div>
-                {accounts.map((account) => (
-                  <div key={account.id}>{subscribedAccountLabel(account)}</div>
-                ))}
-                <div>
-                  {this.$t('CredentialPolicyScopeSummary', {
-                    accounts: row.subscription_accounts_amount ?? 0,
-                    assets: row.subscription_assets_amount ?? 0
-                  })}
-                </div>
-              </div>
+            reference: ({ hide }) => (
+              <button
+                type="button"
+                class="credential-account-summary truncate-content"
+                onClick={() => {
+                  hide()
+                  this.openDetail(row)
+                }}
+              >
+                <span class="credential-account-names">{summary}</span>
+                {!row.subscription_all_authorized && remaining > 0 && (
+                  <span class="credential-account-more">+{remaining}</span>
+                )}
+              </button>
             )
           }}
         >
-          <button
-            type="button"
-            class="credential-account-summary truncate-content"
-            onClick={() => this.openDetail(row)}
-          >
-            <span class="credential-account-names">{summary}</span>
-            {!row.subscription_all_authorized && remaining > 0 && (
-              <span class="credential-account-more">+{remaining}</span>
-            )}
-          </button>
-        </el-tooltip>
+          <ul>
+            {accounts.map((account) => (
+              <li key={account.id}>{subscribedAccountLabel(account)}</li>
+            ))}
+          </ul>
+          <div class="table-info-status">
+            {this.$t('CredentialPolicyScopeSummary', {
+              accounts: row.subscription_accounts_amount ?? 0,
+              assets: row.subscription_assets_amount ?? 0
+            })}
+          </div>
+        </TableInfoPopover>
       )
     },
     renderRotationAccount(row, account) {
@@ -266,15 +269,14 @@ export default {
     },
     renderRotationValue(row, label, tooltip) {
       return (
-        <el-tooltip placement="top" trigger={['hover', 'focus']} content={tooltip}>
-          <button
-            type="button"
-            class="credential-account-summary truncate-content"
-            onClick={() => this.openDetail(row)}
-          >
-            <span class="credential-account-names">{label}</span>
-          </button>
-        </el-tooltip>
+        <button
+          v-button-tooltip_verbatim={tooltip}
+          type="button"
+          class="credential-account-summary truncate-content"
+          onClick={() => this.openDetail(row)}
+        >
+          <span class="credential-account-names">{label}</span>
+        </button>
       )
     },
     async loadRows() {

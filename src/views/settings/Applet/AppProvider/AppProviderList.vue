@@ -1,8 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      <span ref="helpRef" class="app-provider-help" />
-    </el-alert>
     <ListTable
       v-bind="$data"
       ref="table"
@@ -44,15 +41,7 @@ export default {
             }
           },
           load: {
-            formatterArgs: {
-              classChoices: {
-                '': 'success',
-                offline: 'fa fa-chain-broken text-danger',
-                critical: 'fa fa-bolt text-warning',
-                high: 'fa fa-exclamation-triangle text-info',
-                normal: 'fa fa-check text-primary'
-              }
-            }
+            formatterArgs: { statusLabel: true }
           },
           actions: {
             formatter: ActionsFormatter,
@@ -80,22 +69,6 @@ export default {
         hasExport: false,
         hasImport: false
       }
-    }
-  },
-  mounted() {
-    this.renderHelp()
-  },
-  activated() {
-    this.renderHelp()
-  },
-  methods: {
-    renderHelp() {
-      this.$nextTick(() => {
-        const el = this.$refs.helpRef
-        if (el) {
-          el.innerHTML = this.$xss.process(String(this.$t('AppProviderHelpMessage') || ''))
-        }
-      })
     }
   }
 }

@@ -3,11 +3,12 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { message } from '@/utils/vue/message'
-import { rememberQuery } from './history'
+import { prefixedMode } from '@/layout/components/NavHeader/searchGroups'
+import { resourceSelection } from '@/layout/components/NavHeader/resourceSearch'
 import { matchSettings } from './match'
 import { cancelSettingsNavigation, navigateToSetting } from './navigate'
 
-export function useSettingsSearch(props) {
+export function useSettingsSearch(props, history) {
   const { t, locale } = useI18n()
   const store = useStore()
   const router = useRouter()
@@ -15,22 +16,44 @@ export function useSettingsSearch(props) {
   const isOpen = ref(false)
   const search = ref('')
   const scope = ref('all')
-  const settingsScope = computed(
-    () => props.canSearchSettings && (scope.value === 'settings' || !props.canSearchAll)
+  const canSearchAll = computed(() => props.resourceTypes.length > 0)
+  const resourceInput = computed(() => resourceSelection(search.value, props.resourceTypes))
+  const resourceType = computed(() => resourceInput.value?.type)
+  // Keep the user's input intact so removing the symbol restores the original scope.
+  const searchMode = computed(() => {
+    const text = search.value.trim()
+    if (text === '?' || text === '？') return 'help'
+    // Explicit scopes never fall back to other sources when permission is missing.
+    return prefixedMode(text)
+  })
+  const keyword = computed(() => {
+    if (resourceInput.value) return resourceInput.value.expression.trim()
+    const text = search.value.trim()
+    return searchMode.value ? text.slice(1).trimStart() : text
+  })
+  const searchSettings = computed(
+    () => props.canSearchSettings && (!searchMode.value || searchMode.value === 'settings')
+  )
+  // A settings workspace changes ranking and history. Only "@" limits the search.
+  const settingsScope = computed(() => searchMode.value === 'settings')
+  const preferSettings = computed(
+    () => searchSettings.value && (settingsScope.value || scope.value === 'settings')
   )
   const loading = ref(false)
   const failed = ref(false)
   const pagesOnly = ref(false)
   const entries = shallowRef(null)
   const restoreId = ref()
-  const matches = computed(() => matchSettings(entries.value || [], search.value))
+  const matches = computed(() =>
+    searchSettings.value ? matchSettings(entries.value || [], keyword.value) : []
+  )
   let request = 0
   let pending
   let resume
 
-  // Both scopes share one permission-filtered index for the lifetime of the dialog.
+  // Load the index for settings history or when a query needs it.
   const needed = computed(
-    () => isOpen.value && props.canSearchSettings && (settingsScope.value || !!search.value.trim())
+    () => isOpen.value && searchSettings.value && (preferSettings.value || !!keyword.value)
   )
 
   function reset() {
@@ -56,7 +79,7 @@ export function useSettingsSearch(props) {
       // Older servers lack the index. A denial or network failure is not a missing endpoint.
       pagesOnly.value = error?.response?.status === 404
       if (pagesOnly.value) return
-      if (error?.response?.status === 403 && settingsScope.value) {
+      if (error?.response?.status === 403 && settingsScope.value && searchSettings.value) {
         isOpen.value = false
         message.warning(t('SettingsSearch.Unavailable'))
       } else {
@@ -78,7 +101,7 @@ export function useSettingsSearch(props) {
       return
     }
     cancelSettingsNavigation()
-    if (resume && settingsScope.value) {
+    if (resume && preferSettings.value) {
       search.value = resume.query
       restoreId.value = resume.id
     }
@@ -110,7 +133,12 @@ export function useSettingsSearch(props) {
 
   function choose(entry, keyboard) {
     if (!isOpen.value || !props.canSearchSettings) return
-    pending = { entry, keyboard, query: search.value }
+    pending = {
+      entry,
+      keyboard,
+      query: search.value,
+      onReady: history.onArrival('setting:' + entry.id)
+    }
     isOpen.value = false
   }
 
@@ -124,11 +152,13 @@ export function useSettingsSearch(props) {
     if (store.getters.isMobile) store.dispatch('app/closeSideBar', { withoutAnimation: false })
     const current = request
     const previous = { id: selection.entry.id, query: selection.query }
-    const owner = userId.value
     try {
-      const result = await navigateToSetting(router, selection.entry, selection.keyboard, () => {
-        if (owner === store.getters.currentUser?.id) rememberQuery(owner, selection.query)
-      })
+      const result = await navigateToSetting(
+        router,
+        selection.entry,
+        selection.keyboard,
+        selection.onReady
+      )
       if (current === request && result === 'blocked') resume = previous
     } catch {
       if (current !== request) return
@@ -140,6 +170,7 @@ export function useSettingsSearch(props) {
   }
 
   const settings = reactive({
+    entries,
     matches,
     loading,
     failed,
@@ -149,5 +180,18 @@ export function useSettingsSearch(props) {
     choose,
     afterClose
   })
-  return { isOpen, search, scope, settingsScope, settings }
+  return {
+    isOpen,
+    search,
+    searchMode,
+    keyword,
+    scope,
+    canSearchAll,
+    resourceType,
+    resourceInput,
+    settingsScope,
+    preferSettings,
+    searchSettings,
+    settings
+  }
 }

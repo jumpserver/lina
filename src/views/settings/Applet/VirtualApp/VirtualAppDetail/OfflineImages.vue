@@ -1,7 +1,16 @@
 <script setup>
-import { computed, h, onActivated, onBeforeUnmount, shallowRef, watch } from 'vue'
+import {
+  computed,
+  h,
+  onActivated,
+  onBeforeUnmount,
+  resolveDirective,
+  shallowRef,
+  watch,
+  withDirectives
+} from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessageBox, ElTooltip } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { Dialog, ListTable } from '@/components'
 import request from '@/utils/request'
 import { formatFileSize, getErrorResponseMsg } from '@/utils/common'
@@ -10,6 +19,7 @@ import { message } from '@/utils/vue/message'
 
 const props = defineProps({ object: { type: Object, required: true } })
 const { t } = useI18n()
+const buttonTooltip = resolveDirective('button-tooltip')
 const images = shallowRef([])
 const maxSize = shallowRef(0)
 const loading = shallowRef(false)
@@ -28,7 +38,6 @@ const canView = computed(() => hasPermission('terminal.view_virtualapp'))
 const canChange = computed(() => hasPermission('terminal.change_virtualapp'))
 const url = computed(() => `/api/v1/terminal/virtual-apps/${props.object.id}/images/`)
 const headerActions = computed(() => ({
-  hasSearch: false,
   hasCreate: canChange.value,
   canCreate: !loading.value && !uploading.value && !deleting.value && maxSize.value > 0,
   createTitle: t('Upload'),
@@ -72,17 +81,9 @@ const tableConfig = computed(() => {
       label: t('Version'),
       formatter: (row) =>
         row.outdated
-          ? h(
-              ElTooltip,
-              { content: t('OfflineImageOutdatedHelp') },
-              {
-                default: () =>
-                  h(
-                    'span',
-                    { class: 'image-version-mismatch' },
-                    `${row.version} (${t('NotMatch')})`
-                  )
-              }
+          ? withDirectives(
+              h('span', { class: 'image-version-mismatch' }, `${row.version} (${t('NotMatch')})`),
+              [[buttonTooltip, t('OfflineImageOutdatedHelp')]]
             )
           : row.version
     },
@@ -116,6 +117,16 @@ const tableConfig = computed(() => {
     tableAttrs: { rowKey: 'id', emptyText: t('OfflineImageEmpty') }
   }
 })
+async function getImageMetadata() {
+  const columns = tableConfig.value.columnsMeta
+  const filters = Object.fromEntries(
+    ['filename', 'image_name', 'architecture', 'version'].map((key) => [
+      key,
+      { label: columns[key].label, type: 'string' }
+    ])
+  )
+  return { actions: { GET: filters }, filters, search: { fields: Object.values(filters) } }
+}
 const file = computed(() => files.value[0]?.raw)
 const progress = computed(() =>
   total.value ? Math.min(100, Math.floor((loaded.value / total.value) * 100)) : 0
@@ -268,6 +279,7 @@ onBeforeUnmount(() => {
       v-loading="loading"
       :header-actions="headerActions"
       :table-config="tableConfig"
+      :table-metadata-provider="getImageMetadata"
       activation-refresh="never"
     />
     <Dialog
@@ -306,7 +318,7 @@ onBeforeUnmount(() => {
       </div>
       <el-alert v-if="uploadError" :title="uploadError" type="error" :closable="false" />
       <template #footer>
-        <el-button @click="cancelUpload">{{ t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" @click="cancelUpload">{{ t('Cancel') }}</el-button>
         <el-button
           type="primary"
           :loading="uploading"

@@ -1,208 +1,172 @@
 <template>
-  <div v-if="!needHidden(item) && (item.alwaysShow || !allChildrenHidden(item))">
-    <template
-      v-if="
-        hasOneShowingChild(item.children, item) &&
-        (!onlyOneChild.children || onlyOneChild.noShowingChildren) &&
-        !item.alwaysShow
-      "
-    >
-      <sidebar-menu-link
-        v-if="onlyOneChild.meta"
-        :to="resolvePath(onlyOneChild.path)"
-        :label="getItemTitle(onlyOneChild)"
-        :icon="onlyOneChild.meta.icon || item.meta?.icon"
+  <div @keydown.up.down="stepMenu">
+    <div v-if="item.group" class="group-title">
+      <el-divider v-if="collapse" />
+      <span v-else>{{ item.title }}</span>
+      <sidebar-item
+        v-for="child in item.children"
+        :key="child.index"
         :collapse="collapse"
-        :is-nest="isNest"
+        :item="child"
+        :active="active"
+        class="nest-menu"
       />
-    </template>
-
-    <div v-else>
-      <div v-if="item.meta.level === 2" class="group-title" style="font-size: 12px">
-        <el-divider v-if="collapse" />
-        <span v-else>{{ getItemTitle(item) }}</span>
+    </div>
+    <el-sub-menu
+      v-else-if="item.children"
+      ref="subMenu"
+      :index="item.index"
+      :data-menu-index="item.index"
+      :expand-close-icon="SidebarChevron"
+      :expand-open-icon="SidebarChevron"
+      :collapse-close-icon="SidebarChevron"
+      :collapse-open-icon="SidebarChevron"
+      :teleported="true"
+      class="el-submenu-sidebar submenu-item"
+      :class="levelClass"
+      tabindex="0"
+      :aria-label="item.title"
+      aria-haspopup="menu"
+      @click="onSubmenuClick"
+      @keydown.enter.self.prevent="toggleSubmenu"
+      @keydown.space.self.prevent="toggleSubmenu"
+      @keydown.right.self="onRight"
+      @keydown.left.self="closeSubmenu"
+      @keydown.esc.self="closeSubmenu"
+    >
+      <template #title>
+        <item :icon="item.icon" :title="item.title" />
+      </template>
+      <div
+        ref="subMenuLinks"
+        @pointerover="collapse && markPointerInteraction()"
+        @keydown.esc="closeSubmenu"
+        @keydown.left="closeSubmenu"
+        @focusout.stop="onSubmenuFocusOut"
+      >
         <sidebar-item
           v-for="child in item.children"
-          :key="child.path"
-          :base-path="resolvePath(child.path)"
-          :is-nest="true"
-          :collapse="collapse"
+          :key="child.index"
           :item="child"
+          :level="level + 1"
+          :active="active"
+          :collapse="collapse"
           class="nest-menu"
         />
       </div>
-      <el-sub-menu
-        v-else
-        ref="subMenu"
-        :index="resolvePath(item.path)"
-        :expand-close-icon="TreeChevron"
-        :expand-open-icon="TreeChevron"
-        class="el-submenu-sidebar submenu-item level1-menu"
-        tabindex="0"
-        :aria-label="getItemTitle(item)"
-        aria-haspopup="menu"
-        @click="onSubmenuClick"
-        @keydown.enter.self.prevent="toggleSubmenu"
-        @keydown.space.self.prevent="toggleSubmenu"
-        @keydown.right.self.prevent="openSubmenu"
-        @keydown.esc.self="closeSubmenu"
+    </el-sub-menu>
+    <component
+      :is="item.disabled ? 'div' : AppLink"
+      v-else
+      v-button-tooltip="collapse && level === 1 && item.title"
+      v-bind="item.disabled ? {} : { item, active: active === item.index }"
+      :aria-label="item.title"
+    >
+      <el-menu-item
+        :class="[levelClass, { 'submenu-title-noDropdown': level === 1 }]"
+        :index="item.index"
+        :disabled="item.disabled"
+        class="submenu-item"
       >
-        <template #title>
-          <item v-if="item.meta" :icon="item.meta && item.meta.icon" :title="getItemTitle(item)" />
-        </template>
-        <div
-          ref="subMenuLinks"
-          @keydown.esc="closeSubmenu"
-          @keydown.left.prevent="closeSubmenu"
-          @focusout="onSubmenuFocusOut"
-        >
-          <sidebar-item
-            v-for="child in item.children"
-            :key="child.path"
-            :base-path="resolvePath(child.path)"
-            :is-nest="true"
-            :item="child"
-            class="nest-menu"
-          />
-        </div>
-      </el-sub-menu>
-    </div>
+        <item :icon="item.icon" :title="item.title" />
+      </el-menu-item>
+    </component>
   </div>
 </template>
 
 <script>
-import path from 'path-browserify'
-import TreeChevron from '@/components/Tree/TreeChevron.vue'
-import { isExternal } from '@/utils/secure'
-import Item from './Item'
-import SidebarMenuLink from './SidebarMenuLink.vue'
-import { useFixIOSBug } from '@/utils/vue/useFixIOSBug'
-import { toSentenceCase } from '@/utils/common/index'
 import { ref } from 'vue'
+import { markPointerInteraction } from '@/components/Settings/inputModality'
+import { useFixIOSBug } from '@/utils/vue/useFixIOSBug'
+import Item from './Item'
+import AppLink from './Link'
+import SidebarChevron from './SidebarChevron.vue'
 
 export default {
   name: 'SidebarItem',
-  components: { Item, SidebarMenuLink },
+  components: { Item },
   inject: ['getSidebarMenu'],
   props: {
-    // route object
-    item: {
-      type: Object,
-      required: true
-    },
-    isNest: {
-      type: Boolean,
-      default: false
-    },
-    basePath: {
-      type: String,
-      default: ''
-    },
-    collapse: {
-      type: Boolean,
-      default: false
-    }
+    item: { type: Object, required: true },
+    level: { type: Number, default: 1 },
+    active: String,
+    collapse: Boolean
   },
   setup() {
     const subMenu = ref(null)
     useFixIOSBug(subMenu)
-    return {
-      TreeChevron,
-      subMenu
+    return { SidebarChevron, AppLink, subMenu }
+  },
+  computed: {
+    levelClass() {
+      return 'level' + this.level + '-menu'
     }
   },
-  data() {
-    // To fix https://github.com/PanJiaChen/vue-admin-template/issues/237
-    // TODO: refactor with render function
-    this.onlyOneChild = null
-    return {}
-  },
   methods: {
+    markPointerInteraction,
+    stepMenu(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) {
+        return
+      }
+      const current = event.target.closest('a, .el-submenu-sidebar')
+      const panel = current?.closest('.left-menu, .el-menu--popup')
+      if (!panel) return
+      event.preventDefault()
+      event.stopPropagation()
+      // A closing group stays in the DOM until its transition finishes.
+      const rows = Array.from(panel.querySelectorAll('a, .el-submenu-sidebar')).filter(
+        (row) => !row.parentElement.closest('.el-submenu-sidebar:not(.is-opened)')
+      )
+      const next = rows[rows.indexOf(current) + (event.key === 'ArrowUp' ? -1 : 1)]
+      if (!next) return
+      next.focus({ preventScroll: true })
+      const row = next.querySelector(':scope > .el-sub-menu__title') || next
+      row.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      // Use the router link directly so the popover remains available for the next key.
+      if (next.matches('a:not([target], [aria-current])')) next.click()
+    },
     onSubmenuClick() {
-      // Element Plus only opens collapsed vertical submenus on hover.
       if (this.collapse && this.$hideButtonTooltips) void this.openSubmenu()
     },
     toggleSubmenu(event) {
       if (this.subMenu.opened) this.closeSubmenu(event)
       else void this.openSubmenu()
     },
+    onRight(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!this.collapse && !this.subMenu.opened) {
+        this.getSidebarMenu().open(this.item.index)
+      } else {
+        void this.openSubmenu()
+      }
+    },
     async openSubmenu() {
-      this.getSidebarMenu().open(this.resolvePath(this.item.path))
+      this.getSidebarMenu().open(this.item.index)
       await this.$nextTick()
-      this.$refs.subMenuLinks?.querySelector('a')?.focus()
+      this.$refs.subMenuLinks?.querySelector('a, .el-submenu-sidebar')?.focus()
     },
     closeSubmenu(event) {
-      if (!this.subMenu.opened) return
+      if (
+        !this.subMenu.opened ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return
+      }
+      event.preventDefault()
       event.stopPropagation()
-      this.getSidebarMenu().close(this.resolvePath(this.item.path))
+      this.getSidebarMenu().close(this.item.index)
       this.subMenu.$el.focus({ preventScroll: true })
     },
     onSubmenuFocusOut(event) {
-      // In icon mode Element Plus teleports the links out of the sidebar.
-      if (this.collapse && !event.currentTarget.contains(event.relatedTarget)) {
-        this.getSidebarMenu().close(this.resolvePath(this.item.path))
-      }
-    },
-    needHidden(item) {
-      let hidden = item.hidden
-
-      if (typeof item.hidden === 'function') {
-        hidden = item.hidden()
-      }
-      return hidden
-    },
-    allChildrenHidden(item) {
-      if (!item.children) {
-        return false
-      }
-      for (const child of item.children) {
-        if (!this.allChildrenHidden(child)) {
-          return false
-        }
-      }
-      return true
-    },
-    getItemTitle(item) {
-      let title = item.meta.menuTitle || item.meta.title
-      if (item.meta.level === 2 && item.children) {
-        title = title.toUpperCase()
-      } else {
-        title = toSentenceCase(title)
-      }
-      return title
-    },
-    hasOneShowingChild(children = [], parent) {
-      const showingChildren = children.filter((item) => {
-        if (this.needHidden(item)) {
-          return false
-        } else {
-          // Temp set(will be used if only has one showing child)
-          this.onlyOneChild = item
-          return true
-        }
-      })
-
-      // When there is only one child router, the child router is displayed by default
-      if (showingChildren.length === 1) {
-        return true
-      }
-
-      // Show parent if there are no child router to display
-      if (showingChildren.length === 0) {
-        this.onlyOneChild = { ...parent, path: '', noShowingChildren: true }
-        return true
-      }
-
-      return false
-    },
-    resolvePath(routePath) {
-      if (isExternal(routePath)) {
-        return routePath
-      }
-      if (isExternal(this.basePath)) {
-        return this.basePath
-      }
-      return path.resolve(this.basePath, routePath)
+      // A nested popup is teleported beside its parent, not inside it.
+      if (!this.collapse || event.currentTarget.contains(event.relatedTarget)) return
+      if (event.relatedTarget?.closest('.sidebar-submenu-popper, .el-submenu-sidebar')) return
+      this.getSidebarMenu().close(this.item.index)
     }
   }
 }

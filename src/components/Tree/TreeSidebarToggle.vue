@@ -1,6 +1,7 @@
 <template>
   <button
     type="button"
+    tabindex="0"
     class="tree-sidebar-toggle"
     :aria-expanded="expanded"
     aria-keyshortcuts="C"
@@ -31,8 +32,11 @@ defineProps({ expanded: Boolean })
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .tree-sidebar-toggle {
   --toggle-size: var(--table-tool-size, 30px);
+  --toggle-icon-color: var(--tree-muted-color, var(--el-text-color-regular));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,15 +46,10 @@ defineProps({ expanded: Boolean })
   padding: 0;
   border: 0;
   border-radius: 5px;
-  color: var(--tree-muted-color, var(--el-text-color-regular));
+  color: var(--toggle-icon-color);
   background: transparent;
   cursor: pointer;
   transition: background-color 0.15s;
-
-  // Keep the center aligned with the refresh icon in the root row.
-  &.tree-collapse-trigger {
-    margin-inline: calc((var(--tree-tool-size) - var(--toggle-size)) / 2);
-  }
 
   > svg {
     width: var(--table-tool-icon-size);
@@ -62,24 +61,37 @@ defineProps({ expanded: Boolean })
     transition: opacity 0.12s;
   }
 
-  &.tree-toggle,
   &:hover,
-  &:focus-visible:not(.is-shortcut-focus) {
-    color: var(--el-text-color-primary);
-    background: var(--tree-hover-bg);
+  &:focus-visible:not([data-shortcut-focus]) {
+    --toggle-icon-color: var(--el-text-color-primary);
+    background-color: var(--tree-hover-bg);
   }
 
   &:hover .tree-toggle__arrow,
-  &[aria-expanded='true']:focus-visible .tree-toggle__arrow {
+  &[aria-expanded='true']:focus-visible:not([data-shortcut-focus]) .tree-toggle__arrow {
     opacity: 1;
   }
 
   &.tree-toggle {
-    border-radius: var(--list-corner-radius, 4px);
+    @include mixin.table-action-button;
 
-    &:hover,
+    --el-button-hover-text-color: var(--toggle-icon-color);
+    border: 1px solid var(--el-button-border-color);
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--el-button-bg-color);
+    transition:
+      background-color 0.1s,
+      border-color 0.1s;
+
+    // Returning focus with the tree shortcut should not leave a hover highlight.
+    &[data-shortcut-focus]:not(:hover, :active) {
+      --el-button-hover-bg-color: var(--el-button-bg-color);
+      --el-button-hover-border-color: var(--el-button-border-color);
+    }
+
     &:active {
-      background: rgba(129, 139, 152, 0.17);
+      background-image: var(--button-pressed-overlay);
+      transition-duration: 0s;
     }
   }
 
@@ -87,7 +99,7 @@ defineProps({ expanded: Boolean })
     outline: 2px solid var(--el-color-primary);
   }
 
-  &.is-shortcut-focus:focus {
+  &[data-shortcut-focus]:focus {
     outline: none;
   }
 }

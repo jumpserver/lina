@@ -3,20 +3,11 @@
     <BaseTicketList
       v-bind="$data"
       ref="BaseTicketList"
+      :title="tabTitle"
       :url="url"
       :pending-only="tab === 'pending'"
       :extra-ticket-action="tab === 'pending' ? extraTicketAction : { hasCreate: false }"
-    >
-      <template #tableBefore>
-        <div class="ticket-list-filters">
-          <el-tabs v-model="tab" class="ticket-list-tabs">
-            <el-tab-pane name="pending" :label="$t('AwaitingMyApproval')" />
-            <el-tab-pane name="processed" :label="$t('WFProcessedByMe')" />
-            <el-tab-pane name="cc" :label="$t('TicketCopiedToMe')" />
-          </el-tabs>
-        </div>
-      </template>
-    </BaseTicketList>
+    />
     <Dialog
       v-if="isVisible"
       v-model:visible="isVisible"
@@ -62,16 +53,24 @@
           <el-table-column :label="$t('Reason')" min-width="280">
             <template #default="{ row }">{{ row.reason || '—' }}</template>
           </el-table-column>
-          <el-table-column :label="$t('Actions')" width="100">
+          <el-table-column
+            :label="$t('Actions')"
+            :render-header="renderActionHeader"
+            align="center"
+            class-name="action-column"
+            width="100"
+          >
             <template #default="{ row }">
-              <el-link
+              <a
+                class="table-action-btn"
+                v-button-tooltip="$t('TicketBatchViewDetail')"
+                :aria-label="$t('TicketBatchViewDetail')"
                 :href="ticketDetailUrl(row.ticket)"
                 target="_blank"
                 rel="noopener"
-                type="primary"
               >
-                {{ $t('TicketBatchViewDetail') }}
-              </el-link>
+                <svg-icon icon-class="action-view" />
+              </a>
             </template>
           </el-table-column>
         </el-table>
@@ -134,10 +133,12 @@
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import Dialog from '@/components/Dialog'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import { mapGetters } from 'vuex'
 import { h } from 'vue'
 import TicketValueList from './components/TicketValueList'
 import BaseTicketList from './BaseTicketList'
+import { useTicketTab } from './menuTabs'
 import LoginAssetConnections from './components/LoginAssetConnections.vue'
 import LoginReviewReason from './components/LoginReviewReason.vue'
 import { getTicketTypeLabel } from './const'
@@ -153,9 +154,11 @@ export default {
     BaseTicketList,
     LoginAssetConnections
   },
+  setup() {
+    return useTicketTab('AssignedTicketList')
+  },
   data() {
     return {
-      tab: 'pending',
       ticketData: [],
       detailUrl: `/api/v1/tickets/tickets/`,
       isVisible: false,
@@ -215,6 +218,9 @@ export default {
     ...mapGetters(['currentUser'])
   },
   methods: {
+    renderActionHeader() {
+      return h(ActionColumnHeader)
+    },
     ticketTypeLabel(type) {
       return getTicketTypeLabel(type, this.$t)
     },
@@ -306,7 +312,6 @@ export default {
 }
 </script>
 
-<style src="./ticket-list-tabs.css" scoped></style>
 <style scoped>
 .batch-summary {
   margin: 0 0 20px;

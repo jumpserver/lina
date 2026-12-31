@@ -1,35 +1,15 @@
 import i18n from '@/i18n/i18n'
 
-const accountExistCache = new Map()
-
-async function checkAccountExist(username, asset) {
-  const cacheKey = `${username}-${asset}`
-  if (accountExistCache.has(cacheKey)) {
-    return accountExistCache.get(cacheKey)
+export const riskStatus = {
+  showText: true,
+  faChoices: { 0: 'nav-clock', 1: 'action-activate', 2: 'action-skip', 3: 'status-loading' },
+  classChoices: { 0: 'is-muted', 1: 'text-primary', 2: 'is-muted', 3: 'is-muted' },
+  choiceLabels: {
+    0: i18n.t('Pending'),
+    1: i18n.t('Confirmed'),
+    2: i18n.t('Ignored'),
+    3: i18n.t('Processing')
   }
-  const url = `/api/v1/accounts/accounts/?username=${encodeURIComponent(username)}&asset=${asset}`
-  const data = await this.$axios.get(url)
-  const results = data
-  const isExist = results.length > 0
-  accountExistCache.set(cacheKey, isExist)
-  return isExist
-}
-
-async function checkAccountsExist() {
-  // 批量选择,所有都存在返回 true
-  if (this.rows.length > 0) {
-    for (const row of this.rows) {
-      if (!(await checkAccountExist.call(this, row.username, row.asset.id))) {
-        return false
-      }
-    }
-    return true
-  }
-  // 单个选择
-  if (this.row.username) {
-    return await checkAccountExist.call(this, this.row.username, this.row.asset.id)
-  }
-  return false
 }
 
 export const riskActions = [
@@ -40,9 +20,10 @@ export const riskActions = [
   // },
   {
     name: 'delete_remote',
+    icon: 'action-remove',
     label: i18n.t('SyncDeleteSelected'),
     has: ['long_time_no_login', 'new_found'],
-    disabled: async function () {
+    disabled: function () {
       return (
         !this.$hasPerm('accounts.remove_account') || !this.$hasPerm('accounts.change_accountrisk')
       )
@@ -50,9 +31,10 @@ export const riskActions = [
   },
   {
     name: 'delete_both',
+    icon: 'action-delete',
     label: i18n.t('DeleteBoth'),
     has: ['long_time_no_login'],
-    disabled: async function () {
+    disabled: function () {
       return (
         !this.$hasPerm('accounts.remove_account') ||
         !this.$hasPerm('accounts.delete_account') ||
@@ -63,20 +45,20 @@ export const riskActions = [
   },
   {
     name: 'add_account',
+    icon: 'nav-key-plus',
     label: i18n.t('AddAccount'),
     has: ['new_found'],
-    disabled: async function () {
+    disabled: function () {
       return !this.$hasPerm('accounts.add_account') || !this.$hasPerm('accounts.change_accountrisk')
     }
   },
   {
     name: 'change_password_add',
+    icon: 'nav-key-reset',
     label: i18n.t('AddAccountAfterChangingPassword'),
-    has: async function () {
-      const risks = ['new_found', 'long_time_password', 'password_expired']
-      return risks.includes(this.row.risk.value) && !(await checkAccountsExist.call(this))
-    },
-    disabled: async function () {
+    has: ['new_found', 'long_time_password', 'password_expired'],
+    requiresAccount: false,
+    disabled: function () {
       return (
         !this.$hasPerm('accounts.add_account') ||
         !this.$hasPerm('accounts.push_account') ||
@@ -86,18 +68,17 @@ export const riskActions = [
   },
   {
     name: 'change_password',
+    icon: 'nav-key-reset',
     label: i18n.t('ChangePassword'),
-    has: async function () {
-      const risks = [
-        'long_time_password',
-        'weak_password',
-        'password_expired',
-        'leaked_password',
-        'repeated_password'
-      ]
-      return risks.includes(this.row.risk.value) && (await checkAccountsExist.call(this))
-    },
-    disabled: async function () {
+    has: [
+      'long_time_password',
+      'weak_password',
+      'password_expired',
+      'leaked_password',
+      'repeated_password'
+    ],
+    requiresAccount: true,
+    disabled: function () {
       return (
         !this.$hasPerm('accounts.add_changesecretexecution') ||
         !this.$hasPerm('accounts.change_accountrisk')
@@ -106,12 +87,11 @@ export const riskActions = [
   },
   {
     name: 'delete_account',
+    icon: 'action-delete',
     label: i18n.t('DeleteAccount'),
-    has: async function () {
-      const risks = ['account_deleted']
-      return risks.includes(this.row.risk.value) && (await checkAccountsExist.call(this))
-    },
-    disabled: async function () {
+    has: ['account_deleted'],
+    requiresAccount: true,
+    disabled: function () {
       return (
         !this.$hasPerm('accounts.delete_account') ||
         !this.$hasPerm('accounts.delete_gatheredaccount') ||
@@ -131,20 +111,18 @@ export const riskActions = [
   // },
   {
     name: 'review',
+    icon: 'action-view',
     label: i18n.t('Review'),
-    has: ['group_changed', 'sudo_changed', 'authorized_key_changed', 'account_deleted', 'others'],
-    disabled: async function () {
-      return (
-        !this.$hasPerm('accounts.change_accountrisk') ||
-        !this.$hasPerm('accounts.change_accountrisk')
-      )
+    has: true,
+    disabled: function () {
+      return !this.$hasPerm('accounts.change_accountrisk')
     }
   },
   {
     name: 'ignore',
-    label: i18n.t('Ignore'),
+    label: i18n.t('IgnoreAlert'),
     has: false,
-    disabled: async function () {
+    disabled: function () {
       return !this.$hasPerm('accounts.change_accountrisk')
     }
   },
@@ -152,15 +130,15 @@ export const riskActions = [
     name: 'reopen',
     label: i18n.t('Reopen'),
     has: false,
-    disabled: async function () {
+    disabled: function () {
       return !this.$hasPerm('accounts.change_accountrisk')
     }
   },
   {
     name: 'close',
-    label: i18n.t('Close'),
+    label: i18n.t('ConfirmRisk'),
     has: false,
-    disabled: async function () {
+    disabled: function () {
       return !this.$hasPerm('accounts.change_accountrisk')
     }
   }

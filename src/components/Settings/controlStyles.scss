@@ -1,3 +1,8 @@
+// Match the sidebar's active text for the form outline.
+html {
+  --settings-navigation-accent: var(--menu-active-text, var(--menu-text-active));
+}
+
 // Shared by settings cards, forms, dialogs and hand-written drawer fields.
 // Leave line height to each layout so switches and inline controls stay aligned.
 html.dark {
@@ -78,14 +83,20 @@ html.dark {
 
 :where(.settings-card:not(.settings-form-card)) .el-form-item {
   &:has(
-      .el-input__inner:focus,
-      .el-textarea__inner:focus,
-      .el-select [role='combobox'][aria-expanded='true'],
-      :is(.el-radio-group, .el-checkbox-group):hover input:enabled,
-      :is(.el-radio__original, .el-checkbox__original):focus-visible
-    )
-    > .el-form-item__label {
-    --settings-field-label-color: var(--el-color-primary);
+    .el-input__inner:not([readonly]):focus,
+    .el-textarea__inner:not([readonly]):focus,
+    .el-select [role='combobox']:focus,
+    .el-select [role='combobox'][aria-expanded='true'],
+    .el-radio__original:focus-visible,
+    .el-checkbox__original:focus-visible,
+    .el-switch__input:focus-visible,
+    .settings-manage-trigger:focus-visible
+  ),
+  &:has(.el-radio-group:hover, .el-checkbox-group:hover):has(input:enabled) {
+    > .el-form-item__label > span:first-child {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   // Extend the native button or switch label over the gap without forwarding clicks.
@@ -101,8 +112,9 @@ html.dark {
     }
 
     &:has(.settings-manage-trigger:hover, > label[for]:hover, .el-switch:hover) {
-      > .el-form-item__label {
-        --settings-field-label-color: var(--el-color-primary);
+      > .el-form-item__label > span:first-child {
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
 
       .el-switch:not(.is-disabled) .el-switch__core {
@@ -291,31 +303,19 @@ html.dark {
     background-color: var(--settings-control-hover-background, var(--el-fill-color));
   }
 
-  // A temporary background layer deepens each control's existing hover surface,
-  // including semantic buttons, without changing its text/border or focus state.
-  // Native :active removes the layer on release, even when the menu stays open.
-  .el-button:not(.is-disabled):not(.is-loading):not(
+  // Settings also apply the shared press feedback to select triggers and
+  // link-style controls with a background.
+  .el-button:is(.is-link, .is-text):not(.is-disabled, .is-loading):not(
       .settings-password-input__clear,
       .settings-field-action
     ):not(.settings-reset-action.is-link):active,
   .el-select__wrapper:not(.is-disabled):active {
-    background-image: var(
-      --settings-control-active-overlay,
-      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
-    );
+    background-image: var(--settings-control-active-overlay, var(--button-pressed-overlay));
     transition-duration: 0s;
   }
 }
 
 .el-dialog.dialog.settings-dialog .el-dialog__headerbtn {
-  &:hover {
-    background-color: var(--el-fill-color);
-  }
-
-  &:active {
-    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
-  }
-
   &:is(:hover, :focus, :active) .el-dialog__close {
     color: var(--el-text-color-secondary);
   }

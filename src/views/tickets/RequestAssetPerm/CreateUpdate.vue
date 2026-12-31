@@ -162,6 +162,7 @@ export default {
           },
           on: {
             change: async ([userId], updateForm) => {
+              if (this.savedForm) delete this.prefillWarnings.workflow
               updateForm({ workflow_id: '' })
               const flow = await this.loadFlowOptions(this.selectedOrgId, userId)
               if (flow === undefined) return
@@ -395,7 +396,10 @@ export default {
           on: {
             retry: async (_, updateForm) => {
               const flow = await this.loadFlowOptions(this.selectedOrgId, this.flowBeneficiary)
-              if (flow !== undefined) updateForm({ workflow_id: this.selectWorkflow(flow) })
+              if (flow === undefined || this.fieldsMeta.workflow_id.el.failed) return
+              const saved =
+                this.flowBeneficiary === this.initial.apply_users ? this.savedForm : null
+              updateForm({ workflow_id: this.selectAssetWorkflow(flow, saved) })
             }
           },
           el: {
@@ -604,14 +608,7 @@ export default {
         })
         if (this.svncOnly) this.initial.apply_protocols = ['svnc']
         const flow = await this.loadFlowOptions(this.selectedOrgId, this.initial.apply_users)
-        this.initial.workflow_id = this.selectWorkflow(flow, data)
-        if (
-          data?.workflow_id &&
-          this.initial.workflow_id !== data.workflow_id &&
-          !this.fieldsMeta.workflow_id.el.failed
-        ) {
-          this.prefillWarnings.workflow = true
-        }
+        this.initial.workflow_id = this.selectAssetWorkflow(flow, data)
       } catch {
         this.loadError = true
       } finally {
@@ -631,6 +628,18 @@ export default {
       if (this.availabilityRequest !== request) return
       updateForm?.({ apply_protocols: this.svncOnly ? ['svnc'] : [] })
       this.$refs.form?.$refs.createUpdateForm?.validateField('apply_assets', () => {})
+    },
+    selectAssetWorkflow(flow, data) {
+      const id = this.selectWorkflow(flow, data)
+      if (
+        data?.workflow_id &&
+        data.org_id === this.selectedOrgId &&
+        !this.fieldsMeta.workflow_id.el.failed
+      ) {
+        if (id === data.workflow_id) delete this.prefillWarnings.workflow
+        else this.prefillWarnings.workflow = true
+      }
+      return id
     },
     async loadFlowOptions(orgId, beneficiary) {
       const requestId = ++this.flowRequest

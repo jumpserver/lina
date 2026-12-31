@@ -99,9 +99,11 @@ export default {
               hasClone: false,
               extraActions: [
                 {
+                  name: 'publish',
+                  icon: 'action-upload',
                   title: this.$t('Publish'),
                   can: this.$hasPerm('terminal.change_virtualapppublication'),
-                  callback: ({ row, reloadTable }) => this.publish(row).then(reloadTable)
+                  callback: ({ row, reload }) => this.publish(row).then(() => reload())
                 }
               ]
             }

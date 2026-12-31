@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { chatTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import Chat from './Chat.vue'
 import MCP from './MCP.vue'
@@ -21,18 +22,7 @@ export default {
   },
   computed: {
     submenu() {
-      return [
-        {
-          title: this.$t('ChatAIConfiguration'),
-          name: 'Chat',
-          hidden: !this.$hasPerm('settings.change_chatai')
-        },
-        {
-          title: this.$t('AgentMCP'),
-          name: 'MCP',
-          hidden: !this.$hasPerm('settings.change_auth')
-        }
-      ]
+      return chatTabs(this)
     },
     contentReady() {
       const selected = String(this.$route.query.tab || '').toLowerCase()

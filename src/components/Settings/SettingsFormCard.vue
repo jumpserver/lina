@@ -207,8 +207,11 @@ export default {
 // Attach the marker to the label text, ahead of the dirty indicator and other label extras.
 .settings-form-card
   :deep(.el-form-item.is-required > .el-form-item__label > span:first-child::after) {
-  margin-inline-start: 4px;
+  // Keep both the gap and the marker outside the text underline.
+  display: inline-block;
+  padding-inline-start: 4px;
   color: var(--el-color-danger);
+  -webkit-text-fill-color: currentColor;
   content: '*';
 }
 

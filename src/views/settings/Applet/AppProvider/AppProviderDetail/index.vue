@@ -87,7 +87,7 @@ export default {
           canDelete: this.$hasPerm('terminal.delete_appprovider'),
           canUpdate: this.$hasPerm('terminal.change_appprovider'),
           updateRoute: 'AppProviderUpdate',
-          deleteSuccessRoute: 'Applets'
+          deleteSuccessRoute: { name: 'VirtualApps', query: { tab: 'AppProvider' } }
         }
       }
     }

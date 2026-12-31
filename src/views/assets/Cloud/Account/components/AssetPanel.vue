@@ -30,6 +30,7 @@
 </template>
 
 <script>
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import ImportTable from '@/components/Table/ListTable/TableAction/ImportTable'
 import { createWsUrl } from '@/utils/common/index'
 
@@ -92,10 +93,14 @@ export default {
             height: '300px'
           }
         },
+        valueFormatters: {
+          extra_addresses: ({ cellValue }) => formatExtraAddresses(cellValue, this.$t)
+        },
         jsonData: {
           title: [
             [this.$tc('Name'), 'name'],
-            [this.$tc('Address'), 'address'],
+            [this.$t('AssetPrimaryAddress'), 'address'],
+            [this.$t('AssetSecondaryAddresses'), 'extra_addresses'],
             [this.$tc('Platform'), 'platform'],
             [this.$tc('Node'), 'node'],
             [this.$tc('Protocol'), 'protocols'],
@@ -201,6 +206,7 @@ export default {
         )
       }
       this.ws.onerror = () => {
+        if (this.intentionalClose) return
         this.$message.error(this.$tc('ConnectWebSocketError'))
       }
       this.ws.onclose = () => {
@@ -314,6 +320,7 @@ export default {
             return
           }
         } catch (error) {
+          if (!this.isRecoveryActive(runId)) return
           if ([400, 401, 403, 404].includes(error.response?.status)) {
             this.handleRecoveryFailure()
             return

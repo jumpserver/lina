@@ -1,5 +1,5 @@
 <template>
-  <div class="footer" :class="device" :style="style">
+  <div class="footer" :class="[device, { collapsed: !sidebar.opened }]">
     <div class="pull-right version">
       Version <strong> dev </strong>
       <span v-if="!publicSettings.XPACK_LICENSE_IS_VALID"> GPLv3. </span>
@@ -18,12 +18,6 @@ export default {
   },
   computed: {
     ...mapGetters(['sidebar', 'device', 'publicSettings']),
-    style() {
-      if (this.device === 'mobile') {
-        return ''
-      }
-      return this.sidebar.opened ? 'margin-left: 200px;' : 'margin-left: 54px'
-    },
     corporation() {
       return this.publicSettings.XPACK_LICENSE_INFO.corporation
     }
@@ -31,6 +25,8 @@ export default {
 }
 </script>
 <style lang="scss">
+@use '@/styles/variables' as *;
+
 .el-footer {
   padding: 0;
   height: 35px !important;
@@ -47,9 +43,16 @@ export default {
   padding: 0 24px;
   background: var(--panel-background-color);
   border-top: 1px solid var(--color-border);
-  transition: margin-left 0.3s;
+
   height: 48px;
   line-height: 48px;
+  &:not(.mobile) {
+    margin-left: $sideBarWidth;
+
+    &.collapsed {
+      margin-left: $sideBarCollapsedWidth;
+    }
+  }
   div {
     font-size: 13px;
   }

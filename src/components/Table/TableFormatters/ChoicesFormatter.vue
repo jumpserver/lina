@@ -1,32 +1,56 @@
 <template>
   <span>
-    <el-tooltip
-      v-if="shown"
-      :disabled="!formatterArgs.hasTips"
-      :show-after="500"
-      effect="dark"
-      placement="bottom"
-    >
-      <template #content>
-        <div v-sanitize="tips" />
-      </template>
-      <span :class="classes" class="choices-formatter">
-        <i v-if="formatterArgs.showIcon && icon" :class="'fa ' + icon" />
+    <template v-if="marker">
+      <StatusIcon
+        v-if="marker.icon"
+        v-button-tooltip="markerText"
+        :icon="marker.icon"
+        :class="marker.color"
+        :aria-label="markerText"
+        role="img"
+        standalone
+      />
+      <span
+        v-else
+        v-button-tooltip="markerText"
+        class="boolean-dash"
+        :aria-label="markerText"
+        role="img"
+        >-</span
+      >
+    </template>
+    <span v-else-if="!shown">-</span>
+    <template v-else>
+      <StatusLabel
+        v-if="formatterArgs.statusLabel && key && text && text !== '-'"
+        v-button-tooltip="tips"
+        :status="key"
+      >
+        {{ text }}
+      </StatusLabel>
+      <span v-else v-button-tooltip="tips" :class="status.classes" class="choices-formatter">
+        <StatusIcon
+          v-if="formatterArgs.showIcon && icon"
+          :icon="icon"
+          :standalone="!formatterArgs.showText"
+        />
         <span v-if="formatterArgs.showText">{{ text }}</span>
       </span>
-    </el-tooltip>
-    <span v-else>-</span>
+    </template>
   </span>
 </template>
 
 <script>
 import i18n from '@/i18n/i18n'
 import BaseFormatter from './base.vue'
+import StatusLabel from './StatusLabel.vue'
+import StatusIcon, { splitStatusClasses } from './StatusIcon.vue'
+import { booleanMarker, booleanMode } from './booleanColumn'
 
 const formatterArgsDefault = {
   faChoices: {
-    true: 'fa-check-circle',
-    false: 'fa-times-circle'
+    true: 'action-activate',
+    false: 'status-failure'
   },
   classChoices: {
     true: 'text-primary',
@@ -37,12 +61,10 @@ const formatterArgsDefault = {
   },
   getText({ row, cellValue }) {
     const key = this.getKey({ row, cellValue })
-    if (cellValue && typeof cellValue === 'object') {
-      return cellValue.label
-    }
+    if (cellValue?.label) return cellValue.label
     if (key === true || key === 'true') return i18n.t('Yes')
     if (key === false || key === 'false') return i18n.t('No')
-    return cellValue
+    return key
   },
   getIcon({ row, cellValue }) {
     const key = this.getKey({ row, cellValue })
@@ -60,6 +82,7 @@ const formatterArgsDefault = {
 export default {
   name: 'ChoicesFormatter',
   extends: BaseFormatter,
+  components: { StatusIcon, StatusLabel },
   props: {
     formatterArgsDefault: {
       type: Object,
@@ -81,18 +104,46 @@ export default {
     },
     icon() {
       const icon = this.formatterArgs.getIcon({ row: this.row, cellValue: this.cellValue })
-      return icon
+      return icon || this.status.icon
     },
-    classes() {
-      return this.formatterArgs.classChoices[this.key]
+    marker() {
+      const args = this.col.formatterArgs || {}
+      if (
+        args.statusLabel ||
+        args.hasTips ||
+        args.showIcon === false ||
+        args.showText === true ||
+        args.getKey ||
+        args.getIcon ||
+        args.faChoices ||
+        args.classChoices
+      ) {
+        return null
+      }
+      return booleanMarker(this.key, args.booleanMode ?? booleanMode(this.col.prop), this.row)
+    },
+    markerText() {
+      if (this.marker.icon && this.col.formatterArgs?.getText) {
+        return this.formatterArgs.getText({
+          row: this.row,
+          cellValue: this.key === true || this.key === 'true'
+        })
+      }
+      if (this.marker.label) return this.$t(this.marker.label)
+      return this.text
+    },
+    status() {
+      return splitStatusClasses(this.formatterArgs.classChoices[this.key])
     },
     text() {
       return this.formatterArgs.getText({ row: this.row, cellValue: this.cellValue })
     },
     tips() {
+      if (!this.formatterArgs.hasTips) return ''
       return this.formatterArgs.getTips({ cellValue: this.cellValue, row: this.row })
     },
     shown() {
+      if (this.key == null || this.key === '') return false
       if (!this.formatterArgs.showFalse && !this.key) {
         return false
       }
@@ -104,6 +155,13 @@ export default {
 </script>
 
 <style scoped>
+.boolean-dash {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  color: var(--el-text-color-secondary);
+}
+
 .choices-formatter {
   display: inline-flex;
   align-items: center;

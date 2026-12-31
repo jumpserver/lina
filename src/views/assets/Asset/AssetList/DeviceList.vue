@@ -1,13 +1,13 @@
 <template>
-  <BaseList v-bind="config" :table-config="tableConfig" />
+  <CategoryList v-bind="config" :table-config="tableConfig" />
 </template>
 
 <script>
-import BaseList from './components/BaseList'
+import CategoryList from './components/CategoryList'
 
 export default {
   components: {
-    BaseList
+    CategoryList
   },
   data() {
     return {

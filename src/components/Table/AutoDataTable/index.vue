@@ -1,25 +1,38 @@
 <template>
-  <div class="auto-data-table" @scroll.capture.passive="handleCellScroll">
-    <div v-loading="loading" class="auto-data-table__content compact-loading">
+  <div
+    class="auto-data-table"
+    :style="{ '--trailing-actions-width': trailingActionsWidth }"
+    @scroll.capture.passive="handleCellScroll"
+  >
+    <div class="auto-data-table__content">
       <DataTable
         v-bind="$attrs"
-        v-show="!loading"
+        v-if="!deferRows"
+        :preparing-columns="loading"
         ref="dataTable"
         :config="iConfig"
+        :preferences="preferences"
+        :url="waitingForSort ? '' : iConfig.url"
+        @sort-change="saveTableSort"
+        @size-change="savePageSize"
         @column-auto-fit="handleColumnResize"
         @column-pin-toggle="toggleColumnPin"
         @filter-change="filterChange"
         @header-dragend="handleColumnResize"
         @loaded="handleLoaded"
+        @error="finishInitialLayout"
       />
     </div>
     <ColumnSettingPopover
       ref="columnSettingPopover"
       :preferences="popoverColumns"
+      :has-custom-settings="preferences.changed || pinnedColumnProps.length > 0"
       :order-locked="config.columnOrder === 'configured'"
-      :pinned-columns="pinnedColumnProps"
+      :pin-states="columnPinStates"
       :url="config.url"
       @close="renderPendingColumns.flush()"
+      @column-move-to-top="moveColumnToTop"
+      @column-pin-toggle="toggleColumnPin"
       @columns-update="handlePopoverColumnsChange"
     />
   </div>
@@ -31,22 +44,32 @@ import DataTable from '@/components/Table/DataTable/index.vue'
 import { newURL, replaceAllUUID } from '@/utils/common/index'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import Sortable from 'sortablejs'
+import { TablePreferences } from './preferences'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { getColumnHeaderFloorWidth, orderActionColumn, TableColumnsGenerator } from './utils'
-import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
-import { reorderColumnsByHeader } from './column-order'
+import { markClippedCells, updateCellOverflow } from './cell-overflow'
+import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from './column-order'
+import { startColumnDrag } from './column-drag'
 import {
   captureColumnScroll,
+  fitPinnedColumns,
   fitTextColumnWidths,
   getRenderedColumnWidths,
-  isColumnResizeEdge
+  getSelectionColumnWidth,
+  isColumnResizeEdge,
+  releaseColumnScroll
 } from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
-const DEFAULT_SELECTION_COLUMN_WIDTH = 48
+// The single menu button must clear both cell insets, including the scrollbar.
+const NARROW_ACTION_COLUMN_WIDTH = '60px'
 const DEFAULT_HIDDEN_COLUMN_NAMES = new Set(['id'])
 const MAX_PINNED_COLUMNS = 3
+
+function canPinColumn({ prop, fixed, type }) {
+  return !!prop && !fixed && prop !== 'actions' && !['selection', 'index', 'expand'].includes(type)
+}
 
 function isDefaultHiddenColumn(column) {
   const name = typeof column === 'object' ? column?.prop : column
@@ -60,11 +83,18 @@ export default {
     ColumnSettingPopover
   },
   emits: ['loaded'],
+  inject: {
+    cellOverflowTooltip: { default: null },
+    getTreeColumnLayout: { default: null }
+  },
   props: {
+    deferRows: Boolean,
     config: {
       type: Object,
       default: () => ({})
     },
+    excludedFilters: { type: Array, default: () => [] },
+    singleChoiceFields: { type: Array, default: () => [] },
     filterTable: {
       type: Function,
       default: () => ({})
@@ -102,10 +132,12 @@ export default {
       columnResizeFrame: null,
       cellOverflowFrame: null,
       columnContainerWidth: 0,
+      treeColumnLayout: null,
       pinningMediaQuery: null,
       pinningDisabled: typeof window !== 'undefined' ? window.innerWidth < 992 : false,
       naturalColumnWidths: {},
-      resizedColumnWidths: {},
+      preferences: null,
+      columnPinStorage: null,
       pinnedColumnProps: [],
       columnConfigVersion: 0,
       columnConfigPending: false,
@@ -113,6 +145,32 @@ export default {
     }
   },
   computed: {
+    // A saved sort needs to be checked against the generated columns before
+    // the first request. Other lists still load rows and metadata in parallel.
+    waitingForSort() {
+      return !!this.preferences.sort && !this.iConfig.columns.length && this.columnConfigPending
+    },
+    resizedColumnWidths() {
+      return this.preferences.widths
+    },
+    columnPinStates() {
+      // Settings also offers pinning for fields not yet rendered in the header.
+      const enabled = !this.pinningDisabled && this.config.hasColumnPinning !== false
+      const pins = new Set(this.pinnedColumnProps)
+      return Object.fromEntries(
+        this.totalColumns.map((column) => {
+          const { prop } = column
+          const allowed = enabled && canPinColumn(column)
+          const pinned = allowed && pins.has(prop)
+          const visible = allowed && (pinned || pins.size < MAX_PINNED_COLUMNS)
+          return [prop, { pinned, visible }]
+        })
+      )
+    },
+    trailingActionsWidth() {
+      const last = this.iConfig.columns.at(-1)
+      return last?.prop === 'actions' && last.fixed === 'right' ? last.width : '0px'
+    },
     tableColumnsStorage() {
       // Some lists assign their URL after mounting; wait for their real identity.
       if (!this.config.name && !this.config.url) return null
@@ -137,21 +195,30 @@ export default {
     }
   },
   watch: {
+    deferRows(deferred) {
+      if (!deferred) this.finishInitialLayout()
+    },
     pinningDisabled() {
       this.refreshPinningAvailability()
+      this.scheduleColumnFit()
     },
     sourceConfig(next, previous) {
       if (this.isDeactivated || !next.url) {
         return
       }
+      const resourceChanged = next.url.split(/[?#]/, 1)[0] !== previous?.url?.split(/[?#]/, 1)[0]
+      // Restoring a header filter needs the generated columns before the
+      // first row request. Keep the initial query current while it settles.
+      if (this.deferRows && !resourceChanged) {
+        this.iConfig = { ...this.iConfig, url: next.url, extraQuery: next.extraQuery }
+        return
+      }
       if (!this.inited) {
         this.iConfig = { ...next, columns: this.iConfig.columns }
-        // Some lists receive their URL from the parent's mounted hook. Their
-        // initial metadata load is skipped, so initialize the columns when the
-        // URL first becomes available instead of leaving an empty table.
-        if (!previous?.url) {
-          this.optionUrlMetaAndGenCols()
-          return
+        // The resource can arrive late or change before the first OPTIONS
+        // finishes. Start a new column version to ignore the stale response.
+        if (resourceChanged) {
+          return this.optionUrlMetaAndGenCols()
         }
         // Search initialization can resolve saved filters while OPTIONS is
         // pending. Replace the speculative request before revealing its rows.
@@ -175,21 +242,17 @@ export default {
         !configChanged &&
         !this.columnConfigPending &&
         this.getTableMetadata &&
-        nextUrl.split(/[?#]/, 1)[0] === previousUrl?.split(/[?#]/, 1)[0]
+        !resourceChanged
       ) {
         this.iConfig.url = nextUrl
         return
       }
 
-      this.optionUrlMetaAndGenCols({ reload: !urlChanged })
+      return this.optionUrlMetaAndGenCols({ reload: !urlChanged })
     }
   },
-  async created() {
-    await this.optionUrlMetaAndGenCols()
-    this.loading = false
-    await this.$nextTick()
-    this.fitColumnsToContainer()
-    this.setColumnDraggable()
+  created() {
+    this.optionUrlMetaAndGenCols()
   },
   mounted() {
     this.initPinningMediaQuery()
@@ -201,10 +264,16 @@ export default {
         return
       }
       const width = Math.round(entry?.contentRect.width || 0)
-      if (!width || width === this.columnContainerWidth) {
+      if (!width) return
+      if (this.loading) this.finishInitialLayout()
+      // Keep the columns stable when only the tree visibility changes.
+      const layout = this.getTreeColumnLayout?.(this.$el)
+      if (layout && layout === this.treeColumnLayout?.key) {
+        if (this.pinnedColumnProps.length) this.scheduleColumnFit(width)
         return
       }
-
+      if (!layout && !this.treeColumnLayout && width === this.columnContainerWidth) return
+      this.treeColumnLayout = layout ? { key: layout, width: 0 } : null
       this.columnContainerWidth = width
       this.scheduleColumnFit(width)
     })
@@ -245,10 +314,33 @@ export default {
     })
   },
   methods: {
+    // OPTIONS and the first page race. Measure the real cells under the
+    // preview, then expose the header and body together at their final widths.
+    async finishInitialLayout() {
+      if (!this.loading || this.columnConfigPending || this.deferRows) return
+      await this.$nextTick()
+      const table = this.$refs.dataTable?.dataTable
+      if (!table || table.tableLoading || !this.$el?.clientWidth || this.columnConfigPending) return
+      this.cancelColumnFit()
+      this.fitColumnsToContainer()
+      await this.$nextTick()
+      if (
+        !this.loading ||
+        this.$refs.dataTable?.dataTable !== table ||
+        table.tableLoading ||
+        this.columnConfigPending
+      ) {
+        return
+      }
+      table.$refs.table?.doLayout()
+      this.loading = false
+      this.setColumnDraggable()
+    },
     handleLoaded(payload) {
       this.$emit('loaded', payload)
+      this.finishInitialLayout()
       this.$nextTick(() => {
-        this.scheduleColumnFit()
+        // Keep column positions when filtering or paging, even for no matches.
         this.scheduleCellOverflowMarks()
       })
     },
@@ -258,20 +350,44 @@ export default {
       this.cellOverflowFrame = requestAnimationFrame(() => {
         this.cellOverflowFrame = requestAnimationFrame(() => {
           this.cellOverflowFrame = null
-          if (!this.isDeactivated && this.$el?.isConnected) markClippedCells(this.$el)
+          if (!this.isDeactivated && this.$el?.isConnected) {
+            markClippedCells(this.$el, this.cellOverflowTooltip)
+          }
         })
       })
     },
     handleCellScroll(event) {
-      if (event.target?.matches?.(CELL_SELECTOR)) updateCellOverflow(event.target)
+      const target = event.target
+      if (target?.classList?.contains('cell-tag-strip')) updateCellOverflow(target)
+      else if (target?.classList?.contains('el-scrollbar__wrap')) releaseColumnScroll(target)
     },
-    handleColumnResize(width, previousWidth, column) {
+    handleColumnResize(width, previousWidth, column, event) {
       // Element Plus also emits dragend on a click without a resize.
       if (!column.property || Math.abs(width - previousWidth) < 1) {
         return
       }
       this.resizedColumnWidths[column.property] = width
+      this.preferences.save()
+      // A manual drag should settle exactly where the preview stopped. Re-fitting
+      // all columns here would move other dividers, including pinned ones.
+      if (event && this.iConfig.tableAttrs?.fit === false) {
+        this.commitColumnWidths(
+          this.iConfig.columns.map((col) =>
+            col.prop === column.property ? { ...col, width: `${width}px` } : col
+          )
+        )
+        return
+      }
       this.scheduleColumnFit()
+    },
+    saveTableSort({ prop, order }) {
+      this.preferences.sort = order ? { prop, order } : null
+      this.preferences.save()
+    },
+    savePageSize(size) {
+      if (!this.preferences.saveSize || size === this.preferences.pageSize) return
+      this.preferences.pageSize = size
+      this.preferences.save()
     },
     initPinningMediaQuery() {
       if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -333,6 +449,7 @@ export default {
     },
     fitColumnsToContainer(sourceColumns = this.iConfig.columns, observedWidth = 0) {
       if (
+        this.$el?.querySelector?.('.el-table[data-resizing-column]') ||
         !Array.isArray(sourceColumns) ||
         sourceColumns.length === 0 ||
         Object.keys(this.naturalColumnWidths).length === 0
@@ -341,50 +458,78 @@ export default {
       }
 
       const scrollViewport = this.$el?.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
-      const containerWidth = scrollViewport?.clientWidth || observedWidth || this.$el?.clientWidth
+      // Remember the inner viewport, excluding table borders. The spacer before
+      // the pinned actions absorbs the extra room when the tree folds.
+      const layout = this.treeColumnLayout
+      if (layout && !layout.width) layout.width = scrollViewport?.clientWidth || 0
+      const containerWidth =
+        layout?.width || scrollViewport?.clientWidth || observedWidth || this.$el?.clientWidth
       if (!containerWidth) {
         this.commitColumnWidths(sourceColumns)
         return
       }
 
-      const hasSelection =
-        this.$attrs['has-selection'] ??
-        this.$attrs.hasSelection ??
-        this.iConfig.hasSelection ??
-        true
-      const configuredSelectionWidth =
-        this.$attrs['selection-width'] ?? this.$attrs.selectionWidth ?? this.iConfig.selectionWidth
-      // The header can be temporarily compressed while columns are mounting.
-      // Reserve the configured selection width rather than that transient size.
-      const selectionWidth =
-        !this.iConfig.isTree && hasSelection
-          ? Number.parseFloat(configuredSelectionWidth) || DEFAULT_SELECTION_COLUMN_WIDTH
-          : 0
+      const selectionWidth = this.iConfig.isTree
+        ? 0
+        : getSelectionColumnWidth(this.iConfig, this.$attrs)
       const availableWidth = Math.max(0, Math.floor(containerWidth - selectionWidth))
 
-      const contentWidths = getRenderedColumnWidths(this.$el, sourceColumns)
+      const { contentWidths, headerWidths } = getRenderedColumnWidths(
+        this.$el,
+        sourceColumns,
+        this.resizedColumnWidths
+      )
+      const minimums = {}
+      const narrowView = window.innerWidth < 720
       const naturalColumns = sourceColumns.map((currentColumn) => {
         const col = { ...currentColumn }
+        // Leave custom action cells and the resource picker's +/- controls intact.
+        if (
+          col.prop === 'actions' &&
+          col.formatter?.name === 'ActionsFormatter' &&
+          !col.hideHeaderLabel
+        ) {
+          col.actionsMenuOnly = narrowView
+          if (narrowView) {
+            col.width = NARROW_ACTION_COLUMN_WIDTH
+            return col
+          }
+        }
         const naturalWidth = this.naturalColumnWidths[col.prop]
-        if (naturalWidth || this.resizedColumnWidths[col.prop]) {
+        const savedWidth = this.resizedColumnWidths[col.prop]
+        const measured = headerWidths[col.prop] || 0
+        // Leave extra space by default, but give it back before enabling horizontal scroll.
+        const headerWidth = measured && !savedWidth ? measured + 8 : measured
+        minimums[col.prop] = Math.max(Number.parseFloat(naturalWidth) || 0, headerWidth)
+        if (naturalWidth || savedWidth) {
+          const pinnedWidth = col.pinState?.pinned && Number.parseFloat(col.width)
           const width =
-            this.resizedColumnWidths[col.prop] ??
-            Math.max(Number.parseFloat(naturalWidth) || 0, contentWidths[col.prop] || 0)
+            savedWidth || pinnedWidth
+              ? Math.max(savedWidth || pinnedWidth, headerWidth)
+              : Math.max(minimums[col.prop], contentWidths[col.prop] || 0)
           col.width = `${width}px`
           delete col.minWidth
         }
         return col
       })
+      // The sidebar can change the live viewport without changing the layout key.
+      fitPinnedColumns(
+        naturalColumns,
+        (scrollViewport?.clientWidth || containerWidth) - selectionWidth
+      )
       // Before scrolling, a column may shrink to its header and rendered values.
       const floors = Object.fromEntries(
         naturalColumns.map((col) => [
           col.prop,
-          Math.max(getColumnHeaderFloorWidth(col), contentWidths[col.prop] || 0)
+          Math.max(
+            headerWidths[col.prop] || getColumnHeaderFloorWidth(col),
+            contentWidths[col.prop] || 0
+          )
         ])
       )
       const pixelWidths = fitTextColumnWidths(
         naturalColumns,
-        this.naturalColumnWidths,
+        minimums,
         this.resizedColumnWidths,
         availableWidth,
         floors
@@ -486,6 +631,8 @@ export default {
       return orderActionColumn(columns, this.config.actionsColumnPosition)
     },
     destroyColumnDraggable() {
+      this._columnDrag?.cancel()
+      this._columnDrag = null
       this.sortable?.destroy()
       this.sortable = null
     },
@@ -508,39 +655,58 @@ export default {
         return
       }
 
-      const getProp = (cell) => cell?.querySelector('[data-column-prop]')?.dataset.columnProp
-      const getHeaders = () =>
-        Array.from(el.children).filter((cell) => cell !== Sortable.ghost && cell !== Sortable.clone)
-      let originalHeaders = []
       this.sortable = markRaw(
         Sortable.create(el, {
-          animation: 150,
-          direction: 'horizontal',
+          // Sortable handles the gesture and edge scrolling. Only Vue moves
+          // columns, once the user releases the pointer.
+          sort: false,
           forceFallback: true,
+          fallbackOnBody: true,
+          fallbackClass: 'table-column-drag-proxy',
           fallbackTolerance: 4,
+          // Swiping the header scrolls the list. Only a touch hold starts reordering.
+          delayOnTouchOnly: true,
+          delay: 220,
+          touchStartThreshold: 5,
           draggable: 'th.is-column-draggable-header',
           handle: 'th',
           filter: (event, cell) => {
             const control = event.target.closest(
-              '.column-pin-button, .caret-wrapper, .el-table__column-filter-trigger'
+              'button, .caret-wrapper, .el-table__column-filter-trigger'
             )
             return !!control || isColumnResizeEdge(event, cell)
           },
           preventOnFilter: false,
-          onStart: () => {
-            originalHeaders = getHeaders()
+          onStart: ({ item, originalEvent }) => {
+            this._columnDrag = startColumnDrag(item, originalEvent)
           },
-          onMove: ({ related }) => !!related?.querySelector('.is-column-draggable'),
-          onEnd: ({ item }) => {
-            const headerProps = getHeaders().map(getProp).filter(Boolean)
-            // Sortable moves real header cells. Restore Vue's previous DOM order
-            // before publishing the new model so header/body reconciliation agrees.
-            originalHeaders.forEach((header) => el.appendChild(header))
-            originalHeaders = []
-            this.applyDraggedColumnOrder(headerProps, getProp(item))
+          onEnd: ({ originalEvent }) => {
+            const result = this._columnDrag?.finish(originalEvent)
+            this._columnDrag = null
+            if (result) this.applyDraggedColumnOrder(result.order, result.movedProp)
           }
         })
       )
+    },
+    moveColumnToTop(prop) {
+      const { totalColumnsList, currentCols, order } = this.popoverColumns
+      // Move within the full order, even if column settings currently filters the list.
+      const columns = getPreferenceColumns(totalColumnsList, currentCols, order)
+      const movable = columns.filter(isColumnDraggable).map((col) => col.prop)
+      if (!movable.includes(prop)) return
+      const first = [prop, ...movable.filter((name) => name !== prop)]
+      const next = reorderColumnsByHeader(columns, first, prop)
+      const shown = new Set(currentCols)
+      if (next !== columns || !shown.has(prop)) {
+        shown.add(prop)
+        const names = next.map((col) => col.prop)
+        this.handlePopoverColumnsChange({
+          columns: names.filter((name) => shown.has(name)),
+          order: names
+        })
+      }
+      const viewport = this.$el.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
+      if (viewport) viewport.scrollLeft = 0
     },
     applyDraggedColumnOrder(headerProps, movedProp) {
       const columns = reorderColumnsByHeader(this.iConfig.columns, headerProps, movedProp)
@@ -553,9 +719,12 @@ export default {
       this.popoverColumns.currentCols = columnNames
       this.iConfig = { ...this.iConfig, columns }
     },
-    generateTotalColumns() {
-      const generator = new TableColumnsGenerator(this.config, this.meta, this)
+    generateTotalColumns(filters) {
+      const generator = new TableColumnsGenerator(this.config, this.meta, filters)
       this.totalColumns = generator.generateColumns()
+      for (const column of this.totalColumns) {
+        if (this.singleChoiceFields.includes(column.prop)) delete column.multiLookup
+      }
       if (this.config.columnOrder === 'configured') {
         this.totalColumns = this.totalColumns.map((column) => ({ ...column, draggable: false }))
       }
@@ -573,8 +742,12 @@ export default {
     },
     async optionUrlMetaAndGenCols({ reload = false } = {}) {
       this.renderPendingColumns.cancel()
+      const key = this.tableColumnsStorage?.attr
+      if (!this.preferences || this.preferences.key !== key) {
+        this.preferences = new TablePreferences(key, this.config)
+      }
       if (!this.config.url) {
-        return
+        return this.finishInitialLayout()
       }
       const version = ++this.columnConfigVersion
       this.columnConfigPending = true
@@ -598,9 +771,12 @@ export default {
         const actionMeta = getActionMeta(data, method)
         const filters = getFilterMeta(data)
         const ordering = getOrderingMeta(data)
-        this.meta = this.applyQueryCapabilities(actionMeta, filters, ordering)
+        this.meta = this.applyOrdering(actionMeta, ordering)
 
-        this.generateTotalColumns()
+        // Some displayed columns (e.g. account.asset.platform) are added by
+        // the view. Keep their query capabilities separate from GET fields.
+        this.generateTotalColumns(_.omit(filters, this.excludedFilters || []))
+        this.preferences.validateWidths(this.totalColumns)
         this.filterShowColumns({ reload })
         this.generatePopoverColumns()
       } catch (error) {
@@ -608,19 +784,14 @@ export default {
       } finally {
         if (version === this.columnConfigVersion) {
           this.columnConfigPending = false
+          this.finishInitialLayout()
         }
       }
     },
-    applyQueryCapabilities(actionMeta, filters, ordering) {
+    applyOrdering(actionMeta, ordering) {
       const meta = Object.fromEntries(
         Object.entries(actionMeta).map(([name, value]) => [name, { ...value }])
       )
-      for (const name of Object.keys(filters)) {
-        if (!meta[name]) {
-          continue
-        }
-        meta[name].filter = true
-      }
       for (const { name } of ordering.fields || []) {
         if (name && meta[name]) {
           meta[name].order = true
@@ -629,7 +800,7 @@ export default {
       return meta
     },
     // 生成给子组件使用的TotalColList
-    cleanColumnsShow() {
+    cleanColumnsShow(configShowColumnsNames = this.tableColumnsStorage?.get()) {
       const totalColumnsNames = this.totalColumns.map((obj) => obj.prop)
       // 默认列
       let defaultColumnsNames = _.get(this.iConfig, 'columnsShow.default', [])
@@ -650,7 +821,6 @@ export default {
         return this.normalizeColumnNames(_.union(visible, minColumnsNames))
       }
 
-      const configShowColumnsNames = this.tableColumnsStorage?.get()
       this.cleanedColumnsShow = {
         default: resolveColumns(defaultColumnsNames),
         show: resolveColumns(configShowColumnsNames),
@@ -659,8 +829,8 @@ export default {
       }
       this.$log.debug('Cleaned columns show: ', this.cleanedColumnsShow)
     },
-    filterShowColumns({ reload = false, visibilityOnly = false } = {}) {
-      this.cleanColumnsShow()
+    filterShowColumns({ reload = false, visibilityOnly = false, columns } = {}) {
+      this.cleanColumnsShow(columns)
       // Paint the checkboxes immediately and batch rapid toggles into one table layout.
       if (visibilityOnly) {
         this.renderPendingColumns()
@@ -675,6 +845,14 @@ export default {
       const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
       })
+      const sort = this.preferences.sort
+      if (sort && !showFields.some((col) => col.prop === sort.prop && col.sortable)) {
+        // Don't apply an invisible or obsolete ordering after a field is hidden.
+        this.preferences.sort = null
+        this.preferences.save()
+        if (!this.columnConfigPending) reload = true
+      }
+      this.restoreColumnPins(showFields)
       const columns = this.orderingColumns(showFields).map((col) => ({
         ...col,
         pinOriginalFixed: col.fixed,
@@ -716,29 +894,32 @@ export default {
         ...sorted.filter((item) => !['expand', 'index'].includes(item.type))
       ]
     },
+    restoreColumnPins(fields) {
+      // Bind the preference to the rendered list, after its metadata has arrived.
+      const key = this.tableColumnsStorage?.attr
+      if (this.columnPinStorage?.attr !== key) {
+        this.columnPinStorage = key ? new ObjectLocalStorage('tableColumnPins', key) : null
+        const saved = this.columnPinStorage?.get()
+        this.pinnedColumnProps = Array.isArray(saved) ? saved : []
+      }
+      if (!this.pinnedColumnProps.length) return
+      const allowed = new Set(fields.filter(canPinColumn).map(({ prop }) => prop))
+      this.pinnedColumnProps = [...new Set(this.pinnedColumnProps)]
+        .filter((prop) => allowed.has(prop))
+        .slice(0, MAX_PINNED_COLUMNS)
+    },
     refreshPinningAvailability(columns = this.iConfig.columns) {
-      const pinningDisabled = this.pinningDisabled || this.config.hasColumnPinning === false
-      const pinnableProps = new Set(
-        columns
-          .filter((item) => item.prop !== 'actions' && !item.pinOriginalFixed)
-          .map((item) => item.prop)
-      )
-      this.pinnedColumnProps = pinningDisabled
-        ? []
-        : this.pinnedColumnProps.filter((prop) => pinnableProps.has(prop))
-      const pinnedSet = new Set(this.pinnedColumnProps)
-      const pinLimitReached = pinnedSet.size >= MAX_PINNED_COLUMNS
-
+      // Narrow screens suspend sticky positioning without removing the saved pins.
       // Keep the reactive state read by the header slot when only visibility changes.
       for (const col of columns) {
-        const isPinned = pinnedSet.has(col.prop)
-        col.fixed = isPinned ? 'left' : col.pinOriginalFixed
-        col.pinState.pinned = isPinned
-        col.pinState.visible =
-          !pinningDisabled && pinnableProps.has(col.prop) && (isPinned || !pinLimitReached)
+        const state = this.columnPinStates[col.prop]
+        col.fixed = state.pinned ? 'left' : col.pinOriginalFixed
+        Object.assign(col.pinState, state)
       }
     },
     toggleColumnPin(prop) {
+      // A click on a hidden field checks it immediately before requesting a pin.
+      this.renderPendingColumns.flush()
       const column = this.iConfig.columns.find((item) => item.prop === prop)
       if (!column?.pinState?.visible) {
         return
@@ -754,7 +935,9 @@ export default {
         this.pinnedColumnProps.push(prop)
       }
 
+      this.columnPinStorage?.set(this.pinnedColumnProps)
       this.refreshPinningAvailability()
+      this.scheduleColumnFit()
     },
     generatePopoverColumns() {
       const order = this.columnOrderStorage?.get()
@@ -767,7 +950,14 @@ export default {
       }
     },
     handlePopoverColumnsChange({ columns, order, visibilityOnly }) {
-      if (columns === null) {
+      const reset = columns === null
+      let reload = false
+      if (reset) {
+        const preferences = this.preferences
+        if (preferences) {
+          reload = !!preferences.sort || preferences.pageSize !== preferences.defaultSize
+          preferences.reset()
+        }
         columns = this.cleanedColumnsShow.default
         order = []
       }
@@ -777,35 +967,81 @@ export default {
       }
       columns = this.normalizeColumnNames(columns, this.cleanedColumnsShow.default)
       this.tableColumnsStorage?.set(columns)
-      this.filterShowColumns({ visibilityOnly })
+      if (this.columnPinStorage) {
+        // Persist explicit hiding/reset before the debounced column render.
+        const pins = reset ? [] : this.pinnedColumnProps.filter((prop) => columns.includes(prop))
+        if (reset || pins.length !== this.pinnedColumnProps.length) {
+          this.pinnedColumnProps = pins
+          this.columnPinStorage.set(pins)
+        }
+      }
+      this.filterShowColumns({ columns, visibilityOnly, reload })
       this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
     },
     filterChange(filters) {
       const key = Object.keys(filters)[0]
-      const attr = {}
-      attr[key] = filters[key][0]
-      this.filterTable(attr)
+      const values = filters[key]
+      const multiple =
+        values.length > 1 && this.totalColumns.find((col) => col.prop === key)?.multiLookup
+      this.filterTable({ [key]: multiple ? values : values[0] })
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
+// Show only the insertion line, keeping the original header in place.
+:global(.table-column-drag-proxy) {
+  display: none !important;
+}
+
+:global(body.is-reordering-columns *) {
+  cursor: grabbing !important;
+}
+
 .auto-data-table {
   width: 100%;
   min-width: 0;
 
-  :deep(th.is-column-draggable-header > .cell) {
-    cursor: grab;
+  // Fill the space left by a narrower table before the trailing actions. An
+  // unsized cell absorbs only the spare width, keeping every data column stable.
+  :deep(.el-table--layout-auto .el-table__body-wrapper .el-scrollbar__wrap > .el-scrollbar__view) {
+    min-width: calc(100% + var(--column-resize-scroll-offset, 0px));
+  }
+
+  :deep(.el-table--layout-auto .el-table__body) {
+    min-width: 100%;
+  }
+
+  :deep(.el-table--layout-auto .el-table__body > :is(thead, tbody) > tr::after) {
+    content: '';
+    display: table-cell;
+    position: sticky;
+    right: var(--trailing-actions-width);
+    background-color: inherit;
+    border-bottom: var(--el-table-border);
+  }
+
+  :deep(.el-table--layout-auto .el-table__body .el-table-fixed-column--right:last-child) {
+    left: calc(100% - var(--trailing-actions-width));
+  }
+
+  :deep(.el-table__header tr),
+  :deep(.el-table__body-header tr) {
+    cursor: pointer;
     user-select: none;
   }
 
-  :deep(th.sortable-chosen > .cell) {
+  :deep(th.action-column) {
+    cursor: default;
+  }
+
+  :deep(th.is-column-draggable-header.sortable-chosen) {
     cursor: grabbing;
   }
 
-  // Element Plus sets the resize cursor on body; the cell's grab cursor must yield to it.
-  body[style*='cursor: col-resize'] & :deep(th > .cell) {
+  // Element Plus sets the resize cursor on body.
+  body[style*='cursor: col-resize'] & :deep(th) {
     cursor: col-resize;
   }
 
@@ -825,31 +1061,38 @@ export default {
     white-space: nowrap;
   }
 
-  // Keep fitting values out of the scroll chain. Only cells measured as
-  // clipped need their own horizontal scrollport inside the scrolling table.
+  // Plain values truncate in place. Label and protocol strips scroll independently.
   :deep(.el-table__body td.el-table__cell > .cell) {
     max-width: 100%;
     overflow: clip !important;
     line-height: 1.5;
-    text-overflow: clip !important;
+    text-overflow: ellipsis !important;
     white-space: nowrap !important;
   }
 
-  :deep(.el-table__body td.el-table__cell > .cell.is-clipped) {
-    overflow: auto hidden !important;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  :deep(.cell-tag-strip.is-clipped) {
+    // Retain some of the pill color at the clipped edge, even on white rows.
+    --cell-fade-size: min(18px, 20%);
+    --cell-fade-edge: rgb(0 0 0 / 40%);
+    --cell-fade-left: 0px;
+    --cell-fade-right: var(--cell-fade-size);
+    --cell-fade: linear-gradient(
+      to right,
+      var(--cell-fade-edge),
+      #000 var(--cell-fade-left),
+      #000 calc(100% - var(--cell-fade-right)),
+      var(--cell-fade-edge)
+    );
+    -webkit-mask-image: var(--cell-fade);
+    mask-image: var(--cell-fade);
   }
 
-  :deep(.el-table__body td.el-table__cell .cell::-webkit-scrollbar) {
-    display: none;
+  :deep(.cell-tag-strip.is-clipped.has-left-overflow) {
+    --cell-fade-left: var(--cell-fade-size);
   }
 
-  // The hidden scrollbar gives no sign of a cut-off value. Fade its trailing edge
-  // until the value is scrolled to the end (`cell-overflow.js` sets the classes).
-  :deep(.el-table__body td.el-table__cell .cell.is-clipped:not(.is-scrolled-end)) {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  :deep(.cell-tag-strip.is-clipped.is-scrolled-end) {
+    --cell-fade-right: 0px;
   }
 
   :deep(.el-table__body td.el-table__cell .cell *) {
@@ -858,19 +1101,8 @@ export default {
     word-break: normal !important;
   }
 
-  :deep(
-    .el-table__body
-      td.el-table__cell
-      .cell
-      > :not(.label-container):not(.copyable):not(.truncate-content)
-  ) {
-    min-width: max-content;
-    max-width: none !important;
-  }
-
   :deep(.el-table__body td.custom-render-table-column .platform-td),
-  :deep(.el-table__body td.custom-render-table-column .tag),
-  :deep(.el-table__body td.custom-render-table-column .protocol-cell) {
+  :deep(.el-table__body td.custom-render-table-column .tag) {
     display: flex;
     flex-wrap: nowrap;
   }
@@ -901,19 +1133,6 @@ export default {
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow: hidden;
-  }
-
-  :deep(.el-table__body td.custom-render-table-column .label-wrapper) {
-    display: flex;
-    width: 100%;
-    height: 23px;
-    min-width: 0;
-    max-width: 100%;
-    flex-wrap: nowrap;
-    align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-    white-space: nowrap;
   }
 
   :deep(.el-table__body td.custom-render-table-column .label-container .tag-formatter) {

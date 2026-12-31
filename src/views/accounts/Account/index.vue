@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { accountTabs } from '@/views/accounts/menuTabs'
 import { TabPage } from '@/layout/components'
 
 export default {
@@ -14,19 +15,7 @@ export default {
     return {
       config: {
         activeMenu: 'AccountList',
-        submenu: [
-          {
-            title: this.$t('GeneralAccounts'),
-            name: 'AccountList',
-            component: () => import('@/views/accounts/Account/AccountList.vue')
-          },
-          {
-            title: this.$t('VirtualAccounts'),
-            name: 'VirtualAccountList',
-            component: () => import('@/views/accounts/VirtualAccount/VirtualList.vue'),
-            helpTip: this.$t('VirtualAccountHelpMsg')
-          }
-        ]
+        submenu: accountTabs(this)
       }
     }
   }

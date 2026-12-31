@@ -17,6 +17,15 @@ export function useTreeVisibilityPreference(key) {
 
 export function useTreeCountVisibility({ countPreferenceKey, showCountToggle = true }) {
   // A tree with fixed counts must ignore a previously saved "off" preference.
-  const countsVisible = useTreeVisibilityPreference(showCountToggle && countPreferenceKey)
-  return { countsVisible, showCountToggle }
+  const key = showCountToggle && countPreferenceKey
+  const saved = key && scopedLocalStorage.getItem(key)
+  const countsVisible = ref(saved !== '0')
+  const bothCounts = ref(saved === 'both')
+  if (key) {
+    // Preserve 0/1 preferences and the existing single-scope cookie.
+    watch([countsVisible, bothCounts], ([visible, both]) => {
+      scopedLocalStorage.setItem(key, visible ? (both ? 'both' : '1') : '0')
+    })
+  }
+  return { countsVisible, bothCounts, showCountToggle }
 }

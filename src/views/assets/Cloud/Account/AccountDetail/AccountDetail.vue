@@ -83,7 +83,7 @@ export default {
       },
       quickEditActions: [
         {
-          title: this.$t('IPType'),
+          title: this.$t('AssetPrimaryAddress'),
           type: 'updateSelect',
           attrs: {
             value: this.object.task.sync_ip_type === 1 ? 1 : 0,

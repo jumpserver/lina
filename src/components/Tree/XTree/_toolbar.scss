@@ -1,3 +1,49 @@
+@mixin loading-ring {
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  mask: url('@/assets/img/tree-node-loading.svg') center / contain no-repeat;
+  animation: compact-loading-rotate 0.8s steps(8) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@mixin header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--tree-table-header-height, 42px);
+  padding: 0 8px 0 6px;
+  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+  background: var(--el-bg-color);
+}
+
+@mixin title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--tree-tool-size);
+  padding: 0 8px;
+  color: var(--tree-text-color);
+  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
+}
+
+@mixin title-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--x-tree-icon-size);
+  color: var(--el-color-primary);
+  font-size: var(--x-tree-icon-size);
+}
+
 @mixin search-transition($name) {
   .#{$name}-enter-active {
     transition:
@@ -29,6 +75,10 @@
   }
   &:focus-within {
     border-color: var(--el-color-primary);
+
+    :deep(.x-tree-tools__shortcut) {
+      display: none;
+    }
   }
 
   :deep(.el-input__wrapper) {
@@ -43,33 +93,11 @@
   :deep(.el-input__inner) {
     height: calc(var(--tree-search-height) - 2px);
     line-height: calc(var(--tree-search-height) - 2px);
-    font-size: 12px;
+    font-size: var(--tree-font-size);
     text-overflow: ellipsis;
   }
 
   :deep(.el-input__inner::placeholder) {
     font-size: inherit;
-  }
-}
-
-// A faint track remains visible under the rotating, tapered arc.
-@mixin loading-ring($size, $thickness) {
-  width: $size;
-  height: $size;
-  border: 0;
-  border-radius: 50%;
-  background: conic-gradient(transparent 25%, currentColor 100%);
-  background-color: color-mix(in srgb, currentColor 20%, transparent);
-  mask: radial-gradient(
-    closest-side,
-    transparent calc(100% - $thickness - 0.35px),
-    #000 calc(100% - $thickness + 0.35px),
-    #000 calc(100% - 0.5px),
-    transparent 100%
-  );
-  animation: tree-ring-rotate 0.85s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation-play-state: paused;
   }
 }

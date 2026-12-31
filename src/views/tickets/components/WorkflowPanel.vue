@@ -353,7 +353,9 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button :disabled="busy" @click="reassignVisible = false">{{ $t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" :disabled="busy" @click="reassignVisible = false">{{
+          $t('Cancel')
+        }}</el-button>
         <el-button
           type="primary"
           :disabled="deadlinePassed || !target || !myTask || busy || reassignTaskChanged"

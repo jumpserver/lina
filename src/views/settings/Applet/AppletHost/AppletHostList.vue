@@ -1,8 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      <span ref="helpRef" class="applet-host-help" />
-    </el-alert>
     <DrawerListTable
       v-bind="$data"
       ref="table"
@@ -59,15 +56,7 @@ export default {
             }
           },
           load: {
-            formatterArgs: {
-              classChoices: {
-                '': 'success',
-                offline: 'fa fa-chain-broken text-danger',
-                critical: 'fa fa-bolt text-warning',
-                high: 'fa fa-exclamation-triangle text-info',
-                normal: 'fa fa-check text-primary'
-              }
-            }
+            formatterArgs: { statusLabel: true }
           },
           protocols: {
             formatter: ProtocolsFormatter
@@ -109,24 +98,8 @@ export default {
       }
     }
   },
-  mounted() {
-    this.renderHelp()
-  },
   activated() {
-    // keep-alive 切回该 tab 时也重渲，确保帮助文案一定出现
-    this.renderHelp()
     this.$refs.table?.reloadTable()
-  },
-  methods: {
-    // 命令式渲染帮助文案：绕开 v-html 编译转换在 keep-alive/时序下对内联 $t 不重算的问题。
-    renderHelp() {
-      this.$nextTick(() => {
-        const el = this.$refs.helpRef
-        if (el) {
-          el.innerHTML = this.$xss.process(String(this.$t('AppletHostSelectHelpMessage') || ''))
-        }
-      })
-    }
   }
 }
 </script>

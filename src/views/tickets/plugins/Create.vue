@@ -31,7 +31,7 @@
       :has-save-continue="false"
       :default-button="!editingTemplate"
       :submit-btn-text="$t('TicketSubmitApplication')"
-      :can-submit="workflowReady && !savingKind && !submitted"
+      :can-submit="workflowReady && !pendingAccounts && !savingKind && !submitted"
       :more-buttons="ticketFormButtons"
       url="/api/v1/tickets/tickets/open/"
     >
@@ -100,6 +100,7 @@ export default {
       flowRequest: 0,
       selectedOrgId: '',
       accountStates: {},
+      secretType: '',
       transferDirection: 'upload',
       fields: [],
       fieldsMeta: {},
@@ -118,6 +119,9 @@ export default {
     },
     accountFields() {
       return this.selectedPlugin?.fields.filter((field) => field.resource === 'account') || []
+    },
+    pendingAccounts() {
+      return Object.values(this.accountStates).some((state) => state.selected?.length)
     },
     selectedPlugin() {
       return this.plugins.find((plugin) => plugin.type === this.selectedType)
@@ -172,6 +176,7 @@ export default {
       this.invalidWorkflow = false
       ++this.flowRequest
       this.accountStates = {}
+      this.secretType = ''
       this.transferDirection = 'upload'
       this.transferUploading = false
       if (!this.selectedPlugin || this.selectedPlugin.custom_form || this.plugin.form) return
@@ -219,6 +224,7 @@ export default {
               for (const field of this.selectedPlugin.fields) {
                 cleared[`param_${field.name}`] = this.defaultValue(field)
               }
+              this.secretType = cleared.param_secret_type
               updateForm(cleared)
               const flow = await this.loadFlows(value)
               if (flow !== undefined) updateForm({ workflow_id: flow?.id || '' })
@@ -233,7 +239,8 @@ export default {
           on: {
             retry: async (_, updateForm) => {
               const flow = await this.loadFlows(this.selectedOrgId)
-              if (flow !== undefined) updateForm({ workflow_id: this.selectWorkflow(flow) })
+              if (flow === undefined || this.fieldsMeta.workflow_id.el.failed) return
+              updateForm({ workflow_id: this.selectWorkflow(flow) })
             }
           },
           el: { options: [], disabled: true, loading: false, failed: false }
@@ -315,17 +322,34 @@ export default {
           meta.el = {
             multiple: field.type === 'list',
             multipleLimit: field.max_length || 100,
+            validateEvent: this.selectedType !== 'change_secret',
             placeholder: this.$t('TicketSelectAssetFirst'),
             options: [],
             disabled: true,
             noDataText: this.$t('TicketNoAssetAccounts')
           }
           meta.on = {
+            change: ([value]) => {
+              const state = this.accountStates[field.name]
+              if (state.failed) state.selected = value
+            },
             'visible-change': ([visible], updateForm) => {
               const state = this.accountStates[field.name]
               if (visible && state?.failed) {
-                this.loadAccountOptions(field, state.assetId, updateForm)
+                return this.loadAccountOptions(field, state.assetId, updateForm, state.selected)
               }
+            }
+          }
+        } else if (this.selectedType === 'change_secret' && field.name === 'secret_type') {
+          this.secretType = this.initial[name]
+          meta.type = 'radio-group'
+          meta.options = field.choices
+          meta.on = {
+            change: ([value], updateForm) => {
+              this.secretType = value
+              const account = this.accountFields[0]
+              const { assetId } = this.accountStates[account.name]
+              return this.loadAccountOptions(account, assetId, updateForm)
             }
           }
         } else if (['choice', 'multiple_choice'].includes(field.type)) {
@@ -444,15 +468,15 @@ export default {
       if (flow === undefined) return
       this.initial.workflow_id = this.selectWorkflow(flow, prefill)
       if (prefill) {
-        Object.assign(this.initial, { title: prefill.title, comment: prefill.comment })
-        if (
-          this.savedForm &&
-          prefill.workflow_id &&
-          !this.initial.workflow_id &&
-          !this.fieldsMeta.workflow_id.el.failed
-        ) {
-          this.invalidWorkflow = true
+        if (this.selectedType === 'change_secret' && 'secret_type' in prefill.request_data) {
+          this.secretType = prefill.request_data.secret_type
+          const options = this.fieldsMeta.param_secret_type?.options
+          if (!options?.some((item) => item.value === this.secretType)) {
+            this.loadError = true
+            return
+          }
         }
+        Object.assign(this.initial, { title: prefill.title, comment: prefill.comment })
         for (const field of this.selectedPlugin.fields) {
           const value = prefill.request_data[field.name]
           if (value == null || ['files', 'attachments'].includes(field.name)) continue
@@ -465,22 +489,12 @@ export default {
         }
         this.transferDirection = this.initial.param_direction || 'upload'
         for (const field of this.accountFields) {
-          await this.loadAccountOptions(field, this.initial[`param_${field.depends_on}`], () => {})
-          const options = this.fieldsMeta[`param_${field.name}`].el.options.map(
-            (option) => option.value
+          await this.loadAccountOptions(
+            field,
+            this.initial[`param_${field.depends_on}`],
+            (patch) => Object.assign(this.initial, patch),
+            this.initial[`param_${field.name}`]
           )
-          const values = this.initial[`param_${field.name}`]
-          if (
-            this.savedForm &&
-            [values].flat().some((value) => value && !options.includes(value))
-          ) {
-            this.prefillWarnings = true
-          }
-          this.initial[`param_${field.name}`] = Array.isArray(values)
-            ? values.filter((value) => options.includes(value))
-            : options.includes(values)
-              ? values
-              : ''
         }
       }
       this.formReady = true
@@ -498,16 +512,19 @@ export default {
       if (field.type === 'boolean') return false
       return field.type === 'integer' ? field.min : ''
     },
-    async loadAccountOptions(field, assetId, updateForm) {
+    async loadAccountOptions(field, assetId, updateForm, selected) {
       this.accountStates[field.name] = {
         assetId,
+        selected: assetId && this.selectedOrgId ? selected : undefined,
         failed: false,
         hint: ''
       }
       const state = this.accountStates[field.name]
       const name = `param_${field.name}`
       const meta = this.fieldsMeta[name]
-      updateForm({ [name]: this.defaultValue(field) })
+      if (state.selected === undefined) {
+        updateForm({ [name]: this.defaultValue(field) })
+      }
       meta.el.options = []
       meta.el.disabled = true
       meta.el.placeholder =
@@ -525,12 +542,27 @@ export default {
       }
       state.hint = this.$t('Loading')
       try {
+        const params = {
+          org_id: this.selectedOrgId,
+          field: field.name,
+          [field.depends_on]: assetId
+        }
+        if (this.selectedType === 'change_secret') params.secret_type = this.secretType
         const accounts = await this.$axios.get(
           `/api/v1/tickets/ticket-types/${this.selectedType}/options/`,
-          { params: { org_id: this.selectedOrgId, field: field.name, [field.depends_on]: assetId } }
+          { params }
         )
         if (this.accountStates[field.name] !== state) return
         meta.el.options = accounts.map((username) => ({ value: username, label: username }))
+        if (selected?.length) {
+          const values = [selected].flat()
+          const valid = values.filter((value) => accounts.includes(value))
+          if (valid.length !== values.length) {
+            if (this.savedForm) this.prefillWarnings = true
+            updateForm({ [name]: Array.isArray(selected) ? valid : '' })
+          }
+        }
+        state.selected = undefined
         state.hint = accounts.length ? '' : this.$t('TicketNoAssetAccounts')
         if (this.selectedPlugin.resource_adjustment) {
           await this.loadResourceAvailability(this.selectedType, this.selectedOrgId, {
@@ -585,6 +617,9 @@ export default {
         })
         if (requestId !== this.flowRequest) return undefined
         workflowField.el.options = flows.map((flow) => ({ value: flow.id, label: flow.name }))
+        if (this.savedForm?.workflow_id && this.savedForm.org_id === orgId) {
+          this.invalidWorkflow = !flows.some((flow) => flow.id === this.savedForm.workflow_id)
+        }
         workflowField.el.disabled = flows.length <= 1
         return flows[0] || null
       } catch {

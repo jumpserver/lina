@@ -5,22 +5,13 @@
         v-if="showColumnSetting && !overflowTools.includes('actionSetting')"
         :aria-label="$t('ListPreference')"
         :class="{ 'is-pointer-opened': columnSettingsByPointer }"
+        v-button-tooltip="$t('ListPreference')"
         aria-haspopup="dialog"
         class="action-item actionSetting"
         @focus="onColumnSettingsFocus"
         @click="openColumnSettings($event.currentTarget, $event.detail > 0)"
       >
-        <component
-          :is="tableTooltip || 'el-tooltip'"
-          :disabled="$hideButtonTooltips"
-          :content="$t('ListPreference')"
-          :show-after="500"
-          :hide-after="0"
-          :enterable="false"
-          :placement="tableTooltip ? 'bottom-end' : 'top'"
-        >
-          <span class="action-content"><svg-icon icon-class="list-settings" /></span>
-        </component>
+        <span class="action-content"><svg-icon icon-class="list-settings" /></span>
       </el-button>
       <ActionsGroup
         v-if="toolbarActions.length || menuActions.length"
@@ -61,7 +52,6 @@ const defaultTrue = { type: [Boolean, Function, String], default: true }
 
 export default {
   name: 'RightSide',
-  inject: { tableTooltip: { default: null } },
   components: {
     ActionsGroup,
     ImExportDialog
@@ -319,7 +309,7 @@ export default {
       outline: 0;
     }
 
-    &[aria-expanded='true'] :deep(.el-tooltip__trigger) {
+    &[aria-expanded='true'] :deep(.action-content) {
       pointer-events: none;
     }
   }
@@ -344,10 +334,7 @@ export default {
     line-height: 1;
   }
 
-  // 纯图标按钮：el-button 内部还隔着 el-tooltip__trigger 和一层 div，
-  // 外层 button 的 flex 居中不会自动传导到图标；这里把中间链路都撑满并居中。
-  :deep(.action-item .el-tooltip__trigger),
-  :deep(.action-item .el-tooltip__trigger > div) {
+  :deep(.action-item .action-content) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

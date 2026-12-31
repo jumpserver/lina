@@ -780,7 +780,7 @@ export default {
     }
 
     :deep(.el-checkbox__input.is-checked .el-checkbox__inner::after) {
-      border-color: #fff !important;
+      background-color: #fff !important;
     }
   }
 }

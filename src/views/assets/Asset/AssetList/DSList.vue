@@ -1,20 +1,19 @@
 <template>
-  <BaseList v-bind="config" />
+  <CategoryList v-bind="config" />
 </template>
 
 <script>
-import BaseList from './components/BaseList'
+import CategoryList from './components/CategoryList'
 
 export default {
   components: {
-    BaseList
+    CategoryList
   },
   data() {
     return {
       config: {
         url: '/api/v1/assets/directories/',
-        category: 'ds',
-        helpMessage: this.$t('DirectoryServiceHelpMessage')
+        category: 'ds'
       }
     }
   }

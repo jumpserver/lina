@@ -1,7 +1,7 @@
 <template>
   <TwoCol>
     <el-alert
-      v-if="object.status === 'timeout'"
+      v-if="(object.status?.value ?? object.status) === 'timeout'"
       style="margin-bottom: 16px"
       :closable="false"
       :title="$t('OpsExecutionHosts.TimeoutWarning')"
@@ -140,7 +140,7 @@
             disabled
           >
             <template #title>
-              <el-tooltip :content="item" placement="top" class="text-overflow">
+              <el-tooltip :content="item" class="text-overflow">
                 <span>{{ item }}</span>
               </el-tooltip>
             </template>
@@ -159,7 +159,7 @@
             :name="index"
           >
             <template #title>
-              <el-tooltip :content="key" placement="top" class="text-overflow">
+              <el-tooltip :content="key" class="text-overflow">
                 <span>{{ key }}</span>
               </el-tooltip>
             </template>
@@ -176,7 +176,7 @@
         <el-collapse>
           <el-collapse-item v-for="(val, key, index) in legacyFailures" :key="index" :name="index">
             <template #title>
-              <el-tooltip :content="key" placement="top" class="text-overflow">
+              <el-tooltip :content="key" class="text-overflow">
                 <span>{{ key }}</span>
               </el-tooltip>
             </template>

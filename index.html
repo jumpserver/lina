@@ -47,6 +47,11 @@
       }, true)
     </script>
     <style>
+      :root {
+        --page-loading-size: 30px;
+        --page-loading-mask: url('/src/assets/img/page-loading.svg') center / contain no-repeat;
+      }
+
       #loading {
         position: fixed;
         inset: 0;
@@ -69,7 +74,11 @@
       }
 
       #loading .spinner {
-        color: #9099a5;
+        width: var(--page-loading-size);
+        height: var(--page-loading-size);
+        background-color: #9099a5;
+        -webkit-mask: var(--page-loading-mask);
+        mask: var(--page-loading-mask);
         animation: page-loading-spin 1s linear infinite;
       }
 
@@ -93,11 +102,6 @@
         color: inherit;
         font: inherit;
         cursor: pointer;
-      }
-
-      #loading .spinner-arc {
-        stroke-dasharray: 25 75;
-        stroke-linecap: round;
       }
 
       #loading .loading-dots span {
@@ -158,19 +162,7 @@
     </script>
     <div id="app"></div>
     <div id="loading" role="status" aria-live="polite">
-      <svg
-        class="spinner"
-        width="36"
-        height="36"
-        viewBox="0 0 44 44"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3.5"
-        aria-hidden="true"
-      >
-        <circle cx="22" cy="22" r="19" opacity=".15" />
-        <circle class="spinner-arc" cx="22" cy="22" r="19" pathLength="100" />
-      </svg>
+      <span class="spinner" aria-hidden="true"></span>
       <div class="loading-message"><span id="loading-label"></span><span class="loading-dots" aria-hidden="true">.<span>.</span><span>.</span></span></div>
       <div class="load-error">
         <span id="loading-failed"></span>

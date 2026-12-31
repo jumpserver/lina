@@ -10,6 +10,13 @@ export const CUSTOM_FORMAT = 'custom'
 // Subscribes to every event, including event types added in later versions.
 export const ALL_EVENTS = '*'
 
+// Older configurations may include the test ping. It is only sent by the test button.
+export const PING_EVENT = 'webhook.ping'
+
+export function subscriptionCodes(events) {
+  return (events || []).filter((code) => code !== PING_EVENT)
+}
+
 export function formatValue(format) {
   return format && typeof format === 'object' ? format.value : format
 }

@@ -164,15 +164,19 @@ export function IsSupportPauseSessionType(terminalType, sessionType) {
   return sessionType === 'normal' && supportedType.includes(terminalType)
 }
 
-const devicePlatformIcons = new Map([
+const platformTypeIcons = new Map([
   ['cisco', 'cisco.svg'],
   ['h3c', 'h3c.png'],
   ['huawei', 'huawei.png'],
-  ['general', 'general.png']
+  ['general', 'general.png'],
+  ['web', 'website.svg'],
+  ['website', 'website.svg'],
+  ['gateway', 'gateway.svg']
 ])
 
 const platformNameIcons = new Map([
-  ['Gateway', 'gateway.png'],
+  ['Gateway', 'gateway.svg'],
+  ['Website', 'website.svg'],
   ['macOS', 'macos.png'],
   ['BSD', 'bsd.png'],
   ['Vmware-vSphere', 'vmware.png'],
@@ -183,7 +187,7 @@ const platformNameIcons = new Map([
 export function loadPlatformIcon(name, type, iconUrl) {
   if (iconUrl) return iconUrl
   const filename =
-    devicePlatformIcons.get(type) ||
+    platformTypeIcons.get(type) ||
     platformNameIcons.get(name) ||
     (type === 'oceanbase' ? 'oceanbase.svg' : `${type}.png`)
   return getAssetUrlOr(`img/icons/${filename}`, 'img/icons/other.png')
@@ -196,11 +200,5 @@ export function platformHeadingIcon(object) {
     object.type?.value,
     object.icon_url
   )
-  return src && src !== loadPlatformIcon('', 'other') ? { src } : null
-}
-
-export function fallbackPlatformIcon(event) {
-  const image = event.target
-  const fallback = loadPlatformIcon('', 'other')
-  if (image?.getAttribute('src') !== fallback) image?.setAttribute('src', fallback)
+  return src && src !== loadPlatformIcon('', 'other') ? { src, component: 'PlatformIcon' } : null
 }

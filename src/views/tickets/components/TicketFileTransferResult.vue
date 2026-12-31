@@ -43,18 +43,22 @@
           <p v-if="row.error" class="file-error">{{ $t('TicketTransferError_' + row.error) }}</p>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('Actions')" width="110">
+      <el-table-column :label="$t('Actions')" align="center" class-name="action-column" width="110">
+        <template #header><ActionColumnHeader /></template>
         <template #default="{ row }">
-          <el-link
+          <a
             v-if="fileUrl(row)"
+            class="table-action-btn"
+            v-button-tooltip="fileActionLabel"
+            :aria-label="fileActionLabel"
             :href="fileUrl(row)"
             target="_blank"
             rel="noopener"
-            type="primary"
-            underline="hover"
           >
-            {{ $t(result.direction === 'upload' ? 'TicketTransferReviewFile' : 'Download') }}
-          </el-link>
+            <svg-icon
+              :icon-class="result.direction === 'upload' ? 'action-view' : 'action-download'"
+            />
+          </a>
           <span v-else>—</span>
         </template>
       </el-table-column>
@@ -64,6 +68,10 @@
     </p>
   </Details>
 </template>
+<script setup>
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
+
 <script>
 import Details from './Details'
 import TicketFileTransferAccess from './TicketFileTransferAccess.vue'
@@ -81,6 +89,9 @@ export default {
   computed: {
     result() {
       return this.object.result || {}
+    },
+    fileActionLabel() {
+      return this.$t(this.result.direction === 'upload' ? 'TicketTransferReviewFile' : 'Download')
     },
     fileCounts() {
       const counts = { success: 0, failed: 0, unverified: 0, pending: 0, running: 0 }

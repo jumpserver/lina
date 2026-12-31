@@ -16,7 +16,12 @@
         @command="runAction"
         @keydown.esc="closeMenu"
       >
-        <el-button size="small" class="settings-reset-action" :aria-label="$t('MoreActions')">
+        <el-button
+          v-button-tooltip="$t('MoreActions')"
+          size="small"
+          class="settings-reset-action"
+          :aria-label="$t('MoreActions')"
+        >
           <el-icon><MoreFilled /></el-icon>
         </el-button>
         <template #dropdown>
@@ -26,9 +31,9 @@
               :key="action.index"
               :command="action.button"
               :disabled="action.button.disabled"
-              :title="action.hint"
-              >{{ action.label }}</el-dropdown-item
             >
+              <span v-button-tooltip="action.hint">{{ action.label }}</span>
+            </el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -73,7 +78,10 @@ function measure() {
         index,
         button,
         label: button.getAttribute('aria-label') || button.textContent.trim(),
-        hint: el.getAttribute('title') || (el !== button ? el.getAttribute('aria-label') : '')
+        hint:
+          el.getAttribute('data-action-hint') ||
+          el.getAttribute('title') ||
+          (el !== button ? el.getAttribute('aria-label') : '')
       })
     } else {
       used = end
@@ -103,7 +111,7 @@ onMounted(() => {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['disabled', 'aria-label', 'title', 'class', 'style']
+    attributeFilter: ['disabled', 'aria-label', 'data-action-hint', 'title', 'class', 'style']
   })
   measure()
 })

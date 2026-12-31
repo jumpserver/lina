@@ -11,6 +11,7 @@
 <script>
 import { GenericListPage } from '@/layout/components'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
+import SessionDurationFormatter from '@/components/Table/TableFormatters/SessionDurationFormatter.vue'
 import SessionExpiryFormatter from '@/components/Table/TableFormatters/SessionExpiryFormatter.vue'
 
 export default {
@@ -35,6 +36,7 @@ export default {
             'type',
             'city',
             'date_created',
+            'duration',
             'date_expired',
             'is_active',
             'actions'
@@ -47,6 +49,7 @@ export default {
           'city',
           'type',
           'date_created',
+          'duration',
           'is_active',
           'is_locked',
           'date_expired',
@@ -54,6 +57,13 @@ export default {
           'actions'
         ],
         columnsMeta: {
+          duration: {
+            label: this.$t('Duration'),
+            minWidth: '120px',
+            formatter: SessionDurationFormatter,
+            formatterArgs: { onlineDevice: true },
+            sortable: false
+          },
           date_expired: {
             label: this.$t('OnlineSessionPolicy.Expires'),
             formatter: SessionExpiryFormatter,
@@ -62,18 +72,10 @@ export default {
           },
           is_locked: {
             label: this.$t('DeviceLocked'),
-            sortable: false,
-            formatterArgs: {
-              showText: false,
-              showFalse: false
-            }
+            sortable: false
           },
           is_active: {
-            label: this.$t('Active'),
-            formatterArgs: {
-              showText: false,
-              showFalse: false
-            }
+            label: this.$t('Active')
           },
           user_display: {
             label: this.$t('User'),
@@ -105,8 +107,8 @@ export default {
               extraActions: [
                 {
                   name: 'OfflineSession',
-                  title: this.$t('Offline'),
-                  icon: 'action-power',
+                  title: this.$t('OfflineUser'),
+                  icon: 'nav-logout',
                   can: ({ row }) => {
                     return vm.$hasPerm('audits.offline_usersession') && !row.is_current_user_session
                   },
@@ -137,7 +139,7 @@ export default {
             name: 'OfflineSelected',
             title: this.$t('OfflineSelected'),
             type: 'danger',
-            icon: 'clean',
+            icon: 'nav-logout',
             can: ({ selectedRows }) => {
               return selectedRows.length > 0 && vm.$hasPerm('audits.offline_usersession')
             },

@@ -296,7 +296,6 @@ async function workspaceSidebar(spaces = [], currentRef = 'personal') {
   const nav = 'layout/components/NavLeft/'
   const SidebarMenu = await menuComponent(nav + 'SidebarMenu')
   const SidebarMenuLink = await menuComponent(nav + 'SidebarMenuLink', {
-    AppLink: await menuComponent(nav + 'Link', { isExternal: () => false }),
     Item: await menuComponent(nav + 'Item')
   })
   const TreeChevron = await menuComponent('components/Tree/TreeChevron')
@@ -435,14 +434,14 @@ test('workspace selection follows the workspace ref even on settings and in icon
   }
 })
 
-test('workspace TabView follows accepted routes and leaves nested tabs to the page', async () => {
+test('workspace TabBar follows accepted routes and leaves nested tabs to the page', async () => {
   const router = await setup('/jobs/w/devops/resources?tab=projects')
-  const TabView = await menuComponent('layout/components/TabPage/TabView', {
+  const TabBar = await menuComponent('layout/components/TabPage/TabBar', {
     Icon: ({ icon }) => Vue.h('i', { 'data-icon': icon }), toSentenceCase: value => value
   })
   const permissions = { isTeam: true, quickRun: false }
   const WorkspaceTabs = await menuComponent('views/ops/Workspace/WorkspaceTabs', {
-    TabView, ...opsWorkspace,
+    TabBar, ...opsWorkspace,
     mapGetters: () => ({ current: () => ({ name: 'SRE-Prod' }), perms: () => permissions })
   })
   async function renderTabs() {
@@ -450,6 +449,7 @@ test('workspace TabView follows accepted routes and leaves nested tabs to the pa
     app.use(router)
     app.config.globalProperties.$t = key => key
     app.directive('sanitize', {})
+    app.directive('button-tooltip', {})
     let backToList
     app.component('ElButton', {
       render() {

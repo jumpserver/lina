@@ -1,12 +1,12 @@
 <template>
   <el-button
     ref="deleteButton"
-    :circle="formatterArgs.compact"
+    class="table-action-btn"
     :class="{ 'is-compact': formatterArgs.compact }"
     :disabled="iDisabled"
-    :title="$t('Remove')"
+    v-button-tooltip="$t('Remove')"
+    :aria-label="$t('Remove')"
     size="small"
-    type="danger"
     @click="onDelete(col, row, cellValue, reload)"
   >
     <svg-icon icon-class="action-minus" />
@@ -64,11 +64,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.el-button.is-compact {
-  width: 30px;
-  min-width: 30px;
-  padding: 0;
-}
-</style>

@@ -1,117 +1,261 @@
 <template>
   <el-popover
+    ref="popover"
+    v-model:visible="visible"
     :title="title"
-    placement="left"
+    :popper-options="popperOptions"
+    placement="bottom-start"
+    :fallback-placements="['bottom-end']"
+    :show-arrow="false"
+    :hide-after="0"
+    :trigger-keys="[]"
+    role="dialog"
     trigger="click"
-    popper-class="account-info-popover"
-    :width="300"
+    :persistent="false"
+    popper-class="account-info-popover dropdown-panel"
+    width="max-content"
     @before-enter="getAsyncItems"
+    @before-leave="onClose"
   >
     <div v-if="loading" class="account-status" role="status" :aria-label="$t('Loading')">
-      <el-icon class="is-loading"><Loading /></el-icon>
+      <span class="account-loading" aria-hidden="true" />
     </div>
-    <div v-else-if="!accountData.length" class="account-status">{{ $t('NoAccountFound') }}</div>
-    <div v-else class="detail-content">
-      <div v-for="account of accountData" :key="account.id" class="detail-item">
-        <span>{{ getDisplay(account) }}</span>
-      </div>
+    <div v-else-if="!accountData.length" class="account-status" role="status">
+      {{ $t(failed ? 'LoadFailed' : 'NoAccountFound') }}
     </div>
+    <ul v-else class="detail-content" :aria-label="title" tabindex="0">
+      <li v-for="account of accountData" :key="account.id" class="detail-item">
+        <span>{{ account.name || account.username }}</span>
+        <span v-if="showUsername(account)" class="account-username">{{
+          ` (${account.username})`
+        }}</span>
+      </li>
+    </ul>
     <template #reference>
-      <el-link class="account-link" underline="never">
+      <button
+        ref="trigger"
+        type="button"
+        class="account-link cell-action"
+        aria-haspopup="dialog"
+        :aria-expanded="visible"
+        :aria-label="[$t('View'), title, row.name].join(' ')"
+        @click.stop
+        @keydown.down.stop.prevent="visible = true"
+      >
         <span>{{ $t('View') }}</span>
-        <el-icon><ArrowDown /></el-icon>
-      </el-link>
+        <span class="account-chevron" aria-hidden="true" />
+      </button>
     </template>
   </el-popover>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import { filterPopperOptions } from '../actionMenu'
+
+const popperOptions = filterPopperOptions({ alignEdges: true, belowOnly: true, maxWidth: 320 })
 
 export default {
   name: 'AccountInfoFormatter',
   extends: BaseFormatter,
+  setup: () => ({ popperOptions }),
   data() {
     return {
-      formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs),
-      value: this.cellValue,
+      visible: false,
+      failed: false,
       accountData: [],
       loading: false
     }
   },
   computed: {
     title() {
-      return this.formatterArgs.title || this.col.label
+      return this.col.formatterArgs?.title || this.col.label
     }
   },
+  watch: {
+    'row.id'() {
+      this.visible = false
+      this.onClose()
+    }
+  },
+  beforeUnmount() {
+    this.onClose()
+  },
   methods: {
-    getDisplay(account) {
-      const { username, name } = account
-      if (username.startsWith('@')) {
-        return name
-      } else if (name === username) {
-        return username
-      } else {
-        return `${name} (${username})`
+    showUsername({ name, username }) {
+      return name && username && name !== username && !username.startsWith('@')
+    },
+    onClose() {
+      this.accountRequest?.abort()
+      this.accountRequest = null
+    },
+    // At the end of a table there may only be room for the heading. Scroll
+    // just enough to show a few accounts, releasing the extra space on close.
+    makeRoom(trigger, signal) {
+      const view = trigger.closest('.el-scrollbar__view')
+      const viewport = view?.parentElement
+      if (!viewport) return
+      const { bottom, top } = trigger.getBoundingClientRect()
+      const distance = Math.min(
+        150 - (window.innerHeight - bottom),
+        top - viewport.getBoundingClientRect().top - 40
+      )
+      if (distance <= 0) return
+      const extra = Math.ceil(
+        distance + viewport.scrollTop + viewport.clientHeight - viewport.scrollHeight
+      )
+      if (extra > 0) {
+        const previous = view.style.paddingBottom
+        view.style.paddingBottom = extra + 'px'
+        signal.addEventListener('abort', () => {
+          view.style.paddingBottom = previous
+        })
       }
+      viewport.scrollTop += distance
+    },
+    bindDismissal(signal) {
+      const trigger = this.$refs.trigger
+      this.makeRoom(trigger, signal)
+      const viewport = trigger.closest('.el-scrollbar__wrap')
+      const left = viewport?.scrollLeft
+      const top = viewport?.scrollTop
+      document.addEventListener(
+        'scroll',
+        ({ target }) => {
+          if (target === viewport && target.scrollTop === top && target.scrollLeft === left) return
+          if (target.contains(trigger)) this.visible = false
+        },
+        { capture: true, signal }
+      )
+      // Tapping static text on iOS need not generate a mouse click.
+      document.addEventListener(
+        'pointerdown',
+        ({ target }) => {
+          if (!trigger.contains(target) && !target.closest('.account-info-popover')) {
+            this.visible = false
+          }
+        },
+        { capture: true, signal }
+      )
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Escape') return
+          this.visible = false
+          trigger.focus({ preventScroll: true })
+        },
+        { signal }
+      )
     },
     async getAsyncItems() {
+      this.onClose()
+      const controller = new AbortController()
+      this.accountRequest = controller
+      this.bindDismissal(controller.signal)
       this.loading = true
+      this.failed = false
       this.accountData = []
       const userId = this.$route.params.id || 'self'
       const url = `/api/v1/perms/users/${userId}/assets/${this.row.id}/`
-      this.$axios
-        .get(url)
-        .then((res) => {
-          this.accountData = res?.permed_accounts || []
-        })
-        .finally(() => {
+      try {
+        const res = await this.$axios.get(url, { signal: controller.signal })
+        if (!controller.signal.aborted) this.accountData = res?.permed_accounts || []
+      } catch {
+        if (!controller.signal.aborted) this.failed = true
+      } finally {
+        if (!controller.signal.aborted) {
           this.loading = false
-        })
+          await this.$nextTick()
+          this.$refs.popover?.popperRef?.popperInstanceRef?.update()
+        }
+      }
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/dropdown-menu' as menu;
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
 .detail-content {
-  display: grid;
-  gap: 8px;
-  max-height: 150px;
+  max-height: 8 * menu.$row-height;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
+  text-align: start;
+  user-select: text;
+}
+
+.detail-item {
+  padding: menu.$padding-y 10px;
   line-height: 20px;
 }
 
+.account-username,
 .account-status {
-  color: var(--el-text-color-secondary);
+  color: var(--dropdown-muted-color);
+}
+
+.account-status {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 20px;
+  padding-inline: 10px;
+  height: menu.$row-height;
+  min-height: 16px;
+
+  .account-loading {
+    @include treeToolbar.loading-ring;
+  }
 }
 
 .account-link {
-  --el-link-hover-text-color: var(--color-link);
-  --el-link-text-color: var(--color-link);
+  --dropdown-hover-bg: transparent;
+  --dropdown-pressed-bg: transparent;
+  width: auto;
+  max-width: 100%;
+  height: 24px;
+  padding-inline: 0 12px;
+  gap: 6px;
+  color: var(--color-link);
+  font: inherit;
+  white-space: nowrap;
 
-  vertical-align: middle;
+  html.dark & {
+    color: #60a5fa;
+  }
 
-  :deep(.el-link__inner) {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  .account-chevron {
+    flex: none;
+    border-inline: 3px solid transparent;
+    border-top: 4px solid currentColor;
+    color: var(--el-text-color-secondary);
+  }
+
+  @media (hover: hover) {
+    &:hover .account-chevron {
+      color: #000;
+
+      html.dark & {
+        color: var(--el-text-color-primary);
+      }
+    }
+  }
+
+  &[aria-expanded='true'] .account-chevron {
+    transform: rotate(180deg);
   }
 }
 </style>
 
-<style>
-.account-info-popover .el-popover__title {
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+<style lang="scss">
+@use '@/styles/dropdown-menu' as menu;
+
+.el-popover.el-popper.account-info-popover {
+  @include menu.info-panel;
 }
 </style>

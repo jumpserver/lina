@@ -6,7 +6,9 @@ import i18n from '@/i18n/i18n'
 import { isPageLoadError } from '@/libs/errors/page-load'
 import orgUtil from '@/utils/jms/org'
 import orgs from '@/api/orgs'
-import { getPropView, isViewHasOrgs } from '@/utils/jms/index'
+import { getProfile } from '@/api/users'
+import { viewOrganizations } from '@/store/modules/users'
+import { getPropView, isSameView, isViewHasOrgs } from '@/utils/jms/index'
 import { LOGIN_PATH } from '@/utils/env'
 import { jsCookie, preferenceStorage as localStorage } from '@/utils/storage'
 
@@ -115,7 +117,7 @@ async function changeCurrentOrgIfNeed({ to, from }) {
   }
 }
 
-export async function generatePageRoutes({ to, from }) {
+export async function generatePageRoutes({ to, permissions }) {
   // determine whether the user has obtained his permission roles through getProfile
   resetRouter()
 
@@ -124,7 +126,8 @@ export async function generatePageRoutes({ to, from }) {
     // generate accessible routes map based on roles
     const accessRoutes = await store.dispatch('permission/generateRoutes', {
       constantRoutes,
-      viewRoutes
+      viewRoutes,
+      permissions
     })
     // dynamically add accessible routes
     console.debug(
@@ -166,11 +169,7 @@ export async function generatePageRoutes({ to, from }) {
       }
     })
 
-    await store.dispatch('permission/generateViewRoutes', { to, from })
-
-    // hack method to ensure that addRoutes is complete
-    // set the replace: true, so the navigation will not leave a history record
-    // console.debug('Next to: ', to)
+    // Resolve again against the new routes. Only afterEach updates the active menu.
     return { path: to.path, query: to.query, hash: to.hash, replace: true }
   } catch (error) {
     // remove token and go to login page to re-login
@@ -257,9 +256,71 @@ export async function changeCurrentViewIfNeed({ to, from }) {
   return `/${viewName}`
 }
 
-export async function startup({ to, from, next }) {
-  // if (store.getters.inited) { return true }
+// Vue Router preserves the original navigation across redirects, including
+// the second match after installing the destination's permission routes.
+const pendingViews = new WeakMap()
+
+async function prepareView(to, from, isCurrent) {
+  const view = to.path.split('/')[1]
+  if (!['console', 'workbench', 'jobs', 'audit', 'pam'].includes(view)) return
+  const navigation = to.redirectedFrom || to
+  const pending = pendingViews.get(navigation)
+  if (pending?.view === view) {
+    // A second lookup must use the destination's permissions, including for missing routes.
+    if (pending.profile && (!to.matched.length || to.name === 'NotFound')) {
+      return { name: '404', replace: true }
+    }
+    return
+  }
+  const orgs = viewOrganizations(store.state.users, view)
+  const { currentOrg, preOrg } = store.getters
+  const previous = currentOrg?.autoEnter ? preOrg : currentOrg
+  const org = orgs.find((item) => item.id === previous?.id) || orgUtil.getPropOrg(orgs)
+  if (!org) return
+
+  // Fetch permissions in the destination scope without touching the visible
+  // page, its cache key, or its organization-dependent watchers.
+  const leavingSettings = from.meta.view === 'settings'
+  const [profile] = await Promise.all([
+    org.id !== currentOrg?.id ? getProfile({ orgId: org.id }) : null,
+    leavingSettings && store.dispatch('settings/getPublicSettings', false)
+  ])
+  if (
+    profile &&
+    (!Array.isArray(profile.perms) ||
+      !profile[`${view === 'jobs' ? 'workbench' : view}_orgs`]?.some((item) => item.id === org.id))
+  ) {
+    return false
+  }
+  // A slower response from an earlier click must not replace the current routes.
+  if (!isCurrent()) return false
+  pendingViews.set(navigation, { view, org, profile })
+  if (profile || leavingSettings) {
+    return generatePageRoutes({ to, permissions: profile?.perms })
+  }
+}
+
+export function activateView(to) {
+  const navigation = to.redirectedFrom || to
+  const pending = pendingViews.get(navigation)
+  pendingViews.delete(navigation)
+  if (!pending || pending.view !== to.meta.view) return
+  const { profile, org, view } = pending
+  if (profile) store.commit('users/SET_PROFILE', profile)
+  store.dispatch('users/changeToView', view)
+  if (store.getters.currentOrg?.id !== org.id) store.commit('users/SET_CURRENT_ORG', org)
+}
+
+export async function startup({ to, from, isCurrent = () => true }) {
   if (store.getters.inited) {
+    if (from.matched.length && !isSameView(to, from)) {
+      const result = await prepareView(to, from, isCurrent)
+      if (result !== undefined) return result
+      // The workspace guard needs the destination organization before activateView runs.
+      if (to.meta.view === 'jobs') {
+        to.meta.workspaceOrg = pendingViews.get(to.redirectedFrom || to)?.org
+      }
+    }
     if (['404', 'NotFound'].includes(to?.name) || !to.matched.length) {
       return regenerateMissingRoute({ to, from })
     }

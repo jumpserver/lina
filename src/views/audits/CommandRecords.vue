@@ -17,6 +17,7 @@
 </template>
 
 <script>
+import { commandTabs } from '@/views/audits/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import CommandList from '@/views/sessions/CommandList/BaseList.vue'
 import AgentList from './AgentAudit/List.vue'
@@ -37,18 +38,7 @@ export default {
   },
   computed: {
     submenu() {
-      return [
-        {
-          name: 'TerminalCommands',
-          title: this.$t('TerminalCommands'),
-          hidden: !this.$hasPerm('terminal.view_command')
-        },
-        {
-          name: 'AgentActions',
-          title: this.$t('AgentActions'),
-          hidden: !this.$hasPerm('terminal.view_agentaction')
-        }
-      ]
+      return commandTabs(this)
     },
     contentReady() {
       const selected = String(this.$route.query.tab || '').toLowerCase()

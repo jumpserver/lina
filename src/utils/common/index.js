@@ -5,6 +5,7 @@ import { getBasePath, preferenceStorage } from '@/utils/storage'
 import { toSentenceCase } from './string'
 import { ObjectLocalStorage } from './objectLocalStorage'
 import { toPlainTextMessage } from './message'
+import { replaceTreeQuery } from '../vue/treeQuery'
 import * as _ from 'lodash-es'
 
 export { toSentenceCase }
@@ -136,21 +137,15 @@ export function setUrlParam(url, name, value) {
   return url
 }
 
-export function setRouterQuery(vm, url = '', { browserOnly = false } = {}) {
+export function setRouterQuery(vm, url = '', { browserOnly = false, clearKeys = [] } = {}) {
   url = url || vm.tableConfig.url
   const params = url.split('?')[1]
   const query = Object.fromEntries(new URLSearchParams(params))
-  const newQuery = {
-    ...vm.$route.query,
-    ...query
-  }
+  const current = { ...vm.$route.query }
+  for (const key of clearKeys) delete current[key]
+  const newQuery = { ...current, ...query }
   if (browserOnly) {
-    const { href } = vm.$router.resolve({
-      path: vm.$route.path,
-      query: newQuery,
-      hash: vm.$route.hash
-    })
-    window.history.replaceState(window.history.state, '', href)
+    replaceTreeQuery(vm.$router, vm.$route, newQuery)
     return
   }
   vm.$nextTick(() => {
@@ -431,7 +426,8 @@ export async function copyText(value) {
   return copied
 }
 
-export const copy = _.throttle(copyText, 1400)
+// Each click must receive the result of its own clipboard write.
+export const copy = copyText
 
 export function getQueryFromPath(path) {
   const url = new URL(path, location.origin)

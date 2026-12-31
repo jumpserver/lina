@@ -5,7 +5,6 @@
     </div>
 
     <div class="chart-content">
-      <!-- eslint-disable-next-line -->
       <Echart ref="chartRef" :options="chartOption" :autoresize="true" />
     </div>
   </div>
@@ -13,12 +12,7 @@
 
 <script>
 import Title from '@/components/Dashboard/Title.vue'
-import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
-import 'echarts/lib/chart/pie'
-import 'echarts/lib/component/tooltip'
-import 'echarts/lib/component/title'
-import 'echarts/lib/component/legend'
 
 export default {
   name: 'MissionSummery',
@@ -35,8 +29,7 @@ export default {
         total_count_gathered_account_automation: 0,
         total_count_backup_account_automation: 0,
         total_count_integration_application: 0
-      },
-      chart: null
+      }
     }
   },
   computed: {
@@ -113,26 +106,8 @@ export default {
       }
     }
   },
-  watch: {
-    counter: {
-      handler() {
-        this.updateChart()
-      },
-      deep: true
-    }
-  },
   async mounted() {
-    // this.initChart()
     this.counter = await this.getResourcesCount()
-    // this.updateChart()
-    // window.addEventListener('resize', this.resizeChart)
-  },
-  beforeUnmount() {
-    // if (this.chart) {
-    //   this.chart.dispose()
-    //   this.chart = null
-    // }
-    // window.removeEventListener('resize', this.resizeChart)
   },
   methods: {
     async getResourcesCount() {
@@ -145,20 +120,6 @@ export default {
           total_count_integration_application: 1
         }
       })
-    },
-    initChart() {
-      this.chart = echarts.init(this.$refs.chartRef)
-      this.chart.setOption(this.chartOption)
-    },
-    updateChart() {
-      if (this.chart) {
-        this.chart.setOption(this.chartOption)
-      }
-    },
-    resizeChart() {
-      if (this.chart) {
-        this.chart.resize()
-      }
     }
   }
 }

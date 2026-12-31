@@ -17,7 +17,6 @@ export default {
   },
   data() {
     return {
-      helpMsg: this.$t('CommandFilterACLHelpMsg'),
       tableConfig: {
         url: '/api/v1/acls/command-filter-acls/',
         permissions: {

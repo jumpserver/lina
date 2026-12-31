@@ -38,7 +38,7 @@ export default {
           value: this.object.task.strategy.map((s) => s['name']).join(', ') || this.$t('Empty')
         },
         {
-          key: this.$t('IPType'),
+          key: this.$t('AssetPrimaryAddress'),
           value: this.object.task.sync_ip_type === 1 ? this.$t('PublicIP') : this.$t('PrivateIP')
         },
         {

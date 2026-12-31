@@ -1,15 +1,7 @@
 <template>
   <nav class="workspace-tabs" :aria-label="$t('Workspace')">
     <span class="tab-page-inline-title" :title="name">{{ name }}</span>
-    <div class="tab-page-inline-tabs">
-      <TabView
-        :tabs="tabs"
-        :model-value="activeTab"
-        :before-leave="isCurrentTab"
-        @tab-click="openTab($event.paneName)"
-        @overflow-select="openTab"
-      />
-    </div>
+    <TabBar :items="tabs" :active="activeTab" :select-tab="openTab" inline />
     <el-button
       v-if="$route.name === 'QuickAdhoc' && activeTab === 'JobManagement'"
       :aria-label="$t('BackToList')"
@@ -30,11 +22,11 @@ import {
   workspacePageLocation,
   workspaceResourceRoute
 } from '@/utils/jms/opsWorkspace'
-import TabView from '@/layout/components/TabPage/TabView.vue'
+import TabBar from '@/layout/components/TabPage/TabBar.vue'
 
 export default {
   name: 'WorkspaceTabs',
-  components: { TabView },
+  components: { TabBar },
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     name() {
@@ -65,7 +57,13 @@ export default {
         ['OpsWorkspaceSettings', this.$t('Setting'), 'settings', 'nav-setting']
       ]
         .filter(([name]) => name && this.$router.hasRoute(name))
-        .map(([name, title, paths, icon]) => ({ name, title, icon, paths: paths.split('|') }))
+        .map(([name, title, paths, icon]) => ({
+          name,
+          title,
+          label: title,
+          icon,
+          paths: paths.split('|')
+        }))
     },
     activeTab() {
       const section = workspaceBasePath(this.$route.path).split('/')[2]
@@ -73,10 +71,6 @@ export default {
     }
   },
   methods: {
-    // Only the confirmed route changes the selection. Nested pages own ?tab=.
-    isCurrentTab(name) {
-      return name === this.activeTab
-    },
     openTab(name) {
       return this.$router.push(workspacePageLocation(this, name))
     }
@@ -85,15 +79,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '@/layout/components/TabPage/inlineHeading';
-
 .workspace-tabs {
-  @include inlineHeading.layout;
-
   display: flex;
   flex: none;
   min-width: 0;
-  height: 50px;
+  height: var(--page-heading-height, 50px);
   padding-inline: var(--page-inline-padding, 20px);
   background-color: var(--page-background-color, #fff);
   border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
@@ -113,6 +103,10 @@ export default {
 
   .tab-page-inline-title {
     display: block;
+    flex: none;
+    white-space: nowrap;
+    font-weight: var(--page-heading-font-weight, 500);
+    margin-inline-end: var(--page-inline-padding, 20px);
     align-self: center;
     max-width: min(220px, 33%);
     overflow: hidden;

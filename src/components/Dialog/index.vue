@@ -7,14 +7,14 @@
     :style="[dialogStyle, dialogCssVariables]"
     :title="title"
     :top="top"
-    :width="iWidth"
+    :width="width"
     @update:model-value="handleVisibleChange"
   >
     <template v-if="$slots.header" #header="headerProps">
       <slot name="header" v-bind="headerProps" />
     </template>
 
-    <div v-loading="disabledStatus">
+    <div ref="body" v-loading="disabledStatus">
       <slot />
     </div>
 
@@ -43,6 +43,8 @@
 </template>
 
 <script>
+import { ref, watchEffect } from 'vue'
+
 export default {
   name: 'DialogComponent',
   inheritAttrs: false,
@@ -109,8 +111,33 @@ export default {
     }
   },
   emits: ['cancel', 'confirm', 'update:visible', 'update:modelValue'],
-  data() {
-    return {}
+  setup(props) {
+    const body = ref(null)
+    watchEffect((onCleanup) => {
+      if (!props.visible || !body.value) return
+      const overlay = body.value.closest('.el-overlay-dialog')
+      const viewport = window.visualViewport
+      if (!overlay || !viewport) return
+
+      // On iPad the keyboard may cover the bottom of the layout viewport.
+      // Keep the overlay in the visible area without following pinch zoom.
+      const update = () => {
+        const covered =
+          viewport.scale === 1 && viewport.height < document.documentElement.clientHeight - 1
+        overlay.style.setProperty('--dialog-visible-height', covered ? `${viewport.height}px` : '')
+        overlay.style.setProperty('--dialog-visible-top', covered ? `${viewport.offsetTop}px` : '')
+      }
+      update()
+      viewport.addEventListener('resize', update)
+      viewport.addEventListener('scroll', update)
+      onCleanup(() => {
+        viewport.removeEventListener('resize', update)
+        viewport.removeEventListener('scroll', update)
+        overlay.style.removeProperty('--dialog-visible-height')
+        overlay.style.removeProperty('--dialog-visible-top')
+      })
+    })
+    return { body }
   },
   computed: {
     dialogAttrs() {
@@ -127,7 +154,12 @@ export default {
       return this.showButtons && (this.showCancel || this.showConfirm || !!this.$slots.footer)
     },
     dialogClass() {
-      return ['dialog', { shadow: this.shadow }, this.$attrs.class, this.$attrs['custom-class']]
+      return [
+        'dialog',
+        { shadow: this.shadow, 'dialog--relative-width': /(?:%|vw)$/.test(this.width) },
+        this.$attrs.class,
+        this.$attrs['custom-class']
+      ]
     },
     dialogStyle() {
       return this.$attrs.style
@@ -138,9 +170,6 @@ export default {
         variables['--dialog-min-width'] = this.minWidth
       }
       return variables
-    },
-    iWidth() {
-      return this.$store.getters.isMobile ? '1000px' : this.width
     }
   },
   methods: {
@@ -159,6 +188,11 @@ export default {
 </script>
 
 <style lang="scss">
+.el-overlay-dialog:has(> .el-dialog.dialog) {
+  top: var(--dialog-visible-top, 0);
+  height: var(--dialog-visible-height, auto);
+}
+
 .el-dialog.dialog {
   --el-dialog-padding-primary: 0;
   padding: 0 !important;
@@ -191,17 +225,6 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    .el-dialog__close {
-      color: var(--el-text-color-secondary);
-    }
-
-    &:hover,
-    &:focus {
-      .el-dialog__close {
-        color: var(--el-color-primary);
-      }
-    }
   }
 
   .el-dialog__body {
@@ -219,9 +242,11 @@ export default {
   }
 }
 
-@media (max-width: 900px) {
-  .el-dialog.dialog {
-    max-width: calc(100% - 30px);
+// The on-screen keyboard can change the orientation media query without
+// changing the available width. Only widen proportional dialogs on phones.
+@media (width < 720px) {
+  .el-dialog.dialog--relative-width {
+    width: 100%;
   }
 }
 

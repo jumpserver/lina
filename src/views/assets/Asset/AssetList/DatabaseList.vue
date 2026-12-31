@@ -1,13 +1,13 @@
 <template>
-  <BaseList v-bind="config" />
+  <CategoryList v-bind="config" />
 </template>
 
 <script>
-import BaseList from './components/BaseList'
+import CategoryList from './components/CategoryList'
 
 export default {
   components: {
-    BaseList
+    CategoryList
   },
   data() {
     return {
@@ -25,8 +25,7 @@ export default {
                 this.$router.push({ name: 'CloudAccountList', query: { category: 'database' } })
             }
           ]
-        },
-        helpMessage: this.$t('DatabaseConnectivityTestHelpMessage')
+        }
       }
     }
   }

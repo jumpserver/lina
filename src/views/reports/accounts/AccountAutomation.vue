@@ -86,7 +86,11 @@
               </div>
               <div class="report-card-body">
                 <el-table :data="riskCounter" border>
-                  <el-table-column :label="$t('Name')" prop="name" min-width="200" />
+                  <el-table-column :label="$t('Name')" prop="name" min-width="200">
+                    <template #default="{ row }">
+                      <CellActions :value="row.name" :copy="!!row.name" />
+                    </template>
+                  </el-table-column>
                   <el-table-column :label="$t('Count')" prop="value" min-width="120" />
                 </el-table>
               </div>
@@ -109,7 +113,11 @@
                   :label="column.label"
                   :prop="column.key"
                   min-width="140"
-                />
+                >
+                  <template v-if="column.key === 'name'" #default="{ row }">
+                    <CellActions :value="row.name" :copy="!!row.name" />
+                  </template>
+                </el-table-column>
               </el-table>
             </div>
             <div
@@ -129,7 +137,11 @@
                   :label="column.label"
                   :prop="column.key"
                   min-width="140"
-                />
+                >
+                  <template v-if="column.key === 'name'" #default="{ row }">
+                    <CellActions :value="row.name" :copy="!!row.name" />
+                  </template>
+                </el-table-column>
               </el-table>
             </div>
           </div>
@@ -141,7 +153,11 @@
                 :label="column.label"
                 :prop="column.key"
                 min-width="140"
-              />
+              >
+                <template v-if="column.key === 'name'" #default="{ row }">
+                  <CellActions :value="row.name" :copy="!!row.name" />
+                </template>
+              </el-table-column>
             </el-table>
           </div>
         </div>
@@ -150,10 +166,13 @@
   </div>
 </template>
 
+<script setup>
+import CellActions from '@/components/Table/CellActions.vue'
+</script>
+
 <script>
 import BaseReport from '../base/BaseReport.vue'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
-import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
 import AccountSummary from '@/views/reports/pam/ChangeSecret/AccountSummary.vue'
 import RiskSummary from '@/views/reports/pam/Dashboard/RiskSummary.vue'
@@ -386,10 +405,18 @@ export default {
         smooth: true,
         data: value,
         areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(0, 136, 212, 0.4)' },
-            { offset: 1, color: 'rgba(0, 136, 212, 0.05)' }
-          ])
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(0, 136, 212, 0.4)' },
+              { offset: 1, color: 'rgba(0, 136, 212, 0.05)' }
+            ],
+            global: false
+          }
         },
         lineStyle: {
           width: 2

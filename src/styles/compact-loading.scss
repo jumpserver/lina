@@ -23,6 +23,23 @@
   }
 }
 
+:is(.list-table, .auto-data-table, .el-data-table__surface, .el-card-table) > .compact-loading {
+  // Reserve the empty state's space without showing it behind the spinner.
+  &[aria-busy='true'] :is(.el-table__empty-text, .empty-box) {
+    visibility: hidden;
+  }
+
+  > .el-loading-mask {
+    --el-loading-spinner-size: calc(var(--page-loading-size) - 2px);
+
+    .el-loading-spinner::before {
+      border: 0;
+      background-color: var(--el-text-color-secondary);
+      mask: var(--page-loading-mask);
+    }
+  }
+}
+
 @keyframes compact-loading-rotate {
   to {
     transform: rotate(360deg);

@@ -270,7 +270,7 @@ export default {
     position: absolute;
     list-style-type: none;
     padding: 5px 0;
-    border-radius: 4px;
+    border-radius: var(--dropdown-panel-radius);
     font-size: 12px;
     font-weight: 400;
     color: var(--color-text-primary, #333);

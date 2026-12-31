@@ -1,20 +1,22 @@
 <template>
-  <BaseList v-bind="config" :header-actions="headerActions" :table-config="tableConfig" />
+  <AllList tab-name="asset" :show-tree="false">
+    <template #table="list">
+      <BaseList v-bind="list" :header-actions="headerActions" :table-config="tableConfig" />
+    </template>
+  </AllList>
 </template>
 
 <script>
+import AllList from '@/views/assets/Asset/AssetList/AllList.vue'
 import BaseList from '@/views/assets/Asset/AssetList/components/BaseList.vue'
 
 export default {
   components: {
+    AllList,
     BaseList
   },
   data() {
     return {
-      config: {
-        url: '/api/v1/assets/assets/',
-        category: 'all'
-      },
       tableConfig: {
         columnsExclude: ['date_verified', 'spec_info']
       },

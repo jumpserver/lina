@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
+  <g fill="var(--tree-count-track, none)" stroke="currentColor" stroke-width="1">
+    <rect id="tree-count-bar-1" x="1.5" y="7.5" width="2" height="5" rx=".75" />
+    <rect id="tree-count-bar-2" x="6" y="1.5" width="2" height="11" rx=".75" />
+    <rect id="tree-count-bar-3" x="10.5" y="4.5" width="2" height="8" rx=".75" />
+  </g>
+</svg>

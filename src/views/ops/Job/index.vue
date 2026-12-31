@@ -42,6 +42,7 @@
 <script lang="jsx">
 import { defineAsyncComponent, markRaw } from 'vue'
 import { ElSkeleton } from 'element-plus'
+import { formatDuration } from '@/utils/common/duration'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
 import { executionStatusMark } from '@/views/ops/Execution/columns'
 import {
@@ -272,9 +273,8 @@ export default {
             }
           },
           average_time_cost: {
-            formatter: (row) => {
-              return row.average_time_cost.toFixed(2) + 's'
-            }
+            minWidth: '135px',
+            formatter: (row) => formatDuration(row.average_time_cost) || '-'
           },
           targets: {
             label: this.$t('OpsInventory.Targets'),
@@ -305,7 +305,7 @@ export default {
                 {
                   title: this.$t('Run'),
                   name: 'run',
-                  order: 5,
+                  primary: true,
                   type: 'primary',
                   can: canRun,
                   callback: ({ row }) => this.startRun(row.id, {}, undefined, row.workspace_id)

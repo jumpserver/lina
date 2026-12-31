@@ -25,7 +25,12 @@ const component = new Function(
   () => 'test-form-id',
   (value) => value,
   (value) => value,
-  {},
+  {
+    inheritAttrs: false,
+    render() {
+      return [this.$slots['form-actions']?.({ group: { id: 'ldap' } }), this.$slots.default?.()]
+    }
+  },
   { name: 'FormActionButton', render: () => null },
   (fn) => fn()
 )
@@ -56,16 +61,18 @@ function countEvents(emitted, name) {
   return emitted.filter(([eventName]) => eventName === name).length
 }
 
-const buttonsTemplate = descriptor.template.content.match(
-  /<slot\b[^>]*name="form-actions"[\s\S]*?<\/div>/
-)[0]
 // oxlint-disable-next-line no-new-func
 const render = new Function(
   'Vue',
-  compile(buttonsTemplate, { mode: 'function', prefixIdentifiers: true }).code
+  compile(descriptor.template.content, { mode: 'function', prefixIdentifiers: true }).code
 )(Vue)
 
-async function renderForm({ submitting = false, isSubmitting = false, actions } = {}) {
+async function renderForm({
+  submitting = false,
+  isSubmitting = false,
+  hasButtons = true,
+  actions
+} = {}) {
   const formComponent = {
     ...component,
     data() {
@@ -82,6 +89,7 @@ async function renderForm({ submitting = false, isSubmitting = false, actions } 
         formComponent,
         {
           canSubmit: true,
+          hasButtons,
           hasReset: false,
           hasSaveContinue: true,
           isSubmitting,
@@ -92,6 +100,7 @@ async function renderForm({ submitting = false, isSubmitting = false, actions } 
       )
   })
   app.component('el-button', ElButton)
+  app.config.globalProperties.$store = { state: { app: { device: 'desktop' } } }
   app.config.globalProperties.$t = (key) => key
   const html = await renderToString(app)
   return [...html.matchAll(/<button\b[^>]*>/g)].map(([button]) => button)
@@ -140,6 +149,15 @@ test('自定义操作替换默认按钮并能读取当前表单值', async () =>
   })
   assert.equal(buttons.length, 1)
   assert.match(buttons[0], /save-template/)
+})
+
+test('设置表单关闭默认按钮时，卡片仍可渲染 LDAP 导入操作', async () => {
+  const buttons = await renderForm({
+    hasButtons: false,
+    actions: ({ group }) => Vue.h('button', { class: group.id + '-import' })
+  })
+  assert.equal(buttons.length, 1)
+  assert.match(buttons[0], /ldap-import/)
 })
 
 test('提交锁生效时，主提交与保存并继续按钮同时显示 loading 并禁用', async () => {

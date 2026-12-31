@@ -15,7 +15,7 @@ export function executionStatus(t, execution) {
   if (execution.summary?.cancelled) {
     return { key: 'result', text: t('Cancelled'), level: 'warn' }
   }
-  if (execution.status === 'timeout') {
+  if (hostStatusValue(execution) === 'timeout') {
     return { key: 'result', text: t('Timeout'), level: 'err' }
   }
   if (
@@ -88,7 +88,7 @@ export function playStageRows(execution, t, now = Date.now() / 1000) {
     } else if (open && execution.summary.cancelled) {
       type = 'warning'
       status = t('Cancelled')
-    } else if (open && execution.status === 'timeout') {
+    } else if (open && hostStatusValue(execution) === 'timeout') {
       type = 'warning'
       status = t('Timeout')
     } else if (counts.failed || counts.unreachable || (open && !execution.is_success)) {

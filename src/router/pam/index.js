@@ -41,6 +41,7 @@ export default {
       component: () => import('@/views/accounts/PAM/index.vue'),
       meta: {
         title: i18n.t('AccountList'),
+        sidebarTabs: 'top',
         icon: 'nav-key',
         permissions: ['accounts.view_account']
       }

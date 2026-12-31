@@ -108,6 +108,20 @@ test('cross-workspace job creation reaches the selected list without leaking dra
   assert.equal(router.options.history.state.createJobType, 'playbook')
 })
 
+test('entering jobs from a different view resolves the team in the destination organization', async () => {
+  const destination = { ...team, id: 'other', org_id: 'B' }
+  const ctx = setup(async (url, config) => {
+    assert.equal(config.headers['X-JMS-ORG'], 'B')
+    return [destination]
+  })
+  ctx.rootGetters.currentOrgIsRoot = true
+  const to = ctx.router.resolve('/jobs/w/devops/jobs')
+  to.meta.workspaceOrg = { id: 'B', is_root: false }
+  assert.equal(await ctx.dispatch('enter', { to }), true)
+  assert.equal(to.meta.workspaceRef, 'other')
+  assert.equal(ctx.rootGetters.currentOrg.id, 'A')
+})
+
 test('legacy UUID links, back/forward, and refresh resolve the workspace from the URL', async () => {
   const ctx = setup(() => assert.fail('unexpected lookup'))
   const { router, state } = ctx

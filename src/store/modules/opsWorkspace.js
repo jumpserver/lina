@@ -50,7 +50,9 @@ function currentRoute() {
 
 function requestOrgId(rootGetters, route = currentRoute()) {
   // Links from notifications name their organization with `?oid=`.
-  return getRequestOrgId(route, rootGetters.currentOrg?.id || '') || ''
+  return (
+    getRequestOrgId(route, route?.meta?.workspaceOrg?.id || rootGetters.currentOrg?.id || '') || ''
+  )
 }
 
 function storageKey(rootState, orgId) {
@@ -116,11 +118,11 @@ function select({ state, commit, rootState }, ref) {
 
 // A root-organization view may contain several teams with the same slug.
 // Never resolve an ambiguous link by taking the first result from the joined list.
-async function resolveSlug({ state, rootGetters }, slug, orgId) {
+async function resolveSlug({ state }, slug, orgId, isRoot) {
   if (slug === PERSONAL_WORKSPACE_REF) return resolveWorkspaceRef(state.workspaces, slug)
   if (typeof slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null
   if (orgId && typeof orgId !== 'string') return null
-  if (!rootGetters.currentOrgIsRoot || orgId) {
+  if (!isRoot || orgId) {
     const cached = [...state.workspaces, state.lookup?.workspace].find(
       (space) => space?.slug === slug && (!orgId || space.org_id === orgId)
     )
@@ -258,12 +260,13 @@ const actions = {
     const orgId = state.orgId
     await dispatch('load', { route: to })
     if (state.orgId !== orgId) return false
+    const isRoot = to.meta.workspaceOrg?.is_root ?? rootGetters.currentOrgIsRoot
     const slug = to.params?.workspaceSlug
     const query = { ...(linked?.location.query || to.query) }
     let space
     if (to.name === 'QuickRunWorkspace') {
       // Only the unscoped shortcut picks a default. Never redirect an explicit team to another one.
-      const eligible = rootGetters.currentOrgIsRoot
+      const eligible = isRoot
         ? []
         : state.workspaces.filter((item) => getWorkspacePerms(item).quickRun)
       if (slug) space = eligible.find((item) => workspaceSlug(item) === slug)
@@ -277,7 +280,7 @@ const actions = {
         return { name: 'JobConsoleOverview', query: { oid: query.oid } }
       }
     } else if (slug) {
-      space = await resolveSlug(context, slug, query.workspace_org)
+      space = await resolveSlug(context, slug, query.workspace_org, isRoot)
     } else {
       // Old notifications, drawers and named routes still use the UUID query or current context.
       const ref = linked ? linked.ref : state.currentRef
@@ -292,7 +295,7 @@ const actions = {
       message.warning(i18n.global.t('OpsWorkspace.Unavailable'))
       return { name: 'JobConsoleOverview', query: { oid: query.oid } }
     }
-    const org = rootGetters.currentOrgIsRoot && space.org_id ? space.org_id : undefined
+    const org = isRoot && space.org_id ? space.org_id : undefined
     if (org) query.workspace_org = org
     else delete query.workspace_org
     if (!slug || linked || to.query.workspace_org !== org) {

@@ -1,14 +1,22 @@
 // Vue dependency removed; use console for debug logs
-import { markRaw } from 'vue'
+import { defineAsyncComponent, markRaw } from 'vue'
 import ObjectSelect2 from '@/components/Form/FormFields/NestedObjectSelect2.vue'
 import NestedField from '@/components/Form/AutoDataForm/components/NestedField.vue'
 import rules from '@/components/Form/DataForm/rules'
 import BasicTree from '@/components/Form/FormFields/BasicTree.vue'
-import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
+import JsonEditorPlaceholder from '@/components/Form/FormFields/JsonEditorPlaceholder.vue'
 import { assignIfNot, toSentenceCase } from '@/utils/common/index'
 import TagInput from '@/components/Form/FormFields/TagInput.vue'
 import i18n from '@/i18n/i18n'
 import * as _ from 'lodash-es'
+
+const AsyncJsonEditor = markRaw(
+  defineAsyncComponent({
+    loader: () => import('@/components/Form/FormFields/JsonEditor.vue'),
+    loadingComponent: JsonEditorPlaceholder,
+    delay: 0
+  })
+)
 
 export class FormFieldGenerator {
   constructor() {
@@ -41,7 +49,7 @@ export class FormFieldGenerator {
         break
       case 'json':
         type = 'json-editor'
-        field.component = markRaw(JsonEditor)
+        field.component = AsyncJsonEditor
         break
       case 'field':
         type = ''

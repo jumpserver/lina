@@ -41,23 +41,17 @@
           >
             {{ timestamp.format('YYYY-MM-DD HH:mm:ss') }}
           </time>
-          <el-tooltip
-            :content="$t('Refresh')"
-            placement="top"
-            :show-after="250"
-            :disabled="$hideButtonTooltips || loading"
+          <button
+            v-button-tooltip="!loading && $t('Refresh')"
+            type="button"
+            class="monitor-toolbar__refresh"
+            :disabled="loading"
+            :aria-busy="loading"
+            :aria-label="$t('Refresh')"
+            @click="$emit('refresh')"
           >
-            <button
-              type="button"
-              class="monitor-toolbar__refresh"
-              :disabled="loading"
-              :aria-busy="loading"
-              :aria-label="$t('Refresh')"
-              @click="$emit('refresh')"
-            >
-              <Icon class="monitor-toolbar__refresh-icon" icon="refresh" aria-hidden="true" />
-            </button>
-          </el-tooltip>
+            <Icon class="monitor-toolbar__refresh-icon" icon="refresh" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>

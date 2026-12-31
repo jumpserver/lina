@@ -9,10 +9,10 @@
       :table-config="tableConfig"
       :tree-setting="treeSetting"
       :tree-tab-config="treeTabConfig"
-      :tree-initial-max-width="320"
-      tree-width="20%"
+      :list-search="listSearch"
       class="command-list-table"
       @query-change="handleQueryChange"
+      @list-refresh="handleStorageSelected($event?.node)"
       @tree-init-finish="checkFirstNode"
     />
   </div>
@@ -21,6 +21,7 @@
 <script lang="jsx">
 import { withBaseApi } from '@/utils/env'
 import TreeTable from '@/components/Table/TreeTable/index.vue'
+import { useTreeListSearch } from '@/components/Tree/listSearch'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getRecentDateRange } from '@/utils/common/time'
 import { AIAuditFormatter, OutputExpandFormatter } from '../formatters'
@@ -38,6 +39,9 @@ export default {
       type: String,
       default: () => ''
     }
+  },
+  setup() {
+    return { listSearch: useTreeListSearch('command-storage') }
   },
   data() {
     const { dateStart: dateFrom, dateEnd: dateTo } = getRecentDateRange(7)
@@ -58,6 +62,11 @@ export default {
       expandRootInGlobalOrg: true,
       treeUrl: '/api/v1/terminal/command-storages/tree/?real=1',
       amountPredicate: (node) => node.valid !== false,
+      countTitle: this.$t('TreeMenu.CommandCount'),
+      countIcon: 'nav-terminal',
+      countPreview: { icon: 'nav-database', label: this.$t('CommandStorage') },
+      // The linked list still needs per-storage totals to hide non-matching rows.
+      countVisibilityOnly: true,
       getNodeAmountTitle: () => this.$t('TreeAmountTipCommands'),
       getNodeAmountResourceId: (node) => (node.id === 'root' ? null : node.id),
       loadNodeAmounts: (nodeIds, options) => this.loadStorageAmounts(nodeIds, options),
@@ -68,12 +77,19 @@ export default {
       },
       callback: {
         beforeRefresh: () => this.invalidateStorageMetrics(),
+        beforeManualRefresh: () => {
+          this.selectedStorageNode = null
+          this.invalidateStorageMetrics()
+        },
         onSelected: (_event, treeNode) => this.handleStorageSelected(treeNode)
       }
     }
     return {
       title: this.$t('CommandStorage'),
       loading: true,
+      storageTree: null,
+      listQuery: null,
+      initialQuery,
       treeMetricsQuery: initialQuery,
       treeMetricsQueryKey: this.serializeQuery(initialQuery),
       treeMetricsReady: false,
@@ -225,6 +241,17 @@ export default {
   computed: {
     treeTable() {
       return this.$refs.CommandTreeTable
+    },
+    filteringStorages() {
+      return (
+        this.listSearch.enabled &&
+        this.treeMetricsQueryKey !== this.serializeQuery(this.initialQuery)
+      )
+    }
+  },
+  watch: {
+    'listSearch.enabled'() {
+      if (this.listQuery) this.syncStorageQuery()
     }
   },
   activated() {
@@ -241,26 +268,32 @@ export default {
   },
   methods: {
     handleStorageSelected(treeNode) {
-      if (treeNode.id === 'root') {
-        this.treeTable?.selectNode(this.selectedStorageNode)
+      if (treeNode && (treeNode.id === 'root' || !treeNode.valid)) {
+        if (treeNode.id !== 'root') this.$message.error(this.$tc('EsDisabled'))
+        if (this.selectedStorageNode) this.treeTable?.selectNode(this.selectedStorageNode)
+        else this.storageTree?.clearSelection()
         return
       }
-      if (!treeNode.valid) {
-        this.$message.error(this.$tc('EsDisabled'))
-        this.treeTable?.selectNode(this.selectedStorageNode)
-        return
-      }
-      this.selectedStorageNode = treeNode
-      const url = `/api/v1/terminal/commands/?command_storage_id=${treeNode.id}&order=-timestamp`
+      this.selectedStorageNode = treeNode || null
+      const url = treeNode
+        ? `/api/v1/terminal/commands/?command_storage_id=${treeNode.id}&order=-timestamp`
+        : '/api/v1/terminal/commands/'
       this.tableConfig.url = url
       this.treeTable.handleUrlChange(url)
     },
     checkFirstNode(obj) {
+      const initializing = !this.storageTree
+      this.storageTree = obj
       const nodes = obj.getNodes()
       const firstChild = nodes[0]?.children?.find((node) => node.valid !== false)
       if (firstChild) {
-        obj.selectNode(firstChild)
-        this.handleStorageSelected(firstChild)
+        if (initializing) {
+          obj.selectNode(firstChild)
+          this.handleStorageSelected(firstChild)
+        }
+        if (this.filteringStorages) {
+          this.ensureRootMetric(this.getStorageTreeInfo().ids, this.storageMetricsGeneration)
+        }
       } else if (nodes[0]?.id === 'root') {
         this.storageRootMetricReady = true
         this.treeTable?.setNodeMetric('root', 0)
@@ -285,7 +318,7 @@ export default {
       return { results }
     },
     requestStorageMetrics(nodeIds, signal) {
-      if (!nodeIds.length) {
+      if (!nodeIds.length || !this.$hasPerm('terminal.view_command')) {
         return Promise.resolve({ results: [] })
       }
       return this.$axios.post(
@@ -293,6 +326,7 @@ export default {
         { node_ids: nodeIds },
         {
           params: this.treeMetricsQuery,
+          disableFlashErrorMsg: true,
           signal
         }
       )
@@ -381,7 +415,7 @@ export default {
 
       const controller = new AbortController()
       this.storageMetricsAbortController = controller
-      const request = (async () => {
+      const request = this.storageTree.trackCountRequest(['root'], controller.signal, async () => {
         const batchSize = 200
         for (let index = 0; index < storageIds.length; index += batchSize) {
           const batch = storageIds
@@ -399,14 +433,26 @@ export default {
           (total, id) => total + this.storageMetricsCache.get(id),
           0
         )
+        if (this.filteringStorages) {
+          const matches = storageIds.filter((id) => this.storageMetricsCache.get(id) > 0)
+          await this.storageTree?.showOnlyNodes(matches)
+          this.assertStorageMetricsRequestCurrent(controller.signal, generation)
+        }
         this.storageRootMetricReady = true
         this.treeTable?.setNodeMetric('root', rootCount)
-      })()
+      })
       this.storageMetricsRequest = request
       request
         .catch((error) => {
           if (error?.name !== 'AbortError' && error?.code !== 'ERR_CANCELED') {
             this.$log?.warn?.('Load command storage root metric failed', error)
+            if (
+              this.filteringStorages &&
+              !this.storageTree.countsVisible &&
+              generation === this.storageMetricsGeneration
+            ) {
+              this.$message.error(this.$t('TreeFollowListSearchError'))
+            }
           }
         })
         .finally(() => {
@@ -446,6 +492,12 @@ export default {
       this.storageMetricsAbortController = null
     },
     handleQueryChange(query) {
+      this.listQuery = { ...query }
+      return this.syncStorageQuery()
+    },
+    async syncStorageQuery() {
+      // The initial date range and asset detail scope are not list searches.
+      const query = this.listSearch.enabled ? this.listQuery : this.initialQuery
       const key = this.serializeQuery(query)
       const initializing = !this.treeMetricsReady
       this.treeMetricsReady = true
@@ -455,11 +507,18 @@ export default {
       this.treeMetricsQuery = { ...query }
       this.treeMetricsQueryKey = key
       this.invalidateStorageMetrics()
+      const generation = this.storageMetricsGeneration
+      if (!this.filteringStorages && this.storageTree?.localFilterMode) {
+        await this.storageTree.restoreAllNodes({ preserveSearch: true })
+        if (generation !== this.storageMetricsGeneration) return
+        this.storageTree.selectNode(this.selectedStorageNode)
+      }
       const reload = this.reloadTreeMetrics()
       const storageTree = this.getStorageTreeInfo()
-      if (storageTree.loaded && !storageTree.ids.length) {
-        this.storageRootMetricReady = true
-        this.treeTable?.setNodeMetric('root', 0)
+      // A previous query can hide every row, leaving no visible metrics to
+      // trigger a new request. Start from the full set of valid storage IDs.
+      if (storageTree.loaded && (this.filteringStorages || !storageTree.ids.length)) {
+        this.ensureRootMetric(storageTree.ids, generation)
       }
       return reload
     }

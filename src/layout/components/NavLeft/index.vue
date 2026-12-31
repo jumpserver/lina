@@ -2,36 +2,54 @@
   <div :class="{ collapsed: isCollapse }" class="left-side-wrapper">
     <div class="nav-header">
       <div v-if="showOrganization" class="sidebar-organization">
-        <Organization :key="isCollapse" class="organization" :is-collapse="isCollapse" />
+        <Organization :key="isCollapse" class="organization" />
       </div>
-      <ViewSwitcher />
+      <ViewSwitcher ref="viewSwitcher" :collapsed="isCollapse" />
     </div>
     <component :is="sidebarMenu" v-if="sidebarMenu" class="menu-wrap" :is-collapse="isCollapse" />
     <el-scrollbar v-else ref="menuScroll" class="menu-wrap">
-      <sidebar-menu :collapse="isCollapse" :active="activeMenu">
+      <el-menu
+        ref="menu"
+        active-text-color="var(--menu-text-active)"
+        background-color="var(--menu-bg)"
+        :class="{ 'is-pointer': isCollapse && pointerInteraction }"
+        :collapse="isCollapse"
+        :collapse-transition="false"
+        :persistent="false"
+        :default-active="activeMenu"
+        text-color="var(--menu-text)"
+        :unique-opened="false"
+        class="left-menu"
+        mode="vertical"
+        :popper-class="
+          pointerInteraction ? 'sidebar-submenu-popper is-pointer' : 'sidebar-submenu-popper'
+        "
+        @open="onMenuOpen"
+        @select="keepCurrentSelection"
+        @pointerover="isCollapse && markPointerInteraction()"
+      >
         <sidebar-item
           v-for="route in navigationRoutes"
-          :key="route.path"
-          :base-path="route.path"
-          :class="{ 'sidebar-bottom': route.meta?.sidebarBottom }"
+          :key="route.index"
+          :active="activeMenu"
           :collapse="isCollapse"
           :item="route"
         />
-      </sidebar-menu>
+      </el-menu>
     </el-scrollbar>
     <div class="sidebar-footer">
       <button
         class="sidebar-collapse-button"
         type="button"
         :aria-expanded="sidebar.opened"
-        :aria-label="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
-        :title="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
+        :aria-label="$t(sidebar.opened ? 'CollapseSidebar' : 'ExpandSidebar')"
+        v-button-tooltip="$t(sidebar.opened ? 'CollapseSidebar' : 'ExpandSidebar')"
         @click="toggleSideBar"
       >
         <svg-icon
           aria-hidden="true"
           class="sidebar-collapse-icon"
-          :icon-class="isCollapse ? 'sidebar-panel' : 'sidebar-panel-expanded'"
+          :icon-class="sidebar.opened ? 'sidebar-panel-expanded' : 'sidebar-panel'"
         />
       </button>
     </div>
@@ -40,58 +58,45 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import SidebarMenu from './SidebarMenu.vue'
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
+import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import SidebarItem from './SidebarItem'
 import ViewSwitcher from '../NavHeader/ViewSwitcher'
 import Organization from '../NavHeader/Organization'
 
 export default {
   components: {
-    SidebarMenu,
     SidebarItem,
     ViewSwitcher,
     Organization
   },
+  mixins: [inputModality],
+  inject: ['sidebarTabs'],
   props: {
     showOrganization: Boolean
   },
+  provide() {
+    return { getSidebarMenu: () => this.$refs.menu }
+  },
   computed: {
     ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
+    sidebarMenu() {
+      return this.currentViewRoute?.meta?.sidebarMenu || null
+    },
     navigationRoutes() {
-      const routes = this.currentViewRoute.children || []
+      const routes = this.menuTree.items
       if (this.currentViewRoute.meta?.view === 'tickets') {
         return routes.filter((route) => route.path === '/tickets/workflows')
       }
       return routes
     },
-    sidebarMenu() {
-      return this.currentViewRoute?.meta?.sidebarMenu || null
+    menuTree() {
+      return this.sidebarTabs.getMenu()
     },
     activeMenu() {
-      const route = this.$route
-      const { meta, path } = route
-      // if set path, the sidebar will highlight the path you set
-      if (!meta.activeMenu && !meta.hidden) {
-        return path
-      }
-      if (meta.activeMenu) {
-        return meta.activeMenu
-      }
-      // hidden 路由且未显式指定 activeMenu:用当前路径剥掉动态 id 段,高亮父级菜单
-      // 注意:vue-router 5 的 router.resolve() 直接返回路由对象,没有 .location(VR3 才有)
-      let locPath = path
-      const parmaId = route.params?.id
-      if (parmaId) {
-        locPath = locPath.replace('/' + parmaId, '')
-      }
-      if (locPath.endsWith('/')) {
-        locPath = locPath.slice(0, locPath.length - 1)
-      }
-      this.$log.debug('Active menu path3: ', locPath)
-      return locPath
+      return this.menuTree.active
     },
     isCollapse() {
-      // Mobile hides the whole panel, so keep nested links inside it while it slides away.
       return !this.isMobile && !this.sidebar.opened
     }
   },
@@ -101,12 +106,43 @@ export default {
   },
   mounted() {
     this.revealActiveMenu()
+    this.removeMenuGuard = this.$router.afterEach((_to, _from, failure) => {
+      // Keep the new view's menu open until a page is chosen, including its landing page.
+      if (!this.isMobile || !this.sidebar.opened || this.$refs.viewSwitcher?.pendingSwitch) return
+      if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+      this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
+    })
+  },
+  beforeUnmount() {
+    this.removeMenuGuard?.()
   },
   methods: {
+    markPointerInteraction,
+    keepCurrentSelection() {
+      // Element Plus highlights a click immediately. Wait for the router to accept it.
+      this.$refs.menu.updateActiveIndex(this.activeMenu)
+    },
+    onMenuOpen(path) {
+      // Enabled providers are only available from the protected auth settings.
+      if (path !== '/settings/auth' || this.$route.name === 'Auth') return
+      if (Object.keys(this.$store.state.settings.authMethods).length) return
+      this.$store.dispatch('settings/getAuthMethods').catch(() => {})
+    },
     async revealActiveMenu() {
       await this.$nextTick()
+      const menu = this.$refs.menu
+      if (!menu) return
+      menu.updateActiveIndex(this.activeMenu)
+      if (this.isCollapse) return
+      // A query-only navigation (for example search or Back) can change the
+      // active leaf without re-mounting the menu. Reveal all of its ancestors.
       const wrap = this.$refs.menuScroll?.wrapRef
-      const selected = wrap?.querySelector('.el-menu-item.is-active')
+      const selected = wrap?.querySelector('a[aria-current="page"] > .el-menu-item')
+      const group = selected?.closest('.el-sub-menu')
+      if (group) {
+        menu.open(group.dataset.menuIndex)
+        await this.$nextTick()
+      }
       if (!selected?.offsetHeight) return
       // Only move the menu, and only if the active link lies outside its viewport.
       const item = selected.getBoundingClientRect()
@@ -137,18 +173,10 @@ export default {
 
       :deep(.organization) {
         --nav-control-radius: var(--list-corner-radius, 4px);
+        --org-control-bg: var(--el-fill-color);
+        --org-control-hover-bg: var(--el-fill-color-dark);
         height: 40px;
         width: 100%;
-
-        .el-select__wrapper {
-          width: 100%;
-          background: var(--el-fill-color);
-
-          &.is-hovering,
-          &.is-focused {
-            background: var(--el-fill-color-dark);
-          }
-        }
 
         .el-select__placeholder,
         .el-select__input {
@@ -164,9 +192,8 @@ export default {
           color: var(--menu-text-active) !important;
         }
 
-        .el-select__caret {
-          color: var(--menu-text) !important;
-          opacity: 0.7;
+        .el-select__suffix {
+          display: none;
         }
 
         // Use the space above the view switcher, independent of viewport width.
@@ -182,40 +209,7 @@ export default {
             width: 0;
             overflow: hidden;
           }
-
-          .el-select__suffix {
-            display: none;
-          }
         }
-      }
-    }
-  }
-
-  // A bottom item stays in the scrollable menu on short screens.
-  .menu-wrap:has(.sidebar-bottom) {
-    :deep(.el-scrollbar__view),
-    .left-menu {
-      display: flex;
-      flex-direction: column;
-    }
-
-    :deep(.el-scrollbar__view) {
-      min-height: 100%;
-    }
-
-    .left-menu {
-      flex: 1 0 auto;
-    }
-
-    .sidebar-bottom {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid var(--menu-border, var(--el-border-color));
-
-      & + .sidebar-bottom {
-        margin-top: 0;
-        padding-top: 0;
-        border-top: none;
       }
     }
   }
@@ -237,7 +231,7 @@ export default {
     width: 100%;
     height: 32px;
     min-width: 0;
-    padding: 0 8px;
+    padding: 0 9px;
     border: 0;
     border-radius: 4px;
     background: transparent;
@@ -262,19 +256,13 @@ export default {
     }
 
     &:active {
-      background-color: var(--el-color-primary-light-9);
+      background-color: var(--dropdown-pressed-bg);
+      transition-duration: 0s;
     }
 
     &:focus-visible {
       outline: 2px solid var(--menu-text-active);
       outline-offset: 1px;
-    }
-  }
-
-  &.collapsed {
-    .sidebar-collapse-button {
-      justify-content: center;
-      padding: 0;
     }
   }
 }

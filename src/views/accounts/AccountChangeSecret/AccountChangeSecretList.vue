@@ -13,7 +13,7 @@ import { accountLabel, accountMatchLabel } from './accountMatch'
 import { GenericListTable } from '@/layout/components'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { openTaskPage } from '@/utils/jms/index'
+import { executeAccountAutomation } from '@/views/accounts/Automation/execute'
 export default {
   name: 'AccountChangeSecretList',
   components: {
@@ -121,22 +121,12 @@ export default {
                 {
                   title: vm.$t('Execute'),
                   name: 'execute',
-                  order: 1,
+                  primary: true,
                   can: ({ row }) => {
                     return row.is_active && vm.$hasPerm('accounts.add_changesecretexecution')
                   },
                   type: 'primary',
-                  disabled: ({ row }) => !row.is_active,
-                  callback: function ({ row }) {
-                    this.$axios
-                      .post(`/api/v1/accounts/change-secret-executions/`, {
-                        automation: row.id,
-                        type: row.type.value
-                      })
-                      .then((res) => {
-                        openTaskPage(res['task'])
-                      })
-                  }.bind(this)
+                  callback: ({ row }) => executeAccountAutomation(vm, row, 'change-secret')
                 }
               ]
             }

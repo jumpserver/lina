@@ -2,23 +2,27 @@
   <el-drawer
     class="ticket-type-drawer"
     :model-value="true"
-    :title="$t(drafts ? 'TicketDrafts' : 'RequestTickets')"
+    :before-close="(done) => canLeaveTab() && done()"
+    :title="$t('RequestTickets')"
     size="min(720px, 100vw)"
     body-class="ticket-type-drawer__body"
     @closed="$emit('close')"
   >
     <div v-loading="loading" class="ticket-type-content">
-      <el-tabs v-if="!drafts" v-model="tab">
+      <el-tabs v-model="tab" :before-leave="canLeaveTab">
         <el-tab-pane name="types" :label="$t('TicketType')" />
         <el-tab-pane name="template" :label="$t('TicketMyTemplates')" />
+        <el-tab-pane name="draft" :label="draftLabel" />
       </el-tabs>
       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" />
       <TicketFormList
-        v-else-if="!loading && (drafts || tab === 'template')"
-        :kind="drafts ? 'draft' : 'template'"
+        v-else-if="!loading && tab !== 'types'"
+        ref="formList"
+        :key="tab"
+        :kind="tab"
         :plugins="plugins"
         @select="(form, edit) => $emit('select-form', form, edit)"
-        @deleted="drafts && $emit('draft-deleted')"
+        @deleted="tab === 'draft' && $emit('draft-deleted')"
       />
       <el-row v-else-if="plugins.length" :gutter="20">
         <el-col v-for="(plugin, index) in plugins" :key="plugin.type" :xs="24" :sm="12" :md="8">
@@ -58,16 +62,22 @@ export default {
   name: 'TicketTypeDrawer',
   components: { TicketFormList },
   props: {
-    drafts: { type: Boolean, default: false }
+    initialTab: { type: String, default: 'types' },
+    draftCount: { type: Number, default: null }
   },
   emits: ['close', 'select-type', 'select-form', 'draft-deleted'],
   data() {
     return {
-      tab: 'types',
+      tab: this.initialTab,
       loading: true,
       error: '',
       plugins: [],
       colors: ['#1c84c6', '#23c6c8', '#1ab394', '#f8ac59', '#783887', '#fc6554']
+    }
+  },
+  computed: {
+    draftLabel() {
+      return this.$t('TicketDrafts') + (this.draftCount === null ? '' : ` (${this.draftCount})`)
     }
   },
   async created() {
@@ -81,6 +91,9 @@ export default {
     }
   },
   methods: {
+    canLeaveTab() {
+      return !this.$refs.formList?.deleting
+    },
     typeLabel(plugin) {
       return getTicketTypeLabel({ value: plugin.type, label: plugin.label }, this.$t)
     },
@@ -122,7 +135,7 @@ export default {
   cursor: pointer;
 }
 .ticket-type-item:hover,
-.ticket-type-item:focus-visible {
+.ticket-type-item:focus-visible:not([data-shortcut-focus]) {
   border-color: var(--el-color-primary);
   border-left-color: var(--el-color-primary) !important;
 }

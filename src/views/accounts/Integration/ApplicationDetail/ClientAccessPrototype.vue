@@ -31,7 +31,9 @@
 import { ElButton, ElLink } from 'element-plus'
 import { markRaw } from 'vue'
 import DataTable from '@/components/Table/DataTable'
+import ChoicesFormatter from '@/components/Table/TableFormatters/ChoicesFormatter.vue'
 import TableRightSide from '@/components/Table/ListTable/TableAction/RightSide.vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getCredentialAccessApplications } from '@/api/applicationCredential'
 import ApplicationInstancesExpand from './ApplicationInstancesExpand.vue'
@@ -62,7 +64,7 @@ export default {
           prop: 'is_active',
           label: this.$t('Active'),
           width: 100,
-          formatter: (row) => this.$t(row.is_active ? 'Yes' : 'No')
+          formatter: markRaw(ChoicesFormatter)
         },
         {
           prop: 'instances_amount',
@@ -92,12 +94,13 @@ export default {
         {
           prop: 'actions',
           label: this.$t('Actions'),
+          align: 'center',
           width: 140,
           formatter: (row) => (
             <ElButton
-              plain
-              size="small"
-              type="primary"
+              class="table-action-btn"
+              v-button-tooltip={this.$t('AccessWizard')}
+              aria-label={this.$t('AccessWizard')}
               disabled={
                 !row.is_active ||
                 !this.$hasPerm('accounts.change_integrationapplication') ||
@@ -105,7 +108,7 @@ export default {
               }
               onClick={() => this.openApplication(row, true)}
             >
-              {this.$t('AccessWizard')}
+              <SvgIcon iconClass="action-connect" />
             </ElButton>
           )
         }

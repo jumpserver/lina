@@ -90,7 +90,7 @@ function makeParentTreeId(raw, type, inheritedParentTreeId) {
  * A user can occur below multiple groups, so the visual ID contains its branch
  * while `meta.data.resource_id` always retains the stable backend UUID.
  */
-export function normalizeUserTreeResponse(response) {
+export function normalizeUserTreeResponse(response, display = 'all') {
   const normalize = (raw, inheritedParentTreeId) => {
     const type = normalizeResourceType(raw)
     const metaData = raw?.meta?.data || {}
@@ -104,9 +104,12 @@ export function normalizeUserTreeResponse(response) {
     const rawTreeId = metaData.tree_id ?? raw?.tree_id ?? raw?.id
     const treeId = makeTreeId(type, resourceId, parentTreeId, rawTreeId)
     const children = (raw?.children || []).map((child) => normalize(child, treeId))
-    // Organizations and groups follow the same probe-on-expand contract as
-    // node trees. The first empty child response is what marks them as leaves.
-    const hasChildren = type !== 'user'
+    // Groups are leaves when users are hidden. Otherwise, probe on first
+    // expansion unless the filtered tree already knows the branch is empty.
+    const hasChildren =
+      type !== 'user' &&
+      (type === 'organization' || display !== 'groups') &&
+      !(response?.tree_view && raw.hasChildren === false)
 
     return {
       ...raw,

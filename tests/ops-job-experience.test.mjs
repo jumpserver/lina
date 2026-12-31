@@ -6,6 +6,7 @@ import { transformSync } from 'esbuild'
 import * as Vue from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { RouterLink } from 'vue-router'
+import { orderRowActions } from '../src/components/Table/actionMenu.js'
 import * as library from '../src/views/ops/Library/library.js'
 import * as workspace from '../src/utils/jms/opsWorkspace.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
@@ -205,7 +206,9 @@ test('job lists keep one run button and only edit, schedule and delete in More',
     assert.equal(hasClone, false)
     assert.deepEqual(extraActions.map(action => action.name), ['run', 'editSchedule'])
     const [run, schedule] = extraActions
-    assert.ok(run.order < 10 && schedule.order > 10 && schedule.order < 20)
+    assert.ok(schedule.order > 10 && schedule.order < 20)
+    const actions = orderRowActions([{ name: 'edit' }, schedule, { name: 'delete' }, run])
+    assert.deepEqual(actions.map(action => action.name), ['run', 'edit', 'editSchedule', 'delete'])
     assert.equal(run.splitAction, undefined)
     const row = { id: 'a', workspace_id: 'team' }
     run.callback({ row })

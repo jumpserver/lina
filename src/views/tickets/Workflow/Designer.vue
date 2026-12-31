@@ -40,7 +40,7 @@
       <IBox class="metadata-box">
         <div class="section-heading">
           <h3>{{ $t('BasicInfo') }}</h3>
-          <el-tooltip :content="$t('WFVersionHint')" placement="left" :show-after="300">
+          <el-tooltip :content="$tooltipText($t('WFVersionHint'))">
             <el-button link class="version-help" :aria-label="$t('WFVersionHint')"
               ><el-icon><InfoFilled /></el-icon
             ></el-button>

@@ -123,7 +123,7 @@ export default {
                     const app = await vm.$axios.get(
                       `/api/v1/accounts/integration-applications/${row.id}/secret/`
                     )
-                    await copy(
+                    return copy(
                       JSON.stringify(
                         {
                           endpoint: app.endpoint,
@@ -199,11 +199,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.el-table__body .copyable) {
-  display: inline-flex;
-  width: auto;
-  max-width: 100%;
-}
-</style>

@@ -38,6 +38,9 @@ export default {
   },
   data() {
     const vm = this
+    const category =
+      this.object?.category?.value || this.object?.category || this.$route.query.category || 'host'
+    let canSyncCloudTags = false
 
     function setFieldAttrs(provider) {
       const fieldsObject = {}
@@ -69,7 +72,7 @@ export default {
         fields: [
           [this.$t('Basic'), ['name']],
           [this.$t('Auth'), ['attrs']],
-          [this.$t('Other'), ['regions']]
+          [this.$t('Other'), ['regions', 'sync_cloud_tags']]
         ],
         fieldsMeta: {
           name: {
@@ -129,6 +132,10 @@ export default {
               }
             }
           },
+          sync_cloud_tags: {
+            component: 'el-switch',
+            hidden: () => !canSyncCloudTags
+          },
           regions: {
             label: this.$tc('Region'),
             component: RegionPanel,
@@ -175,10 +182,9 @@ export default {
           }
         ],
         getUrl: () => {
-          if (this.object?.id) {
-            return `${vm.settings.url}${this.object.id}/?provider=${this.provider}`
-          }
-          return `${vm.settings.url}?provider=${this.provider}`
+          const path = this.object?.id ? `${this.object.id}/` : ''
+          const query = new URLSearchParams({ provider: this.provider, category })
+          return `${vm.settings.url}${path}?${query}`
         },
         performSubmit(values) {
           return this.$axios[this.method](this.iUrl, values, { disableFlashErrorMsg: true })
@@ -216,7 +222,14 @@ export default {
           }
           if (response) vm.$emit('performError', data)
         },
-        afterGetRemoteMeta: () => {
+        afterGetFormValue(values) {
+          values.sync_cloud_tags = values.attrs?.sync_cloud_tags ?? false
+          return values
+        },
+        afterGetRemoteMeta: (meta) => {
+          const tagField = meta.attrs?.children?.sync_cloud_tags
+          canSyncCloudTags = category === 'host' && !!tagField?.label && !tagField.read_only
+          this.settings.fieldsMeta.sync_cloud_tags.label = tagField?.label
           const attrs = this.settings.fieldsMeta.attrs
           for (const name of attrs.fields) {
             attrs.fieldsMeta[name].on = {
@@ -229,8 +242,14 @@ export default {
         cleanFormValue(values) {
           const newValues = JSON.parse(JSON.stringify(values))
           newValues['attrs'] = encryptAttrsField(newValues.attrs)
+          if (canSyncCloudTags) {
+            newValues.attrs.sync_cloud_tags = newValues.sync_cloud_tags ?? false
+          } else {
+            delete newValues.attrs.sync_cloud_tags
+          }
+          delete newValues.sync_cloud_tags
           newValues['provider'] = vm.provider
-          newValues['category'] = this.$route.query.category || 'host'
+          newValues['category'] = category
           return newValues
         },
         addContinue: true

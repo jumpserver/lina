@@ -1,20 +1,20 @@
 <template>
   <div>
-    <BaseList v-bind="config" />
+    <CategoryList v-bind="config" />
     <GatewayDialog v-model:visible="GatewayVisible" :cell="GatewayCell" :port="GatewayPort" />
   </div>
 </template>
 
 <script>
 import { getActionMeta } from '@/api/common'
-import BaseList from './components/BaseList'
+import CategoryList from './components/CategoryList'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import GatewayDialog from '@/components/Apps/GatewayTestDialog'
 import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export default {
   components: {
-    BaseList,
+    CategoryList,
     GatewayDialog
   },
   data() {

@@ -3,6 +3,7 @@
     <GenericListPage
       v-loading="loading"
       :header-actions="headerActions"
+      :quick-filters="quickFilters"
       :table-config="tableConfig"
     />
     <DiffDetail ref="DetailDialog" :title="$tc('OperateLog')" />
@@ -36,6 +37,7 @@ export default {
           min: ['user', 'resource'],
           default: [
             'user',
+            'actor_type',
             'action_display',
             'resource_type_display',
             'resource',
@@ -50,6 +52,10 @@ export default {
           user: {
             label: this.$t('User'),
             minWidth: '120px'
+          },
+          actor_type: {
+            label: this.$t('ActorType'),
+            width: '130px'
           },
           action: {
             width: '100px'
@@ -85,9 +91,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
-                  type: 'primary',
+                  name: 'diff',
+                  title: this.$t('FieldDiff'),
                   callback: ({ row }) => {
                     vm.loading = true
                     this.$axios
@@ -105,6 +110,15 @@ export default {
           }
         }
       },
+      quickFilters: [
+        {
+          label: this.$t('ActorType'),
+          options: [
+            { label: this.$t('User'), filter: { actor_type: 'user' }, active: true },
+            { label: this.$t('ServiceAccount'), filter: { actor_type: 'service_account' } }
+          ]
+        }
+      ],
       headerActions: {
         hasLeftActions: false,
         hasImport: false,
@@ -113,7 +127,8 @@ export default {
         searchConfig: {
           getUrlQuery: true,
           fieldLabels: {
-            user: this.$t('User')
+            user: this.$t('User'),
+            actor_type: this.$t('ActorType')
           }
         }
       }

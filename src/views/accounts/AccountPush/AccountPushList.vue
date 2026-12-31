@@ -11,7 +11,7 @@
 <script lang="jsx">
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { openTaskPage } from '@/utils/jms/index'
+import { executeAccountAutomation } from '@/views/accounts/Automation/execute'
 import { GenericListTable } from '@/layout/components'
 import { accountMatchLabel } from '@/views/accounts/AccountChangeSecret/accountMatch'
 
@@ -112,21 +112,12 @@ export default {
                 {
                   title: vm.$t('Execute'),
                   name: 'execute',
-                  order: 1,
+                  primary: true,
                   type: 'primary',
                   can: ({ row }) => {
                     return row.is_active && vm.$hasPerm('accounts.add_pushaccountexecution')
                   },
-                  callback: function ({ row }) {
-                    this.$axios
-                      .post(`/api/v1/accounts/push-account-executions/`, {
-                        automation: row.id,
-                        type: row.type.value
-                      })
-                      .then((res) => {
-                        openTaskPage(res['task'])
-                      })
-                  }.bind(this)
+                  callback: ({ row }) => executeAccountAutomation(vm, row, 'push-account')
                 }
               ]
             }

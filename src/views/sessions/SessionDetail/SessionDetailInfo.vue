@@ -10,10 +10,11 @@
 <script>
 import DetailCard from '@/components/Cards/DetailCard/index'
 import { QuickActions } from '@/components'
-import { terminateSession } from '@/api/sessions'
+import { confirmAndTerminateSessions } from '../terminate'
 import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import SessionCommandAmount from './SessionCommandAmount.vue'
 
 export default {
   name: 'SessionDetailInfo',
@@ -28,12 +29,11 @@ export default {
       default: null
     }
   },
-  data() {
-    return {
-      session: this.object
-    }
-  },
+  emits: ['recalculated', 'terminated'],
   computed: {
+    session() {
+      return this.object
+    },
     onlineSessionActions() {
       const vm = this
       return [
@@ -42,18 +42,15 @@ export default {
           attrs: {
             type: 'danger',
             label: this.$t('Terminate'),
-            disabled: !this.session['can_terminate'] || !vm.$hasPerm('terminal.terminate_session')
+            disabled:
+              !this.session.terminal ||
+              !this.session['can_terminate'] ||
+              !vm.$hasPerm('terminal.terminate_session')
           },
           callbacks: {
-            click: function () {
-              // 终止会话后刷新
-              terminateSession([vm.session.id]).then((res) => {
-                const msg = vm.$t('TerminateTaskSendSuccessMsg')
-                vm.$message.success(msg)
-                window.setTimeout(function () {
-                  window.location.reload()
-                }, 50000)
-              })
+            click: async () => {
+              const count = await confirmAndTerminateSessions(vm, [vm.session.id])
+              if (count) vm.$emit('terminated')
             }
           }
         },
@@ -138,6 +135,12 @@ export default {
         {
           key: this.$t('RemoteAddr'),
           value: this.session.remote_addr
+        },
+        {
+          key: this.$t('CommandsTotal'),
+          component: SessionCommandAmount,
+          session: this.session,
+          onRecalculated: (result) => this.$emit('recalculated', result)
         },
         {
           key: this.$t('DateStart'),

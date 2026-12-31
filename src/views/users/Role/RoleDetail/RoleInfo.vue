@@ -1,8 +1,15 @@
 <template>
   <TwoCol>
-    <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
+    <AutoDetailCard v-if="url" :key="url" :fields="detailFields" :object="object" :url="url" />
     <template #right>
-      <AutoDataZTree v-if="!loading" ref="tree" :setting="setting" bordered>
+      <AutoDataZTree
+        v-if="treeUrl"
+        :key="treeUrl"
+        ref="tree"
+        :setting="treeSetting"
+        bordered
+        @tree-init-finish="isDisabled = true"
+      >
         <template #toolbar-prepend>
           <el-button
             class="permission-tree-update"
@@ -42,7 +49,6 @@ export default {
   data() {
     const vm = this
     return {
-      loading: true,
       isDisabled: true,
       setting: {
         customTreeHeaderName: this.$tc('Permissions'),
@@ -53,7 +59,6 @@ export default {
         showMenu: false,
         showRefresh: true,
         showSearch: false,
-        treeUrl: '',
         check: {
           enable: true
         },
@@ -70,7 +75,7 @@ export default {
             return true
           },
           onClick: _.debounce((event, treeId, treeNode) => {
-            vm.ztree.expandNode(treeNode)
+            vm.getZTree()?.expandNode(treeNode)
           }, 100)
         }
       },
@@ -234,7 +239,6 @@ export default {
         'xpack.view_applicationchangeauthplantask': ['xpack.view_applicationchangeauthplan'],
         'xpack.view_applicationchangeauthplanexecution': ['xpack.view_applicationchangeauthplan']
       },
-      url: `/api/v1/rbac/${this.object.scope.value}-roles/${this.object.id}/`,
       detailFields: [
         'display_name',
         'scope_display',
@@ -247,25 +251,46 @@ export default {
     }
   },
   computed: {
-    ztree() {
-      return this.$refs.tree.zTree
-    },
     scope() {
-      return this.object.scope.value
+      return this.object?.scope?.value || ''
+    },
+    url() {
+      if (!this.scope || !this.object?.id) {
+        return ''
+      }
+      return `/api/v1/rbac/${this.scope}-roles/${this.object.id}/`
+    },
+    treeUrl() {
+      return this.url ? `${this.url}permissions/tree/` : ''
+    },
+    treeSetting() {
+      return {
+        ...this.setting,
+        treeUrl: this.treeUrl
+      }
     }
   },
-  mounted() {
-    this.setting.treeUrl = `/api/v1/rbac/${this.object.scope.value}-roles/${this.object.id}/permissions/tree/`
+  watch: {
+    treeUrl() {
+      this.isDisabled = true
+    }
   },
-  activated() {
-    this.loading = true
-    setTimeout(() => {
-      this.loading = false
-    })
+  deactivated() {
+    this.setting.callback.onClick.cancel?.()
+  },
+  beforeUnmount() {
+    this.setting.callback.onClick.cancel?.()
   },
   methods: {
+    getZTree() {
+      return this.$refs.tree?.zTree
+    },
     setUpdateBtn() {
-      const permRequired = `rbac.change_${this.object.scope.value}role`
+      const scope = this.object?.scope?.value
+      if (!scope) {
+        return
+      }
+      const permRequired = `rbac.change_${scope}role`
       if (this.$hasPerm(permRequired)) {
         this.isDisabled = false
       }
@@ -287,7 +312,10 @@ export default {
       return { action, resource, app }
     },
     checkPermissionDeps(treeNode) {
-      const ztree = this.ztree
+      const ztree = this.getZTree()
+      if (!ztree) {
+        return
+      }
       const nodes = ztree.transformToArray(ztree.getNodes()).filter((node) => !node.isParent)
       const dependencies = new Map(
         nodes.map((node) => {
@@ -322,11 +350,15 @@ export default {
       }
     },
     updatePermissions() {
-      const ztree = this.$refs.tree.zTree
+      const ztree = this.getZTree()
+      const scope = this.object?.scope?.value
+      if (!ztree || !scope || !this.object?.id) {
+        return
+      }
       const checkedNodes = ztree.getCheckedNodes()
       const permNodes = checkedNodes.filter((node) => !node.isParent)
       const permIds = permNodes.map((node) => node.id)
-      const roleDetailUrl = `/api/v1/rbac/${this.object.scope.value}-roles/${this.object.id}/`
+      const roleDetailUrl = `/api/v1/rbac/${scope}-roles/${this.object.id}/`
       const data = {
         permissions: permIds
       }

@@ -1,15 +1,17 @@
 <template>
   <el-tag :size="tag.size" :type="tag.type" class="tag-formatter" disable-transitions>
-    <i v-if="tag.icon" :class="tag.icon" class="fa" /> {{ tag.label }}
+    <StatusIcon v-if="tag.icon" :icon="tag.icon" /> {{ tag.label }}
   </el-tag>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import StatusIcon from './StatusIcon.vue'
 
 export default {
   name: 'TagChoicesFormatter',
   extends: BaseFormatter,
+  components: { StatusIcon },
   props: {
     formatterArgsDefault: {
       type: Object,

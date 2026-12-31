@@ -30,8 +30,7 @@ import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
 import {
   ArrayFormatter,
   ChoicesFormatter,
-  DetailFormatter,
-  TagsFormatter
+  DetailFormatter
 } from '@/components/Table/TableFormatters'
 import AddGatewayDialog from '@/views/assets/Zone/components/AddGatewayDialog'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -112,14 +111,6 @@ export default {
           nodes_display: {
             formatter: ArrayFormatter
           },
-          labels: {
-            formatter: TagsFormatter,
-            formatterArgs: {
-              getTags(cellValue) {
-                return cellValue.map((item) => `${item.name}:${item.value}`)
-              }
-            }
-          },
           connectivity: connectivityMeta,
           actions: {
             formatterArgs: {
@@ -183,10 +174,10 @@ export default {
         hasSearch: true,
         extraMoreActions: [
           {
-            name: this.$t('RemoveSelected'),
+            name: 'RemoveSelected',
             title: this.$t('RemoveSelected'),
             type: 'primary',
-            icon: 'fa-solid fa-minus',
+            icon: 'action-remove',
             can({ selectedRows }) {
               return selectedRows.length > 0
             },

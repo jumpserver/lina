@@ -1,36 +1,35 @@
 <template>
-  <!-- Settings must finish the leave prompt before changing the browser hash. -->
-  <component v-bind="attrs" :is="tag">
-    <slot />
-  </component>
+  <a v-if="external" :href="item.path" target="_blank" rel="noopener"><slot /></a>
+  <router-link v-else :to="location" custom v-slot="{ href, navigate }">
+    <a :href="href" :aria-current="active ? 'page' : undefined" @click="follow($event, navigate)">
+      <slot />
+    </a>
+  </router-link>
 </template>
 
 <script>
 import { isExternal } from '@/utils/secure'
 
 export default {
-  inject: {
-    settingsLeaveGuard: { default: null }
-  },
+  inject: ['sidebarTabs'],
   props: {
-    to: {
-      type: [String, Object],
-      required: true
+    item: { type: Object, required: true },
+    active: Boolean
+  },
+  methods: {
+    follow(event, navigate) {
+      if (event.defaultPrevented) return
+      const navigation = navigate(event)
+      // RouterLink leaves modified clicks and new tabs to the browser.
+      if (event.defaultPrevented) this.sidebarTabs.onNavigate(this.item, navigation)
     }
   },
   computed: {
-    tag() {
-      return this.attrs.to ? 'router-link' : 'a'
+    external() {
+      return isExternal(this.item.path)
     },
-    attrs() {
-      if (typeof this.to === 'object') return { to: this.to }
-      if (isExternal(this.to)) {
-        return { href: this.to, target: '_blank', rel: 'noopener' }
-      }
-      if (this.settingsLeaveGuard) {
-        return { to: this.to }
-      }
-      return { href: `#${this.to}` }
+    location() {
+      return this.sidebarTabs.location(this.item)
     }
   }
 }

@@ -90,7 +90,10 @@ export default {
             label: this.$t('ApplicationEventType'),
             minWidth: 170,
             formatter: (row) => (
-              <span class="event-type" title={this.$t(this.eventLabels[row.event] || row.event)}>
+              <span
+                class="event-type"
+                v-button-tooltip_verbatim={this.$t(this.eventLabels[row.event] || row.event)}
+              >
                 {this.$t(this.eventLabels[row.event] || row.event)}
               </span>
             )

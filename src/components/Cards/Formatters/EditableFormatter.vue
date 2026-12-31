@@ -31,7 +31,7 @@
       <button
         v-if="canEdit"
         :aria-label="$t('Edit') + ' ' + accessibleLabel"
-        :title="$t('Edit') + ' ' + accessibleLabel"
+        v-button-tooltip="$t('Edit') + ' ' + accessibleLabel"
         class="editable-formatter-edit-button"
         type="button"
         @click="startEditing"

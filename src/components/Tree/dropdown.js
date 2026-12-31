@@ -14,8 +14,7 @@ export const treeDropdownProps = {
   }
 }
 
-const MENU_ROW =
-  '.el-dropdown-menu__item, .x-tree-context-menu__item, .x-tree-settings__radio, .x-tree-settings__toggle .el-switch'
+const MENU_ROW = '.el-dropdown-menu__item, .x-tree-context-menu__item, .x-tree-settings__radio'
 
 // Capture before Element Plus moves between ordinary items and before the
 // browser changes a radio value. All visible rows share one focus order.
@@ -30,6 +29,7 @@ function navigateMenu(event) {
   ) {
     return
   }
+  if (key === 'ArrowRight' && target.closest('.tree-settings-submenu__trigger')) return
   const activate = key === 'Enter' || key === ' '
   const edge = key === 'Home' || key === 'End'
   if (
@@ -52,7 +52,7 @@ function navigateMenu(event) {
     ? target.closest(MENU_ROW)
     : rows.find((row) => row.matches(':hover'))
   // Keep the keyboard event for native buttons and Element Plus commands.
-  // A hovered radio or switch can still have focus on a different row.
+  // A hovered radio or checkbox can still have focus on a different row.
   if (activate && current?.contains(target) && !target.matches('input')) return
   event.preventDefault()
   event.stopPropagation()
@@ -85,4 +85,23 @@ export const treeMenuProps = {
   },
   onPointermove: usePointer,
   onPointerdown: usePointer
+}
+
+export function focusCheckedOption({ currentTarget: menu }) {
+  // Element Plus skips radio groups. Keep keyboard entry on the first group
+  // when the only action item follows the settings.
+  if (!menu.matches(':focus-visible')) return
+  requestAnimationFrame(() => {
+    if (!menu.contains(document.activeElement)) return
+    const first = menu.querySelector(
+      '.el-dropdown-menu__item:not(.is-disabled), input[type="checkbox"]:enabled, input[type="radio"]:checked:enabled'
+    )
+    if (first?.matches('input, .tree-settings-submenu__trigger')) {
+      first.focus({ preventScroll: true })
+      first.closest('.x-tree-settings__radio, .tree-settings-submenu__trigger')?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      })
+    }
+  })
 }

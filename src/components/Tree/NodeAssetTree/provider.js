@@ -81,7 +81,7 @@ export function normalizeNodeAssetResponse(response) {
     // Node children are intentionally probed lazily. Every unseen node keeps
     // an expand arrow and becomes a leaf only after the standard child request
     // returns no nodes or assets; backend child-existence flags are unnecessary.
-    const hasChildren = type !== 'asset'
+    const hasChildren = type !== 'asset' && !(response?.tree_view && raw.hasChildren === false)
 
     return {
       ...raw,
@@ -91,7 +91,7 @@ export function normalizeNodeAssetResponse(response) {
       children,
       hasChildren,
       isParent: hasChildren,
-      _isLeaf: type === 'asset',
+      _isLeaf: !hasChildren,
       meta: {
         ...raw.meta,
         type,

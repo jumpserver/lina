@@ -37,7 +37,7 @@
                     'is-open': treeViewDropdownVisible,
                     'is-static': !hasMultipleTreeViews
                   }"
-                  :title="activeTreeItem?.title"
+                  v-button-tooltip="!treeViewDropdownVisible && activeTreeItem?.title"
                   class="tree-view-selector"
                   :disabled="!hasMultipleTreeViews"
                   type="button"
@@ -61,9 +61,11 @@
                       v-for="item in tabIndices"
                       :key="item.name"
                       :class="{ 'is-active': item.name === iActiveMenu }"
+                      :aria-current="item.name === iActiveMenu"
                       :command="item.name"
                       :disabled="item.disabled"
                     >
+                      <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
                       <Icon
                         v-if="item.icon"
                         :icon="item.icon"
@@ -72,11 +74,6 @@
                       />
                       <span class="tree-view-menu__label">{{ item.title }}</span>
                       <slot :tab="item.name" name="badge" />
-                      <svg-icon
-                        v-if="item.name === iActiveMenu"
-                        class="x-tree-tools__check"
-                        icon-class="tree-check"
-                      />
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -87,6 +84,27 @@
             </template>
             <template v-if="$slots['node-icon']" #node-icon="slotProps">
               <slot name="node-icon" v-bind="slotProps" />
+            </template>
+            <template
+              v-else-if="activeTreeSetting.listTreeView === 'labels'"
+              #node-icon="{ data, expanded, leaf }"
+            >
+              <TreeFolderIcon
+                v-if="data.meta.type === 'label_root'"
+                :expanded="expanded"
+                :leaf="leaf"
+              />
+              <span
+                v-else-if="data.meta.type === 'label_value'"
+                :style="{ backgroundColor: data.meta.data.color }"
+                class="tree-label-color"
+                aria-hidden="true"
+              />
+              <svg-icon
+                v-else
+                class="x-tree__node-icon tree-label-icon"
+                :icon-class="data.meta.type === 'label_untagged' ? 'tree-untagged' : 'nav-tag'"
+              />
             </template>
             <template
               v-else-if="activeTreeSetting.assetIconMode === 'type'"
@@ -121,6 +139,7 @@ import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
 import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
 import NodeAssetTree from '@/components/Tree/NodeAssetTree/index.vue'
+import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import UserTree from '@/components/Tree/UserTree/index.vue'
 import XTree from '@/components/Tree/XTree/index.vue'
@@ -141,7 +160,7 @@ const FORWARDED_TREE_EVENTS = Object.freeze([
 
 export default {
   name: 'TabTree',
-  components: { AssetTypeIcon, Icon, TreePanel },
+  components: { AssetTypeIcon, Icon, TreeFolderIcon, TreePanel },
   emits: [
     'active-tree-ready',
     'children-truncated',
@@ -248,8 +267,15 @@ export default {
       if (setting.showSearch !== false && !setting.searchPreferenceKey) {
         panel.searchPreferenceKey = `jms.tree.search.${key}`
       }
-      if (setting.showMenuButton || setting.showDragHandle) {
-        panel.nodeActionsPreferenceKey = `jms.tree.node-actions.${key}`
+      if (this.activeTreeComponentName === 'NodeAssetTree' && setting.showAssets !== false) {
+        panel.assetAddressPreferenceKey = `jms.tree.asset-address.${key}`
+      }
+      if (setting.showDragHandle) {
+        panel.dragHandlePreferenceKey = `jms.tree.drag-handle.${key}`
+        panel.moveConfirmationPreferenceKey = `jms.tree.move-confirmation.${key}`
+      }
+      if (setting.showMenuButton) {
+        panel.menuButtonPreferenceKey = `jms.tree.menu-button.${key}`
       }
       return panel
     },
@@ -415,7 +441,9 @@ export default {
     getPropActiveTab() {
       const preActiveTabs = this.rememberActiveMenu
         ? [
+            this.tabIndices.find((tab) => tab.treeSetting?.initialNode)?.name,
             this.$route.query[ACTIVE_TREE_TAB_KEY],
+            this.tabIndices.find((tab) => tab.treeSetting?.initialLabel)?.name,
             this.$cookie.get(ACTIVE_TREE_TAB_KEY),
             this.activeMenu
           ]
@@ -438,6 +466,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
+.tree-label-icon {
+  width: var(--x-tree-icon-size, 14px);
+  height: var(--x-tree-icon-size, 14px);
+  color: var(--el-color-primary);
+}
+
+.tree-label-color {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--el-text-color-placeholder);
+}
+
 .tree-tab {
   position: relative;
 }
@@ -471,17 +515,10 @@ export default {
 }
 
 .tree-view-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
+  @include treeToolbar.title;
   max-width: 100%;
-  height: 30px;
-  padding: 0 8px;
   border: 0;
   border-radius: var(--list-corner-radius, 4px);
-  color: var(--tree-text-color);
-  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
   background: transparent;
   cursor: pointer;
   transition: background-color 0.15s;
@@ -509,13 +546,7 @@ export default {
 }
 
 .tree-view-selector__icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 1em;
-  color: var(--el-color-primary);
-  font-size: 15px;
+  @include treeToolbar.title-icon;
 }
 
 .tree-view-selector__arrow {

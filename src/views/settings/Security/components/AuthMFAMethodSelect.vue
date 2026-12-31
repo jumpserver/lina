@@ -10,12 +10,10 @@
       <el-tooltip
         v-for="item in orderedSelectionOptions"
         :key="item.value"
-        :content="$t('SecurityAuthLayout.LastMFAMethodHint')"
+        :content="$tooltipText($t('SecurityAuthLayout.LastMFAMethodHint'))"
         :disabled="!cannotDeselect(item)"
         :trigger="['hover', 'focus']"
-        :show-after="200"
         :popper-style="{ maxWidth: 'min(280px, calc(100vw - 32px))', overflowWrap: 'anywhere' }"
-        placement="top"
       >
         <span
           class="auth-method-option"

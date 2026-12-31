@@ -12,6 +12,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useI18n } from 'vue-i18n'
+import TaskStatusFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
 import GenericListTable from '@/layout/components/GenericListTable'
 import {
   ActionsFormatter,
@@ -91,11 +92,17 @@ const columnsMeta = computed(() => ({
       }
     : {}),
   user_display: { label: t('User'), minWidth: '130px' },
-  status: { label: t('Status'), minWidth: '130px' },
+  status: {
+    quickFilter: true,
+    label: t('Status'),
+    minWidth: props.kind === 'sessions' ? '130px' : '180px',
+    formatter: TaskStatusFormatter
+  },
   ...(props.kind === 'sessions'
     ? {
         asset_id: {
           label: t('AssetName'),
+          cellActions: ({ row }) => (row.asset_name ? { copy: true } : false),
           minWidth: '180px',
           sortable: false,
           formatter: (row) => row.asset_name || '-'
@@ -103,6 +110,7 @@ const columnsMeta = computed(() => ({
         asset_address: { label: t('Address'), minWidth: '180px', sortable: false },
         account: {
           label: t('Account'),
+          cellActions: ({ row }) => (row.account_name ? { copy: true } : false),
           minWidth: '140px',
           sortable: false,
           formatter: (row) => row.account_name || '-'

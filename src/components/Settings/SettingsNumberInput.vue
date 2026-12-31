@@ -164,9 +164,7 @@ export default {
 
 <style lang="scss">
 .settings-number-presets .el-autocomplete-suggestion li {
-  margin-inline: 6px;
   padding: 0;
-  border-radius: 8px;
   color: var(--color-text-primary, var(--el-text-color-primary));
 }
 

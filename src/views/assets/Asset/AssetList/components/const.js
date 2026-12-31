@@ -10,32 +10,37 @@ import {
 import HostInfoFormatter from '@/components/Table/TableFormatters/HostInfoFormatter.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
-export const assetQuickFilters = (vm) => [
+export const assetQuickFilters = ({ $t: t }) => [
   {
-    label: vm.$t('QuickFilter'),
+    label: t('QuickFilter'),
     options: [
       {
-        label: vm.$t('Enabled'),
+        label: t('Enabled'),
+        help: t('QuickFilterHelp.AssetEnabled'),
         filter: {
           is_active: 'true'
         }
       },
       {
-        label: vm.$t('Disabled'),
+        label: t('Disabled'),
+        help: t('QuickFilterHelp.AssetDisabled'),
         filter: {
           is_active: 'false'
         }
       },
       {
-        label: vm.$t('NotAccessedForThreeMonths'),
+        label: t('NotAccessedForThreeMonths'),
+        help: t('QuickFilterHelp.AssetNotAccessed'),
         filter: {
           not_accessed_in_three_months: 'true'
         }
       },
       {
-        label: vm.$t('NoValidPermission'),
+        label: t('NoValidPermission'),
+        help: t('QuickFilterHelp.AssetNoPermission'),
         filter: {
           no_valid_permission: 'true'
         }
@@ -160,7 +165,7 @@ export function getDefaultConfig(vm) {
       ...extraQuery,
       ...vm.extraQuery
     },
-    columnsExclude: ['spec_info', 'auto_config'],
+    columnsExclude: ['spec_info', 'auto_config', 'icon_url'],
     columnsShow: {
       min: ['name', 'address', 'actions'],
       // Connectivity sits next to the name so it stays visible on narrow screens.
@@ -206,9 +211,15 @@ export function getDefaultConfig(vm) {
         formatter: ArrayFormatter
       },
       address: {
+        label: vm.$t('AssetPrimaryAddress'),
         minWidth: '200px',
         shrinkToFit: true,
         showOverflowTooltip: true
+      },
+      extra_addresses: {
+        minWidth: '200px',
+        showOverflowTooltip: true,
+        formatter: (row) => formatExtraAddresses(row.extra_addresses, vm.$t)
       },
       gathered_info: {
         label: vm.$t('HardwareInfo'),
@@ -285,7 +296,6 @@ export function getDefaultConfig(vm) {
               name: 'AddAccount',
               title: vm.$t('AddAccount'),
               icon: 'nav-key-plus',
-              divided: true,
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot && vm.$hasPerm('accounts.add_account'),
               callback: ({ row }) => {

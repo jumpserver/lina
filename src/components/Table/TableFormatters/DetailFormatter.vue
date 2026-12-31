@@ -1,10 +1,17 @@
 <template>
   <div :class="{ 'has-icon': icon }">
-    <img v-if="icon" :src="icon" alt="icon" class="icon" @error="formatterArgs.onIconError" />
+    <component
+      :is="formatterArgs.iconComponent || 'img'"
+      v-if="icon"
+      :src="icon"
+      alt=""
+      class="icon"
+      @error="formatterArgs.onIconError"
+    />
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
-      :title="iTitle"
+      v-button-tooltip.verbatim="$slots.default || iTitle == null ? undefined : String(iTitle)"
       :type="col.type || 'info'"
       underline="never"
       class="detail"
@@ -224,10 +231,6 @@ export default {
   .detail {
     min-width: 0;
   }
-}
-
-:deep(.go-back) {
-  display: none;
 }
 
 .detail-drawer {

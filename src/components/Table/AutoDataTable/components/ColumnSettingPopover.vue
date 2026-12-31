@@ -32,12 +32,12 @@
           class="column-settings__count"
           role="status"
           :aria-label="countLabel"
-          :title="countLabel"
+          v-button-tooltip="countLabel"
           >{{ visibleRows.length }} / {{ rows.length }}</span
         >
         <button
           type="button"
-          class="column-settings__close"
+          class="column-settings__close panel-close-button"
           :aria-label="$t('Close')"
           @click="close"
         >
@@ -54,6 +54,28 @@
           prefix-icon="Search"
         />
       </div>
+      <div class="column-settings__select">
+        <span class="column-settings__reset-wrap" v-button-tooltip:left="$t('RestoreDefault')">
+          <button
+            class="column-settings__reset"
+            type="button"
+            :aria-label="$t('RestoreButton')"
+            :disabled="!canRestore"
+            @click="restoreDefault"
+          >
+            <svg-icon icon-class="column-reset" aria-hidden="true" />
+          </button>
+        </span>
+        <el-checkbox
+          class="column-settings__all"
+          :model-value="allChecked"
+          :indeterminate="!allChecked && selectable.some((item) => item.checked)"
+          :disabled="!selectable.length"
+          @change="toggle(selectable, $event)"
+        >
+          {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
+        </el-checkbox>
+      </div>
       <div
         ref="list"
         class="column-settings__list"
@@ -68,12 +90,18 @@
           :class="{ 'is-movable': item.movable, 'is-visible': item.checked }"
           :data-prop="item.prop"
         >
+          <svg-icon
+            v-if="item.prop === 'actions'"
+            class="column-option__actions"
+            icon-class="list-actions"
+            aria-hidden="true"
+          />
           <button
-            v-if="item.movable"
+            v-else-if="item.movable"
             type="button"
             class="column-option__grip"
             :aria-label="$t('ColumnPreferences.Reorder', { name: item.label })"
-            :title="$t('ColumnPreferences.Reorder', { name: item.label })"
+            v-button-tooltip:left="$t('ColumnPreferences.Reorder', { name: item.label })"
             aria-keyshortcuts="ArrowUp ArrowDown"
             @keydown.up.stop.prevent="moveByKey(item.prop, -1, $event)"
             @keydown.down.stop.prevent="moveByKey(item.prop, 1, $event)"
@@ -88,26 +116,11 @@
               />
             </svg>
           </button>
-          <span v-else class="column-option__marker">
-            <el-icon v-if="item.pinned" :title="$t('ColumnPreferences.Pinned')">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path transform="rotate(45 12 12)" d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6ZM12 14v7" />
-              </svg>
-            </el-icon>
-          </span>
           <el-checkbox
             class="column-option__check"
             :model-value="item.checked"
             :disabled="!!item.lock"
-            :title="item.lock || item.label"
+            v-button-tooltip.verbatim="item.lock || item.label"
             @change="toggle([item], $event)"
           >
             <span class="column-option__label">{{ item.label }}</span>
@@ -120,48 +133,28 @@
             type="button"
             class="column-option__top"
             :aria-label="$t('ColumnPreferences.MoveToTop', { name: item.label })"
-            :title="$t('ColumnPreferences.MoveToTop', { name: item.label })"
+            v-button-tooltip:right="$t('ColumnPreferences.MoveToTop', { name: item.label })"
             @click="moveToTop(item.prop, $event)"
           >
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 2.5h10M8 14V5.5m-4 4 4-4 4 4" />
-            </svg>
+            <svg-icon icon-class="column-move-to-top" />
+          </button>
+          <button
+            v-if="item.pinAction"
+            type="button"
+            class="column-option__pin"
+            :class="{ 'is-pinned': item.pinned }"
+            :aria-label="item.pinAction + ' · ' + item.label"
+            :aria-description="item.pinned ? $t('ColumnPreferences.Pinned') : undefined"
+            v-button-tooltip:right="item.pinAction"
+            @click.stop="togglePin(item, $event)"
+          >
+            <svg-icon :icon-class="item.pinned ? 'list-pin-filled' : 'list-pin'" />
           </button>
         </div>
         <div v-if="!matches.length" class="column-settings__empty" role="status">
           {{ $t('ColumnPreferences.NoMatches') }}
         </div>
       </div>
-      <footer class="column-settings__footer">
-        <el-checkbox
-          class="column-settings__all"
-          :model-value="allChecked"
-          :indeterminate="!allChecked && selectable.some((item) => item.checked)"
-          :disabled="!selectable.length"
-          @change="toggle(selectable, $event)"
-        >
-          {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
-        </el-checkbox>
-        <button
-          v-if="canRestore"
-          class="column-settings__reset"
-          type="button"
-          :title="$t('RestoreDefault')"
-          @click="restoreDefault"
-        >
-          {{ $t('RestoreButton') }}
-        </button>
-      </footer>
     </section>
   </el-popover>
 </template>
@@ -180,15 +173,17 @@ import {
 import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
+import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
   preferences: { type: Object, required: true },
-  pinnedColumns: { type: Array, default: () => [] },
+  pinStates: { type: Object, required: true },
   orderLocked: Boolean,
+  hasCustomSettings: Boolean,
   url: { type: String, default: '' }
 })
-const emit = defineEmits(['columnsUpdate', 'close'])
+const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'columnMoveToTop', 'close'])
 const { t } = useI18n()
 const trigger = shallowRef(null)
 const visible = ref(false)
@@ -227,7 +222,15 @@ const orderedColumns = computed(() => {
     ? totalColumnsList
     : getPreferenceColumns(totalColumnsList, currentCols, order)
 })
+// Pinning and a search in the panel don't change which visible field leads the saved order.
+const topColumnProp = computed(
+  () =>
+    orderedColumns.value.find(
+      (col) => checked.value.has(col.prop) && col.label && isColumnDraggable(col)
+    )?.prop
+)
 const canRestore = computed(() => {
+  if (props.hasCustomSettings) return true
   const { totalColumnsList, defaultCols } = props.preferences
   const defaults = new Set(defaultCols)
   if (orderedColumns.value.some(({ prop }) => checked.value.has(prop) !== defaults.has(prop))) {
@@ -241,8 +244,9 @@ const canRestore = computed(() => {
   return fields(orderedColumns.value).some((col, index) => col.prop !== expected[index].prop)
 })
 const columns = computed(() =>
-  orderedColumns.value.map(({ prop, label, type, fixed, draggable }) => {
-    const pinned = props.pinnedColumns.includes(prop)
+  orderedColumns.value.map((column) => {
+    const { prop, label, type, fixed, draggable } = column
+    const pinned = props.pinStates[prop]?.pinned
     const matched =
       !keyword.value ||
       [label, prop].some((value) => String(value).toLocaleLowerCase().includes(keyword.value))
@@ -250,6 +254,7 @@ const columns = computed(() =>
       prop,
       label,
       type,
+      canMoveToTop: !props.orderLocked && prop !== topColumnProp.value && isColumnDraggable(column),
       pinned,
       matched,
       checked: checked.value.has(prop),
@@ -264,7 +269,6 @@ const dragColumns = computed(() =>
     ? columns.value.map((col) => (col.matched ? col : { ...col, draggable: false }))
     : columns.value
 )
-const firstMovable = computed(() => columns.value.find(isColumnDraggable)?.prop)
 const movable = computed(() => dragColumns.value.filter(isColumnDraggable).map((col) => col.prop))
 
 // Match Element Plus's fixed groups without changing the saved unpinned order.
@@ -304,8 +308,10 @@ const matches = computed(() => {
       return {
         ...col,
         lock,
-        movable: movable.value.length > 1 && isColumnDraggable(col),
-        canMoveToTop: isColumnDraggable(col) && col.prop !== firstMovable.value
+        pinAction: props.pinStates[col.prop]?.visible
+          ? t(col.pinned ? 'UnpinColumn' : 'PinColumn')
+          : '',
+        movable: movable.value.length > 1 && isColumnDraggable(col)
       }
     })
 })
@@ -343,7 +349,20 @@ function restoreDefault() {
   emit('columnsUpdate', { columns: null })
 }
 
-function move(prop, to, source = dragColumns.value) {
+function togglePin(item, event) {
+  const button = event.currentTarget
+  if (!item.checked) toggle([item], true)
+  emit('columnPinToggle', item.prop)
+  // The row can move between fixed and movable groups. Keep keyboard focus on its action.
+  nextTick(() => {
+    if (!panel.value) return
+    if (event.detail === 0) button.focus()
+    else panel.value.focus({ preventScroll: true })
+  })
+}
+
+function move(prop, to) {
+  const source = dragColumns.value
   const order = source.filter(isColumnDraggable).map((col) => col.prop)
   const from = order.indexOf(prop)
   if (from === -1 || !Number.isInteger(to) || to < 0 || to >= order.length || from === to) return
@@ -355,13 +374,15 @@ function move(prop, to, source = dragColumns.value) {
 
 function moveToTop(prop, event) {
   const row = event.currentTarget.closest('.column-option')
-  move(prop, 0, columns.value)
+  emit('columnMoveToTop', prop)
   nextTick(() => {
     if (!list.value) return
     list.value.scrollTop = 0
-    // The top button disappears after the move. Keep focus inside the popover.
-    const handle = event.detail === 0 && row.querySelector('.column-option__grip')
-    const target = handle || panel.value
+    // The move button disappears at the top. Keep keyboard focus on the same field.
+    const control =
+      event.detail === 0 &&
+      row.querySelector('.column-option__grip, input:enabled, .column-option__pin')
+    const target = control || panel.value
     target.focus({ preventScroll: true })
   })
 }
@@ -441,7 +462,9 @@ function handleTab() {
 watch(
   [visible, panel],
   ([show, element]) => {
-    if (show) element?.focus({ preventScroll: true })
+    if (!show || !element) return
+    if (search.value) focusDropdownSearch(search.value)
+    else element.focus({ preventScroll: true })
   },
   { flush: 'post' }
 )
@@ -472,7 +495,7 @@ defineExpose({ open })
   max-width: calc(100vw - 16px);
   padding: 0;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--dialog-corner-radius, 4px);
+  border-radius: var(--dropdown-panel-radius);
   box-shadow: var(--el-box-shadow-light);
   overflow: hidden;
   text-align: start;
@@ -480,36 +503,40 @@ defineExpose({ open })
 </style>
 
 <style lang="scss" scoped>
-$list-inset: 6px;
+@use '@/styles/mixin';
+
 $row-inset: 2px;
 $grip-width: 26px;
 $row-gap: 4px;
+$content-size: 12px;
+$secondary-size: 11px;
 
 .column-settings {
   --column-row-height: 34px;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: $content-size;
   outline: none;
 
   button:focus-visible {
     outline: 2px solid var(--el-color-primary);
   }
 
-  &__heading,
-  &__footer {
+  &__heading {
     display: flex;
     align-items: center;
     flex: none;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
   }
 
   &__heading strong {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -518,7 +545,7 @@ $row-gap: 4px;
     border-radius: 10px;
     background: var(--el-fill-color-light);
     color: var(--el-text-color-regular);
-    font-size: 12px;
+    font-size: $secondary-size;
     line-height: 20px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -530,16 +557,11 @@ $row-gap: 4px;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
     padding: 0;
     color: var(--el-text-color-regular);
     background-color: transparent;
-    font-size: 13px;
     cursor: pointer;
-
-    &:hover {
-      color: var(--el-color-primary);
-    }
   }
 
   &__close {
@@ -548,22 +570,17 @@ $row-gap: 4px;
     width: 24px;
     height: 24px;
     font-size: 15px;
-
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-text-color-primary);
-    }
   }
 
   &__search {
     flex: none;
-    padding: 0 12px 8px;
+    padding: 0 var(--dropdown-inset) 4px;
 
     :deep(.el-input__wrapper) {
-      min-height: 29px;
+      height: 28px;
       padding: 0 9px;
-      border-radius: 6px;
-      font-size: 13px;
+      border-radius: var(--list-corner-radius, 4px);
+      font-size: $content-size;
     }
 
     :deep(.el-input__prefix-inner .el-icon) {
@@ -575,11 +592,16 @@ $row-gap: 4px;
   &__list {
     min-height: 0;
     max-height: calc(10 * var(--column-row-height) + 6px);
-    padding: 0 $list-inset 6px;
+    padding-bottom: 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
+
+    > .column-option {
+      // Count the native scrollbar toward the end inset.
+      margin-inline: var(--dropdown-inset);
+      margin-inline-end: max(0px, var(--dropdown-inset) + 100% - 100cqi);
+    }
 
     // Keep the search input still when a panel opens above the button.
     .column-settings-popper[data-popper-placement^='top'] & {
@@ -594,31 +616,46 @@ $row-gap: 4px;
     color: var(--el-text-color-secondary);
   }
 
-  &__footer {
-    justify-content: space-between;
-    padding-inline-start: $list-inset + $row-inset + $grip-width + $row-gap;
-    border-top: 1px solid var(--el-border-color-lighter);
+  &__select {
+    display: grid;
+    flex: none;
+    grid-template-columns: $grip-width minmax(0, 1fr);
+    align-items: center;
+    column-gap: $row-gap;
+    margin-inline: var(--dropdown-inset);
+    padding-inline-start: $row-inset;
+  }
+
+  &__reset-wrap {
+    display: flex;
   }
 
   &__reset {
-    justify-content: flex-end;
-    min-width: 65px;
-    min-height: 28px;
-    font-size: 12px;
-    text-align: end;
-    line-height: 1.35;
+    width: $grip-width;
+    height: $grip-width;
+    font-size: 16px;
+    color: var(--el-text-color-placeholder);
+
+    &:enabled:is(:hover, :focus-visible) {
+      color: var(--el-color-primary);
+      background: var(--dropdown-item-bg);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   &__all.el-checkbox {
     height: auto;
-    min-height: 28px;
+    min-height: var(--column-row-height);
     margin: 0;
     white-space: normal;
 
     :deep(.el-checkbox__label) {
       padding: 0 0 0 8px;
       color: var(--el-text-color-regular);
-      font-size: 12px;
+      font-size: $content-size;
       font-weight: 400;
       line-height: 1.35;
     }
@@ -637,23 +674,24 @@ $row-gap: 4px;
 }
 
 .column-option {
+  @include mixin.dropdown-item;
+
   display: grid;
-  grid-template-columns: $grip-width minmax(0, 1fr) 24px;
+  grid-template-columns: $grip-width minmax(0, 1fr) auto 24px;
   column-gap: $row-gap;
   align-items: center;
   height: var(--column-row-height, 34px);
   padding: 0 4px 0 $row-inset;
-  border-radius: 6px;
   color: var(--el-text-color-regular);
 
-  &:hover,
-  &:focus-within {
-    background: var(--el-fill-color-light);
+  &:is(:hover, :focus-within, :active):not(:has(.column-option__check.is-disabled:hover)) {
+    background: var(--dropdown-item-bg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     &,
     &__grip,
+    &__pin,
     &__top {
       transition:
         background-color 0.12s ease,
@@ -662,34 +700,31 @@ $row-gap: 4px;
     }
   }
 
-  &__marker,
   &__grip,
+  &__pin,
   &__top {
+    appearance: none;
     display: inline-grid;
     place-items: center;
     width: $grip-width;
     height: 26px;
-  }
-
-  &__marker {
-    color: var(--el-color-primary);
-    font-size: 16px;
-
-    path {
-      fill: none !important;
-    }
-  }
-
-  &__grip,
-  &__top {
     padding: 0;
     background: transparent;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  &__actions {
+    justify-self: center;
+    font-size: 14px;
+  }
+
+  & > &__actions,
+  &__grip {
+    color: var(--el-text-color-placeholder);
   }
 
   &__grip {
-    color: var(--el-text-color-placeholder);
     cursor: grab;
     touch-action: none;
 
@@ -703,31 +738,39 @@ $row-gap: 4px;
     }
   }
 
+  &__pin,
   &__top {
     width: 24px;
     height: 24px;
+    font-size: 15px;
     color: var(--el-text-color-secondary);
     cursor: pointer;
 
-    @media (hover: hover) {
-      opacity: 0;
-      pointer-events: none;
-
-      .column-option:hover &,
-      &:focus-visible {
-        opacity: 1;
-        pointer-events: auto;
-      }
-    }
-
     &:hover,
     &:focus-visible {
-      color: var(--el-color-primary);
-      background: var(--el-color-primary-light-9);
+      background-color: var(--el-fill-color);
+    }
+
+    &:last-child {
+      grid-column: 4;
+    }
+
+    @media (hover: hover) {
+      &:not(.is-pinned) {
+        opacity: 0;
+        pointer-events: none;
+
+        .column-option:hover &,
+        &:focus-visible {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
     }
   }
 
   &__check.el-checkbox {
+    grid-column: 2;
     height: 100%;
     margin: 0;
     overflow: hidden;
@@ -739,7 +782,7 @@ $row-gap: 4px;
       min-width: 0;
       gap: 6px;
       padding: 0 0 0 8px;
-      font-size: 13px;
+      font-size: $content-size;
       font-weight: 400;
       color: var(--el-text-color-regular);
     }

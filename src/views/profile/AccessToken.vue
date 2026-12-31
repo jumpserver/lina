@@ -60,7 +60,6 @@ export default {
       },
       headerActions: {
         hasLeftActions: false,
-        hasSearch: false,
         hasRightActions: true,
         hasRefresh: true,
         hasExport: false,

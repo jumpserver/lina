@@ -7,14 +7,14 @@
     </slot>
     <div class="page-heading">
       <el-row :gutter="0" type="flex">
-        <el-col :span="16" class="page-heading-left">
+        <div class="page-heading-left">
           <slot
             ><h2>{{ title }}</h2></slot
           >
-        </el-col>
-        <el-col :span="8" class="page-heading-right">
+        </div>
+        <div class="page-heading-right">
           <slot name="rightSide" />
-        </el-col>
+        </div>
       </el-row>
     </div>
   </div>
@@ -56,11 +56,13 @@ export default {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 50px;
+  height: var(--page-heading-height);
   background-color: var(--page-background-color, #fff);
   border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 
   .el-row {
+    align-items: center;
+    flex-wrap: nowrap;
     width: 100%;
     min-width: 0;
     padding: 0 var(--page-inline-padding, 20px);
@@ -68,10 +70,13 @@ export default {
     .page-heading-left,
     h2 {
       display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
       align-items: center;
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--color-text-primary);
+      font-size: var(--page-heading-font-size);
+      font-weight: var(--page-heading-font-weight);
+      color: var(--el-text-color-primary);
+      color: color-mix(in srgb, var(--color-text-primary) 80%, var(--el-text-color-regular));
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -79,6 +84,8 @@ export default {
 
     .page-heading-right {
       display: flex;
+      flex: none;
+      max-width: 100%;
       justify-content: flex-end;
     }
   }

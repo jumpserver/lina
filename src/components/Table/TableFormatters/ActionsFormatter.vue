@@ -1,71 +1,87 @@
 <template>
-  <div
-    v-loading="loadingStatus"
-    :class="{ 'is-compact': compact, 'has-square-buttons': squareButtons }"
-    class="table-actions-formatter"
-  >
+  <div v-loading="loadingStatus" :class="{ 'is-compact': compact }" class="table-actions-formatter">
     <div v-if="actions.length > 0 || moreActions.length > 0" class="table-actions-group">
-      <el-tooltip
-        v-for="action in actions"
+      <span
+        v-for="(action, index) in actions"
         :key="action.name"
-        :content="getActionTip(action)"
-        :trigger-keys="[]"
-        :disabled="$hideButtonTooltips || !getActionTip(action)"
-        :show-after="500"
-        placement="top"
+        v-button-tooltip="getActionTip(action)"
+        class="table-action-trigger"
       >
-        <span class="table-action-trigger">
-          <el-button
-            v-bind="getButtonProps(action)"
-            :class="{ 'is-icon-action': action.icon }"
-            class="table-action-btn"
-            @click="handleActionClick(action)"
-          >
-            <Icon
-              v-if="action.icon"
-              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
-              :class="{ 'is-play': action.icon === 'action-play' }"
-              :style="action.iconStyle"
-              class="pre-icon"
-            />
-            <span v-else>{{ action.title }}</span>
-          </el-button>
-        </span>
-      </el-tooltip>
+        <el-button
+          v-bind="getButtonProps(action)"
+          :type="isDangerAction(action) ? 'danger' : ''"
+          :class="{
+            'is-text-action': !action.icon,
+            'is-lead-action': index === 0 && action.icon && !action.neutral,
+            'is-neutral-action': action.neutral
+          }"
+          class="table-action-btn"
+          @click="handleActionClick(action, $event.currentTarget)"
+        >
+          <span
+            v-if="pendingAction && pendingAction === action.name"
+            class="action-spinner"
+            aria-hidden="true"
+          />
+          <Icon
+            v-else-if="action.icon"
+            :icon="action.icon"
+            :style="action.iconStyle"
+            class="pre-icon"
+          />
+          <span v-else>{{ action.title }}</span>
+        </el-button>
+      </span>
 
       <el-dropdown
+        ref="moreDropdown"
+        v-bind="rowActionMenuProps"
         v-if="moreActions.length > 0"
+        :disabled="!!pendingAction"
         :persistent="false"
         class="table-action-dropdown"
-        popper-class="action-dropdown"
+        max-height="60vh"
+        popper-class="action-dropdown table-row-action-dropdown"
         trigger="click"
         @command="handleDropdownCommand"
       >
-        <span class="table-action-trigger">
-          <el-button v-bind="moreButtonProps" class="table-action-btn is-icon-action more-action">
-            <Icon :icon="moreActionIcon" class="pre-icon" />
-          </el-button>
-        </span>
+        <el-button
+          ref="moreButton"
+          v-bind="moreButtonProps"
+          v-button-tooltip="$t('More')"
+          class="table-action-btn more-action"
+          @keydown.esc="closeMenuOnEscape($event, $refs.moreDropdown)"
+        >
+          <span v-if="morePending" class="action-spinner" aria-hidden="true" />
+          <Icon v-else :icon="moreActionIcon" class="pre-icon" />
+        </el-button>
 
         <template #dropdown>
-          <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+          <el-dropdown-menu>
             <template v-for="action in moreActions" :key="action.name">
-              <el-dropdown-item :command="action" :disabled="action.disabled">
-                <div class="dropdown-item__content">
+              <el-dropdown-item
+                :class="action.class"
+                :command="action"
+                :disabled="action.disabled"
+                :divided="action.divided"
+              >
+                <div
+                  v-button-tooltip="action.disabled && action.tip"
+                  class="dropdown-item__content"
+                  :aria-description="action.disabled ? action.tip : undefined"
+                >
                   <span v-if="action.icon" class="pre-icon">
                     <Icon :icon="action.icon" />
                   </span>
                   <span class="dropdown-item__label">{{ action.title }}</span>
-                  <el-tooltip
-                    v-if="action.tip"
-                    :content="action.tip"
-                    :show-after="300"
-                    placement="right"
+                  <span
+                    v-if="action.tip && !action.disabled"
+                    v-button-tooltip="action.tip"
+                    class="dropdown-item__help"
+                    @click.stop
                   >
-                    <span class="dropdown-item__help" @click.stop>
-                      <Icon icon="nav-help" />
-                    </span>
-                  </el-tooltip>
+                    <Icon icon="nav-help" />
+                  </span>
                 </div>
               </el-dropdown-item>
             </template>
@@ -78,7 +94,9 @@
 
 <script>
 import BaseFormatter from './base.vue'
+import * as actionMenu from '../actionMenu'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import { useCopyFeedback } from '@/components/Common/CopyButton/useCopyFeedback'
 import * as _ from 'lodash-es'
 
 const ACTION_ICON_MAP = {
@@ -86,6 +104,10 @@ const ACTION_ICON_MAP = {
   edit: 'action-edit',
   view: 'action-view',
   detail: 'action-view',
+  details: 'action-view',
+  diff: 'action-diff',
+  usetemplate: 'nav-template',
+  redeliver: 'action-retry',
   delete: 'action-delete',
   remove: 'action-remove',
   add: 'action-add',
@@ -104,7 +126,7 @@ const ACTION_ICON_MAP = {
   showlog: 'action-output',
   output: 'action-output',
   report: 'nav-report',
-  record: 'action-view',
+  record: 'action-record',
   retry: 'action-retry',
   refresh: 'action-retry',
   sync: 'action-retry',
@@ -128,16 +150,98 @@ const ACTION_ICON_MAP = {
   ignore: 'action-skip',
   expire: 'nav-clock',
   expired: 'nav-clock',
-  invite: 'fa-solid fa-user-plus',
+  invite: 'nav-user-plus',
   user: 'nav-user',
   account: 'nav-key',
   password: 'nav-key',
   secret: 'nav-key',
   permission: 'nav-lock',
   asset: 'action-connect',
-  info: 'fa-solid fa-circle-info',
-  detail_info: 'fa-solid fa-circle-info',
+  info: 'page-info',
+  detail_info: 'page-info',
   more: 'action-more'
+}
+
+function inferActionIcon(action) {
+  const name = String(action.name || '').trim()
+  const normalized = [
+    name.toLowerCase(),
+    ...name
+      .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+      .toLowerCase()
+      .split(/[^a-z\d]+/)
+      .filter(Boolean)
+  ]
+
+  for (const value of normalized) {
+    if (ACTION_ICON_MAP[value]) {
+      return ACTION_ICON_MAP[value]
+    }
+  }
+  return ''
+}
+
+function defaultRowActions(owner, colActions) {
+  return [
+    {
+      name: 'update',
+      title: owner.$t('Edit'),
+      icon: ACTION_ICON_MAP.update,
+      has: colActions.hasUpdate,
+      can: colActions.canUpdate,
+      callback: colActions.onUpdate,
+      order: 10
+    },
+    {
+      name: 'delete',
+      title: colActions.deleteTitle || owner.$t('Delete'),
+      icon: ACTION_ICON_MAP.delete,
+      has: colActions.hasDelete,
+      can: colActions.canDelete,
+      callback: colActions.onDelete,
+      order: 20
+    },
+    {
+      name: 'clone',
+      title: owner.$t('Clone'),
+      icon: ACTION_ICON_MAP.clone,
+      has: colActions.hasClone,
+      can: colActions.canClone,
+      callback: colActions.onClone,
+      order: 30
+    }
+  ]
+}
+
+// Resolve permissions and row-dependent labels identically in the list and its detail drawer.
+function resolveRowActions(actions, owner, params, copied = false) {
+  const value = (field) => (typeof field === 'function' ? field(params) : field)
+  return _.cloneDeep(actions)
+    .map((action) => {
+      action.has = action.has === undefined ? true : value(action.has)
+      action.can = action.can === undefined ? true : value(action.can)
+      const callback = action.callback
+      if (callback) action.callback = (_, trigger) => callback.call(owner, { ...params, trigger })
+      action.icon = value(action.icon) || inferActionIcon(action)
+      action.tip = value(action.tip)
+      action.title = value(action.title)
+      action.isCopy = action.icon === 'action-copy'
+      if (action.isCopy && copied) {
+        action.icon = 'tree-check'
+        action.title = owner.$t('CopySuccess')
+      }
+      // A localized reason in can also disables the action.
+      if (typeof action.can === 'string') {
+        action.tip = action.tip || action.can
+        action.disabled = true
+      } else {
+        action.disabled = !action.can
+      }
+      action.order = action.order ?? 100
+      return action
+    })
+    .filter((action) => action.has)
+    .sort((a, b) => a.order - b.order)
 }
 
 const defaultPerformDelete = function ({ row, col }) {
@@ -231,6 +335,14 @@ const defaultDeleteCallback = function ({ row, col, cellValue, reload }) {
 
 export default {
   name: 'ActionsFormatter',
+  getDetailActions(owner, params) {
+    const args = params.col.formatterArgs || {}
+    return resolveRowActions(
+      [...defaultRowActions(owner, args), ...(args.extraActions || [])],
+      owner,
+      params
+    )
+  },
   components: { Icon },
   extends: BaseFormatter,
   props: {
@@ -256,92 +368,74 @@ export default {
       }
     }
   },
+  setup() {
+    return {
+      rowActionMenuProps: actionMenu.rowActionMenuProps,
+      closeMenuOnEscape: actionMenu.closeMenuOnEscape,
+      isDangerAction: actionMenu.isDangerAction,
+      ...useCopyFeedback()
+    }
+  },
+  watch: {
+    'row.id'() {
+      this.resetCopy()
+    }
+  },
   data() {
     const colActions = Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
-    const defaultActions = [
-      {
-        name: 'update',
-        title: this.$t('Edit'),
-        type: 'primary',
-        plain: true,
-        icon: ACTION_ICON_MAP.update,
-        has: colActions.hasUpdate,
-        can: colActions.canUpdate,
-        callback: colActions.onUpdate,
-        order: 10
-      },
-      {
-        name: 'delete',
-        title: this.$t('Delete'),
-        icon: ACTION_ICON_MAP.delete,
-        type: 'danger',
-        has: colActions.hasDelete,
-        can: colActions.canDelete,
-        callback: colActions.onDelete,
-        order: 20
-      },
-      {
-        name: 'clone',
-        title: this.$t('Duplicate'),
-        icon: ACTION_ICON_MAP.clone,
-        has: colActions.hasClone,
-        can: colActions.canClone,
-        callback: colActions.onClone,
-        order: 30
-      }
-    ]
     return {
       colActions,
-      defaultActions,
+      defaultActions: defaultRowActions(this, colActions),
       extraActions: colActions.extraActions
     }
   },
   computed: {
     cleanedActions() {
-      let actions = [...this.defaultActions, ...this.extraActions]
-      actions = _.cloneDeep(actions)
-      actions = actions.map((action) => {
-        action.has = this.cleanBoolean(action, 'has', true)
-        action.can = this.cleanBoolean(action, 'can', true)
-        action.callback = this.cleanCallback(action, 'callback')
-        action.icon = this.cleanValue(action, 'icon') || this.inferActionIcon(action)
-        action.order = action.order || 100
-        action.tip = this.cleanValue(action, 'tip')
-        action.title = this.cleanValue(action, 'title')
-        action.type = action.type || ''
-        action.plain = true
-        // A string `can` is a localized reason (ListTable's defaults and
-        // DataActions both use it): disable the action and show the message.
-        if (typeof action.can === 'string') {
-          action.tip = action.tip || action.can
-          action.disabled = true
-        } else {
-          action.disabled = !action.can
-        }
-        return action
-      })
-      actions = actions.filter((action) => action.has)
-      actions.sort((a, b) => a.order - b.order)
-      return actions
+      return resolveRowActions(
+        [...this.defaultActions, ...this.extraActions],
+        this,
+        {
+          reload: this.reload,
+          row: this.row,
+          col: this.col,
+          cellValue: this.cellValue,
+          tableData: this.tableData
+        },
+        this.copied
+      )
+    },
+    orderedActions() {
+      return actionMenu.orderRowActions(this.cleanedActions)
     },
     actions() {
-      if (this.cleanedActions.length <= 2) {
-        return this.cleanedActions
-      }
-      return this.cleanedActions.slice(0, 1)
+      if (this.col?.actionsMenuOnly) return []
+      if (this.cleanedActions.length <= 1) return this.cleanedActions
+      return this.orderedActions.length === 2
+        ? this.orderedActions
+        : this.orderedActions.slice(0, 1)
     },
     moreActions() {
-      if (this.cleanedActions.length <= 2) {
-        return []
-      }
-      return this.cleanedActions.slice(1)
+      if (this.col?.actionsMenuOnly) return actionMenu.prepareActionMenu(this.orderedActions)
+      if (this.cleanedActions.length <= 2) return []
+      return actionMenu.prepareActionMenu(this.orderedActions.slice(1))
+    },
+    pendingAction() {
+      return this.colActions.getPendingAction?.(this.row) || ''
+    },
+    morePending() {
+      return (
+        !!this.pendingAction && this.moreActions.some((item) => item.name === this.pendingAction)
+      )
     },
     moreActionIcon() {
+      if (this.copied && this.moreActions.some((item) => item.isCopy)) return 'tree-check'
       return ACTION_ICON_MAP.more
     },
     moreButtonProps() {
       return {
-        'aria-label': this.$t('More'),
+        'aria-label': this.morePending ? this.$t('Processing') : this.$t('More'),
+        'aria-busy': this.morePending || undefined,
+        disabled: !!this.pendingAction,
         size: 'small',
         type: '',
         plain: false
@@ -352,53 +446,18 @@ export default {
     },
     compact() {
       return Boolean(this.colActions.compact)
-    },
-    squareButtons() {
-      return Boolean(this.colActions.squareButtons)
     }
   },
   methods: {
-    cleanBoolean(item, attr, defaults) {
-      const ok = item[attr]
-      if (typeof ok !== 'function') {
-        return ok === undefined ? defaults : ok
-      }
-      return this.cleanValue(item, attr)
-    },
-    inferActionIcon(action) {
-      const name = String(action.name || '').trim()
-      const normalized = [
-        name.toLowerCase(),
-        ...name
-          .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-          .toLowerCase()
-          .split(/[^a-z\d]+/)
-          .filter(Boolean)
-      ]
-
-      for (const value of normalized) {
-        if (ACTION_ICON_MAP[value]) {
-          return ACTION_ICON_MAP[value]
-        }
-      }
-      return ''
-    },
     getButtonProps(action) {
-      const { type, disabled, plain, loading, hoverType } = action
       return {
         'aria-label': action.title,
+        'aria-description': action.disabled ? action.tip : undefined,
+        'aria-busy': (this.pendingAction && this.pendingAction === action.name) || undefined,
         size: 'small',
-        type,
-        disabled,
-        plain,
-        loading,
-        style: hoverType
-          ? {
-              '--el-button-hover-text-color': `var(--el-color-${hoverType})`,
-              '--el-button-hover-border-color': `var(--el-color-${hoverType})`,
-              '--el-button-hover-bg-color': 'var(--el-button-bg-color)'
-            }
-          : undefined
+        style: action.buttonStyle,
+        disabled: action.disabled || !!this.pendingAction,
+        loading: action.loading
       }
     },
     getActionTip(action) {
@@ -413,72 +472,44 @@ export default {
       }
       return ''
     },
-    handleActionClick(action) {
-      if (!action || action.disabled || !action.callback) {
+    handleActionClick(action, trigger) {
+      if (this.pendingAction || !action || action.disabled || !action.callback) {
         return
       }
-      action.callback(action)
+      if (action.isCopy) {
+        return this.runCopy(() => action.callback(action, trigger))
+      }
+      return action.callback(action, trigger)
     },
     handleDropdownCommand(action) {
-      if (!action || action.disabled || !action.callback) {
-        return
-      }
-      action.callback(action)
-    },
-    cleanCallback(item, attr) {
-      const callback = item[attr]
-      const attrs = {
-        reload: this.reload,
-        row: this.row,
-        col: this.col,
-        cellValue: this.cellValue,
-        tableData: this.tableData
-      }
-      return () => callback.bind(this)(attrs)
-    },
-    cleanValue(item, attr) {
-      const value = item[attr]
-      if (!value || typeof value !== 'function') {
-        return value
-      }
-      const attrs = {
-        reload: this.reload,
-        row: this.row,
-        col: this.col,
-        cellValue: this.cellValue,
-        tableData: this.tableData
-      }
-      return value(attrs)
+      // The menu item unmounts immediately. Anchor any follow-up panel to the row.
+      this.handleActionClick(action, this.$refs.moreButton?.$el)
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
+.action-spinner {
+  @include treeToolbar.loading-ring;
+  display: inline-flex;
+  width: var(--table-row-action-icon-size, 14px);
+  height: var(--table-row-action-icon-size, 14px);
+  color: var(--el-button-text-color);
+}
+
 .table-actions-formatter {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 24px;
+  min-height: var(--table-row-action-size);
 }
 
 .table-actions-formatter.is-compact {
-  min-height: 20px;
-
-  .table-actions-group :deep(.table-action-btn) {
-    height: 20px;
-    min-height: 20px;
-    padding: 2px 6px;
-  }
-}
-
-.table-actions-formatter.has-square-buttons {
-  .table-actions-group :deep(.table-action-btn) {
-    width: 20px;
-    min-width: 20px;
-    padding: 0;
-  }
+  --table-row-action-size: 25px;
 }
 
 .table-actions-group {
@@ -494,51 +525,35 @@ export default {
   }
 
   :deep(.table-action-btn) {
-    height: 24px;
-    min-height: 24px;
-    padding: 4px 8px;
-    font-size: 12px;
-    line-height: 14px;
-    box-shadow: none;
-
-    &.is-icon-action {
-      min-width: 28px;
-      padding: 4px 6px;
+    &[aria-busy='true'] {
+      --el-button-disabled-text-color: var(--el-button-text-color);
+      cursor: progress;
     }
 
-    &.more-action {
-      min-width: 26px;
-      padding: 4px 5px;
-    }
-
-    > span {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 14px;
+    &.is-text-action {
+      width: auto;
+      padding: 0 8px;
       font-size: 12px;
     }
 
+    > span,
     .pre-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      line-height: 1;
+      font-size: inherit;
+    }
+
+    .pre-icon {
+      width: 1em;
+      height: 1em;
 
       > .svg-icon {
         width: 100%;
         height: 100%;
       }
     }
-
-    &.el-button--danger.is-plain.is-disabled {
-      color: var(--el-button-disabled-text-color);
-    }
-  }
-
-  :deep(.table-action-btn.is-disabled:hover .is-play) {
-    color: var(--el-color-primary-light-3) !important;
   }
 
   :deep(.table-action-dropdown) {
@@ -553,9 +568,5 @@ export default {
   margin-left: 2px;
   color: var(--el-text-color-placeholder);
   cursor: help;
-}
-
-:global(.action-dropdown.el-dropdown__popper .dropdown-item__help:hover) {
-  color: var(--el-color-primary);
 }
 </style>

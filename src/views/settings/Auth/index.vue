@@ -1,5 +1,5 @@
 <template>
-  <SettingsLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
+  <SettingsLoadState v-if="!tabsReady || loadFailed" :failed="loadFailed" @retry="loadSettings" />
   <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive exclude="Ldap,AuthServiceForm">
       <Integration
@@ -25,7 +25,9 @@
 </template>
 
 <script>
+import { authTabs } from '../menuTabs'
 import TabPage from '@/layout/components/TabPage'
+import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 import LDAP from './Ldap/Ldap.vue'
 import AuthServiceForm from './services/AuthServiceForm.vue'
@@ -54,9 +56,9 @@ export default {
     SSO,
     Integration
   },
+  setup: useTabPageLoading,
   data() {
     return {
-      loading: true,
       loadFailed: false,
       activeMenu: 'Integration'
     }
@@ -75,15 +77,7 @@ export default {
       return this.authMethods.find((service) => service.name === this.activeMenu)
     },
     submenu() {
-      return [
-        { title: this.$t('BasicSettings'), name: 'Basic' },
-        {
-          title: this.$t('AuthIntegrations.Tab'),
-          name: 'Integration'
-        },
-        // Keep an inactive method visible only while its configuration is open.
-        ...this.authMethods.filter((item) => item.enabled || item.name === this.activeMenu)
-      ]
+      return authTabs(this.$t, this.authMethods, this.activeMenu)
     }
   },
   created() {

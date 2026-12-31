@@ -6,10 +6,12 @@
       'is-search-visible': treeSetting.showSearch && searchVisible
     }"
     class="user-tree"
+    data-tooltip-boundary
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
       ref="toolsDropdown"
+      :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
       :show-menu="hasToolsMenu"
@@ -18,31 +20,54 @@
       @focus-search="focusSearchInput"
     >
       <template v-if="$slots['tree-header']" #header><slot name="tree-header" /></template>
-      <TreeSettingsGroup
-        v-if="treeSetting.showPermissionScope"
+      <TreeSettingsSubmenu
+        v-if="treeSetting.showDisplayContent"
+        icon="tree-nodes"
+        :title="$t('TreeMenu.NodeContent')"
+        :group-title="$t('NodeAssetTreeDisplayContent')"
+        :model-value="displayMode"
+        :options="displayOptions"
+        @change="setDisplayMode"
+      >
+        <TreeSettingsGroup
+          v-if="treeSetting.showUserOrder && displayMode !== 'groups'"
+          :title="$t('UserTreeSort')"
+          :model-value="userOrder"
+          :options="userOrderOptions"
+          @change="setUserOrder"
+        />
+      </TreeSettingsSubmenu>
+      <PermissionCountMenu
+        v-if="permissionColumns"
+        :enabled="showRuleCounts"
+        :model-value="permissionCounts"
+        :options="treeSetting.permissionCountOptions"
+        user-tree
+        @change="setPermissionCounts"
+      />
+      <TreeSettingsSubmenu
+        v-else-if="treeSetting.showPermissionScope"
+        icon="tree-counts"
         v-model:enabled="showRuleCounts"
         :title="$t('NodeAssetTreeMetricPermission')"
+        :group-title="$t('NodeAssetTreeMetric')"
         :aria-label="$t('PermissionScope')"
         :model-value="permissionScope"
         :options="permissionScopeOptions"
         :toggle-hint="$t('TreePermissionListHelp')"
         @change="setPermissionScope"
       />
-      <TreeSettingsGroup
-        v-if="treeSetting.showUserOrder"
-        :title="$t('UserTreeSort')"
-        :model-value="userOrder"
-        :options="userOrderOptions"
-        @change="setUserOrder"
-      />
       <template #panel-search>
         <el-input
           ref="searchInput"
           aria-keyshortcuts="T"
           v-model="searchKeyword"
-          :placeholder="$t('UserTreeSearchPlaceholder')"
+          :aria-label="searchPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
           class="user-tree__search-control"
           clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
           @input="handleSearchInput"
           @keydown.enter.prevent="handleSearchEnter"
           @keydown.esc.stop.prevent="toggleSearch"
@@ -50,11 +75,15 @@
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
+          <template v-if="!searchKeyword" #suffix>
+            <kbd class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
+          </template>
         </el-input>
       </template>
     </TreeToolbar>
 
     <XTree
+      :key="`${displayMode}:${userOrder}`"
       ref="tree"
       :setting="xTreeSetting"
       :show-toolbar="false"
@@ -78,9 +107,14 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
+import PermissionCountMenu from '@/components/Tree/PermissionCountMenu.vue'
+import { permissionCountMixin, initialPermissionCounts } from '@/components/Tree/permissionCounts'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
+import TreeSettingsSubmenu from '@/components/Tree/TreeSettingsSubmenu.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
@@ -94,6 +128,7 @@ import {
 import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.user-tree.settings.'
+const DISPLAY_MODES = Object.freeze(['groups', 'users', 'all'])
 const PERMISSION_SCOPES = Object.freeze(['direct', 'effective'])
 const METRIC_RESOURCE_TYPES = USER_TREE_RESOURCE_TYPES
 
@@ -138,6 +173,14 @@ function responseWithResults(response, results) {
   return Array.isArray(response) ? results : { ...response, results }
 }
 
+function isUngroupedUser(node) {
+  return (
+    node.meta?.type === 'user' &&
+    (node.meta.data?.parent_type === 'ungrouped_users' ||
+      String(node.pId || node.parent_key || '').startsWith('ungrouped_users:'))
+  )
+}
+
 function metricResources(nodes) {
   const seen = new Set()
   const resources = []
@@ -179,22 +222,29 @@ function markSearchChildrenProjections(response) {
 }
 
 /**
- * Reusable organization -> user group -> user tree. A virtual ungrouped-users
- * branch is the organization's first child and loads its users independently.
+ * The organization can show groups, users, or users nested under their groups.
  *
  * The component is endpoint-agnostic. Its data source may implement:
  *
- * - root({ refresh, order, signal })
- * - children({ parent, level, limit, offset, order, signal })
- * - search({ keyword, limit, order, signal })
- * - metrics({ fresh, items, metric, mode, nodes, signal })
+ * - root({ refresh, display, order, signal })
+ * - children({ parent, level, limit, offset, display, order, signal })
+ * - search({ keyword, limit, display, order, signal })
+ * - metrics({ fresh, items, metric, metrics, mode, filters, nodes, signal })
  *
  * Nodes use the neutral XTree shape. User occurrences may have composite UI
  * IDs, while their stable UUID remains in `meta.data.resource_id`.
  */
 export default {
   name: 'UserTree',
-  components: { TreeFolderIcon, TreeSettingsGroup, TreeToolbar, XTree },
+  components: {
+    PermissionCountMenu,
+    TreeFolderIcon,
+    TreeSettingsGroup,
+    TreeSettingsSubmenu,
+    TreeToolbar,
+    XTree
+  },
+  mixins: [permissionCountMixin],
   props: {
     dataSource: {
       type: Object,
@@ -218,10 +268,16 @@ export default {
     'url-change'
   ],
   setup({ setting }) {
-    return useTreeSearchVisibility(setting)
+    return { innerTree: useTemplateRef('tree'), ...useTreeSearchVisibility(setting) }
   },
   data() {
     const cached = readCachedSettings(this.setting)
+    // Keep the previous two-number layout for saved combinations. A lone
+    // effective count becomes the user's total, including group grants.
+    const saved = cached.permissionCounts
+    if (Array.isArray(saved) && saved.includes('effective')) {
+      cached.permissionCounts = saved.length === 1 ? ['total'] : ['direct', 'total']
+    }
     const configuredScope = PERMISSION_SCOPES.includes(this.setting.defaultPermissionScope)
       ? this.setting.defaultPermissionScope
       : 'effective'
@@ -233,7 +289,12 @@ export default {
       : 'name'
     const userOrder = isUserTreeOrder(cached.userOrder) ? cached.userOrder : configuredOrder
     return {
+      displayMode:
+        this.setting.showDisplayContent !== false && DISPLAY_MODES.includes(cached.displayMode)
+          ? cached.displayMode
+          : 'all',
       permissionScope,
+      ...initialPermissionCounts(this.setting, cached),
       showRuleCounts: cached.showRuleCounts !== false,
       searchFocusFrame: null,
       searchKeyword: '',
@@ -242,9 +303,13 @@ export default {
     }
   },
   computed: {
+    structureLoading() {
+      return this.$refs.tree?.structureLoading
+    },
     treeSetting() {
       return createXTreeSetting({
         showCollapse: true,
+        showDisplayContent: true,
         showPermissionScope: true,
         showRefresh: true,
         showSearch: true,
@@ -253,7 +318,6 @@ export default {
         height: '100%',
         minHeight: '360px',
         childrenLimit: 100,
-        searchLimit: 1000,
         ...this.setting,
         loadMode: this.setting.loadMode || X_TREE_LOAD_MODES.LAZY
       })
@@ -262,7 +326,15 @@ export default {
       return this.dataSource || this.treeSetting.dataSource || {}
     },
     effectiveMetricMode() {
+      if (this.permissionColumns) return this.permissionColumns[0].key
       return this.permissionScope === 'direct' ? 'permission_direct' : 'permission_effective'
+    },
+    summaryPermissionColumns() {
+      return this.treeSetting.permissionCountOptions?.filter(({ value }) => value === 'total')
+    },
+    ungroupedUserColumns() {
+      // Without a group, direct and total are identical. Keep the first selected scope.
+      return this.permissionColumns?.slice(0, 1)
     },
     permissionScopeOptions() {
       return [
@@ -280,15 +352,36 @@ export default {
         }
       ]
     },
+    displayOptions() {
+      return [
+        { icon: 'nav-user-group', label: this.$t('TreeMenu.GroupsOnly'), value: 'groups' },
+        { icon: 'nav-user', label: this.$t('TreeMenu.UsersOnly'), value: 'users' },
+        { icon: 'nav-grid', label: this.$t('TreeMenu.GroupsAndUsers'), value: 'all' }
+      ]
+    },
+    searchPlaceholder() {
+      if (this.displayMode === 'groups') return this.$t('TreeMenu.SearchGroups')
+      if (this.displayMode === 'users') return this.$t('TreeMenu.SearchUsers')
+      return this.$t('UserTreeSearchPlaceholder')
+    },
+    visibleSearchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      const fields = []
+      if (this.displayMode !== 'users') fields.push(this.$t('UserGroup'))
+      if (this.displayMode !== 'groups') {
+        fields.push(this.$t('TreeMenu.UserName'), this.$t('Username'))
+      }
+      return searchFieldHint(fields)
+    },
     userOrderOptions() {
       return USER_TREE_ORDER_VALUES.map((value) => ({
         icon: value === 'username' ? 'nav-user-login' : 'nav-user',
-        label: this.$t(value === 'username' ? 'Username' : 'Name'),
+        label: this.$t(value === 'username' ? 'Username' : 'TreeMenu.UserName'),
         value
       }))
     },
     hasToolsMenu() {
-      return this.treeSetting.showPermissionScope || this.treeSetting.showUserOrder
+      return this.treeSetting.showPermissionScope || this.treeSetting.showDisplayContent
     },
     hasHeaderActions() {
       return this.treeSetting.showSearch || this.hasToolsMenu
@@ -307,10 +400,17 @@ export default {
     },
     xTreeSetting() {
       const normalizedInitialData = Array.isArray(this.treeSetting.initialData)
-        ? responseResults(normalizeUserTreeResponse(this.treeSetting.initialData))
+        ? responseResults(this.normalizeTreeResponse(this.treeSetting.initialData))
         : null
       return {
         ...this.treeSetting,
+        listTreeScope: this.listTreeScope,
+        amountColumns: this.permissionColumns,
+        getAmountColumns: this.permissionColumns ? this.getPermissionColumns : undefined,
+        activeAmountKey: `permission_${this.currentPermissionScope}`,
+        listTreeDisplay: this.displayMode,
+        listTreeOrder: this.userOrder,
+        normalizeListTree: this.normalizeTreeResponse,
         amountPredicate: this.shouldHandleAmount,
         amountTypes: METRIC_RESOURCE_TYPES,
         amountsEnabled: this.showRuleCounts,
@@ -375,15 +475,19 @@ export default {
     window.cancelAnimationFrame(this.searchFocusFrame)
   },
   methods: {
+    normalizeTreeResponse(response) {
+      return normalizeUserTreeResponse(response, this.displayMode)
+    },
     async loadRoot(payload) {
       if (typeof this.provider.root !== 'function') {
         return []
       }
       const response = await this.provider.root({
         ...payload,
+        display: this.displayMode,
         order: this.userOrder
       })
-      return normalizeUserTreeResponse(response)
+      return this.normalizeTreeResponse(response)
     },
     async loadChildren({ level, next, parent, signal }) {
       if (typeof this.provider.children !== 'function') {
@@ -392,6 +496,7 @@ export default {
       const resource = toUserTreeResource(parent)
       const offset = next?.phase === 'users' ? Math.max(0, Number(next.offset) || 0) : 0
       const response = await this.provider.children({
+        display: this.displayMode,
         level,
         limit: this.treeSetting.childrenLimit,
         offset,
@@ -399,7 +504,7 @@ export default {
         parent: resource,
         signal
       })
-      const normalized = normalizeUserTreeResponse(response)
+      const normalized = this.normalizeTreeResponse(response)
       if (Array.isArray(normalized)) {
         return normalized
       }
@@ -424,16 +529,24 @@ export default {
       if (typeof this.provider.search !== 'function') {
         return []
       }
-      const boundedLimit = Math.min(Math.max(1, Number(limit) || 1000), 1000)
       const response = await this.provider.search({
+        display: this.displayMode,
         keyword,
-        limit: boundedLimit,
+        limit,
         order: this.userOrder,
         signal
       })
-      return markSearchChildrenProjections(normalizeUserTreeResponse(response))
+      return markSearchChildrenProjections(this.normalizeTreeResponse(response))
     },
-    async loadMetrics(nodeIds, { fresh, nodes, signal }) {
+    getPermissionColumns(node) {
+      if (isUngroupedUser(node)) return this.ungroupedUserColumns
+      // Neither the organization nor the ungrouped bucket is a grant target.
+      const type = node.meta?.type
+      return type === 'organization' || type === 'ungrouped_users'
+        ? this.summaryPermissionColumns
+        : this.permissionColumns
+    },
+    async loadMetrics(nodeIds, { fresh, nodes, signal, filters }) {
       if (typeof this.provider.metrics !== 'function') {
         return { results: [] }
       }
@@ -450,8 +563,10 @@ export default {
       )
       const response = await this.provider.metrics({
         fresh,
+        filters,
         items,
         metric: this.effectiveMetricMode,
+        metrics: this.permissionMetricKeys(nodes),
         mode: this.effectiveMetricMode,
         nodeIds,
         nodes: resources,
@@ -472,7 +587,8 @@ export default {
       })
       return responseWithResults(response, results)
     },
-    handleSearchInput() {
+    handleSearchInput(value) {
+      if (!value.trim()) return this.handleSearchEnter()
       this.debouncedSearch()
     },
     handleSearchEnter() {
@@ -507,12 +623,13 @@ export default {
       this.treeSetting.callback?.onSearchStateChange?.(state)
       this.$emit('search-state-change', state)
     },
-    handleSelected(event, data) {
+    handleSelected(event, data, { amountKey } = {}) {
       const resource = toUserTreeResource(data)
+      this.selectPermissionCount(event, data, amountKey)
       const context = {
         metricMode: this.effectiveMetricMode,
-        permissionAll: this.permissionScope === 'direct' ? '0' : '1',
-        permissionScope: this.permissionScope,
+        permissionAll: this.currentPermissionScope === 'direct' ? '0' : '1',
+        permissionScope: this.currentPermissionScope,
         search: this.searchState.active ? { ...this.searchState } : null,
         userOrder: this.userOrder
       }
@@ -521,6 +638,13 @@ export default {
       this.$emit('selected', resource, context)
     },
     setPermissionScope(value) {
+      if (this.permissionColumns) {
+        const scope = value === 'effective' ? 'total' : value
+        if (this.treeSetting.permissionCountOptions.some((option) => option.value === scope)) {
+          this.setPermissionCounts([scope])
+        }
+        return
+      }
       if (!PERMISSION_SCOPES.includes(value) || value === this.permissionScope) {
         return
       }
@@ -540,24 +664,33 @@ export default {
         this.handleSelected(null, current)
       }
     },
-    async setUserOrder(value) {
+    setDisplayMode(value) {
+      if (!DISPLAY_MODES.includes(value) || value === this.displayMode) return
+      this.displayMode = value
+      return this.restartTreeView('display')
+    },
+    setUserOrder(value) {
       if (!isUserTreeOrder(value) || value === this.userOrder) {
         return
       }
       this.userOrder = value
-      this.clearSelection('sort')
-      this.persistSettings()
       this.treeSetting.callback?.onUserOrderChange?.(value)
       this.$emit('sort-change', value)
-      const keyword = this.searchKeyword.trim()
-      await this.$refs.tree?.refresh?.()
-      if (keyword) {
-        await this.searchNow()
-      }
+      return this.restartTreeView('sort')
+    },
+    async restartTreeView(reason) {
+      this.debouncedSearch.cancel()
+      this.persistSettings()
+      this.clearSelection(reason)
+      this.searchState = { active: false, truncated: false }
+      await this.$nextTick()
+      if (this.searchKeyword.trim()) await this.searchNow()
     },
     persistSettings() {
       writeCachedSettings(this.treeSetting, {
+        displayMode: this.displayMode,
         permissionScope: this.permissionScope,
+        ...(this.permissionColumns && { permissionCounts: this.permissionCounts }),
         showRuleCounts: this.showRuleCounts,
         userOrder: this.userOrder
       })
@@ -575,7 +708,8 @@ export default {
       }
       const name = data?.name || data?.meta?.data?.name || ''
       const username = data?.username || data?.meta?.data?.username || ''
-      return name && username && name !== username ? `${name}（${username}）` : name || username
+      if (!name || !username || name === username) return name || username
+      return this.userOrder === 'username' ? `${username} · ${name}` : `${name} · ${username}`
     },
     shouldHandleAmount(data) {
       const resource = toUserTreeResource(data)
@@ -592,15 +726,15 @@ export default {
       if (type === 'ungrouped_users') {
         return this.$t('UserTreeAmountTipUngroupedUsers')
       }
-      const isUngrouped = String(data?.pId || data?.parent_key || '').startsWith('ungrouped_users:')
       return this.$t(
-        this.permissionScope === 'direct' || isUngrouped
+        this.permissionScope === 'direct' || isUngroupedUser(data)
           ? 'UserTreeAmountTipUserDirect'
           : 'UserTreeAmountTipUserEffective'
       )
     },
     async refresh() {
       this.clearSelection('refresh')
+      this.debouncedSearch.cancel()
       this.searchKeyword = ''
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()
@@ -654,6 +788,8 @@ export default {
         this.setPermissionScope('direct')
       } else if (mode === 'permission_effective') {
         this.setPermissionScope('effective')
+      } else if (mode === 'permission_total') {
+        this.setPermissionScope('total')
       }
     },
     getSelectedNodes() {
@@ -661,12 +797,13 @@ export default {
     },
     clearSelection(reason = 'manual') {
       const previous = this.$refs.tree?.clearSelection?.()
-      if (!previous) {
+      // A search match can still filter the list after its branch has disappeared.
+      if (!previous && reason !== 'display' && reason !== 'sort') {
         return null
       }
       const context = {
-        permissionAll: this.permissionScope === 'direct' ? '0' : '1',
-        permissionScope: this.permissionScope,
+        permissionAll: this.currentPermissionScope === 'direct' ? '0' : '1',
+        permissionScope: this.currentPermissionScope,
         reason,
         userOrder: this.userOrder
       }
@@ -683,9 +820,10 @@ export default {
     getTreeSnapshot() {
       return {
         ...this.$refs.tree?.getTreeSnapshot?.(),
+        displayMode: this.displayMode,
         effectiveMetricMode: this.effectiveMetricMode,
         metricMode: this.effectiveMetricMode,
-        permissionScope: this.permissionScope,
+        permissionScope: this.currentPermissionScope,
         search: { ...this.searchState },
         userOrder: this.userOrder
       }

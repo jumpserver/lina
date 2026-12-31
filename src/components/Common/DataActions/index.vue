@@ -3,18 +3,26 @@
     <template v-for="action in iActions" :key="action.name">
       <el-dropdown
         v-if="action.dropdown"
-        v-show="action.dropdown.length > 0"
+        :ref="(dropdown) => (action.menuInstance = dropdown)"
+        v-button-tooltip="action.tip || (!action.title && action.ariaLabel)"
+        v-show="
+          action.dropdown.length > 0 || (action.split && typeof action.callback === 'function')
+        "
         :class="[action.name, action.class, { grouped: action.grouped }]"
         :popper-class="action.popperClass"
+        :popper-options="action.popperOptions"
+        :show-arrow="action.showArrow"
         :show-timeout="action.showTimeout ?? 150"
         :size="action.size"
         :split-button="!!action.split"
         :type="action.type"
         :trigger="action.trigger || 'click'"
         class="action-item"
+        max-height="60vh"
         :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
+        @visible-change="(visible) => visible && action.onDropdownOpen?.()"
       >
         <span
           v-if="action.split"
@@ -28,10 +36,12 @@
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
+          :ref="(button) => (action.triggerElement = button?.$el)"
           :aria-label="action.ariaLabel"
-          :class="action.name"
+          :class="[action.name, action.buttonClass]"
           :size="size"
           class="more-action"
+          @keydown.esc="closeMenuOnEscape($event, action.menuInstance)"
         >
           <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
           <span v-if="action.title" class="action-label">
@@ -40,7 +50,10 @@
         </el-button>
 
         <template #dropdown>
-          <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+          <el-dropdown-menu>
+            <el-dropdown-item v-if="action.split && !action.dropdown.length" disabled>
+              {{ action.dropdownEmptyText || $t('Empty') }}
+            </el-dropdown-item>
             <li
               v-if="action.dropdownTitle"
               role="presentation"
@@ -53,108 +66,88 @@
                 {{ option.group }}
               </div>
               <el-dropdown-item
-                v-bind="{ ...option, icon: '', iconSrc: undefined, checked: undefined }"
+                v-bind="{
+                  ...option,
+                  title: undefined,
+                  icon: '',
+                  iconSrc: undefined,
+                  checked: undefined
+                }"
                 :command="[option, action]"
-                :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
-                @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
-                <el-tooltip
-                  :content="option.showOverflowTooltip ? option.title : option.tip"
-                  :disabled="
-                    option.showHelp ||
-                    ($hideButtonTooltips && !option.showOverflowTooltip) ||
-                    (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
-                  "
-                  :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
-                  :show-after="500"
-                  :placement="option.showOverflowTooltip ? 'right' : 'top'"
-                  :fallback-placements="
-                    option.showOverflowTooltip ? ['left', 'top', 'bottom'] : undefined
-                  "
+                <div
+                  v-button-tooltip="!option.showHelp && !option.showOverflowTooltip && option.tip"
+                  class="dropdown-item__content"
                 >
-                  <div class="dropdown-item__content">
-                    <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
-                      <img
-                        v-if="option.iconSrc"
-                        :src="option.iconSrc"
-                        alt=""
-                        class="dropdown-item__icon"
-                      />
-                      <Icon v-else-if="option.icon" :icon="option.icon" />
-                    </span>
-                    <span class="dropdown-item__label">{{ option.title }}</span>
-                    <span v-if="option.suffix" class="dropdown-item__suffix">{{
-                      option.suffix
-                    }}</span>
-                    <svg-icon
-                      v-if="typeof option.checked === 'boolean'"
-                      class="dropdown-item__check"
-                      :class="{ 'is-checked': option.checked }"
-                      icon-class="tree-check"
+                  <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
+                    <PlatformIcon
+                      v-if="option.iconSrc"
+                      :src="option.iconSrc"
+                      class="dropdown-item__icon"
                     />
-                    <el-tooltip
-                      v-if="option.showHelp && option.tip"
-                      :content="option.tip"
-                      :show-after="300"
-                      placement="right"
-                    >
-                      <span class="dropdown-item__help" @click.stop>
-                        <Icon icon="fa-question-circle-o" />
-                      </span>
-                    </el-tooltip>
-                  </div>
-                </el-tooltip>
+                    <Icon v-else-if="option.icon" :icon="option.icon" />
+                  </span>
+                  <span
+                    v-button-tooltip.overflow="
+                      !option.showHelp && option.showOverflowTooltip && option.title
+                    "
+                    class="dropdown-item__label"
+                    >{{ option.title }}</span
+                  >
+                  <span v-if="option.suffix" class="dropdown-item__suffix">{{
+                    option.suffix
+                  }}</span>
+                  <svg-icon
+                    v-if="typeof option.checked === 'boolean'"
+                    class="dropdown-item__check"
+                    :class="{ 'is-checked': option.checked }"
+                    icon-class="tree-check"
+                  />
+                  <span
+                    v-if="option.showHelp && option.tip"
+                    v-button-tooltip="option.tip"
+                    class="dropdown-item__help"
+                    @click.stop
+                  >
+                    <Icon icon="fa-question-circle-o" />
+                  </span>
+                </div>
               </el-dropdown-item>
             </template>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
 
-      <el-tooltip
+      <el-button
         v-else-if="action.iconOnly && action.icon"
-        :disabled="$hideButtonTooltips"
-        :content="action.tip || action.title"
-        :trigger="['hover', 'focus']"
-        :trigger-keys="[]"
-        :show-after="300"
-        placement="top"
+        v-button-tooltip="action.tip || action.title"
+        v-bind="cleanButtonAction(action)"
+        :aria-label="action.ariaLabel || action.title || action.tip"
+        :class="[action.name, action.buttonClass]"
+        :size="size"
+        class="action-item is-icon-only"
+        @click="handleClick(action, $event)"
       >
-        <el-button
-          v-bind="cleanButtonAction(action)"
-          :aria-label="action.ariaLabel || action.title || action.tip"
-          :class="action.name"
-          :size="size"
-          class="action-item is-icon-only"
-          @click="handleClick(action, $event)"
-        >
-          <Icon :icon="action.icon" class="pre-icon" />
-        </el-button>
-      </el-tooltip>
+        <Icon :icon="action.icon" class="pre-icon" />
+      </el-button>
 
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
         :aria-label="action.ariaLabel || action.title || action.tip"
+        v-button-tooltip="action.tip"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"
         @click="handleClick(action, $event)"
       >
-        <component
-          :is="tableTooltip || 'el-tooltip'"
-          :content="action.tip"
-          :disabled="$hideButtonTooltips || !action.tip"
-          :show-after="500"
-          :placement="tableTooltip ? 'bottom-end' : 'top'"
-        >
-          <div class="action-content">
-            <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-            <span v-if="action.title" class="action-label">
-              {{ action.title }}
-            </span>
-          </div>
-        </component>
+        <div class="action-content">
+          <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
+          <span v-if="action.title" class="action-label">
+            {{ action.title }}
+          </span>
+        </div>
       </el-button>
     </template>
   </div>
@@ -163,13 +156,15 @@
 <script>
 import { toSentenceCase } from '@/utils/common/index'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import { useCopyFeedback } from '@/components/Common/CopyButton/useCopyFeedback'
+import { closeMenuOnEscape } from '@/components/Table/actionMenu'
 
 export default {
   name: 'DataActions',
-  inject: { tableTooltip: { default: null } },
   components: {
     Icon
   },
+  setup: useCopyFeedback,
   props: {
     grouped: {
       type: Boolean,
@@ -188,19 +183,13 @@ export default {
       default: () => []
     }
   },
-  data() {
-    return { overflowLabel: null }
-  },
   computed: {
     iActions() {
       return this.cleanActions(this.actions)
     }
   },
   methods: {
-    checkLabelOverflow(event, option) {
-      const label = event.currentTarget.querySelector('.dropdown-item__label')
-      this.overflowLabel = label && label.scrollWidth > label.clientWidth ? option.name : null
-    },
+    closeMenuOnEscape,
     actionsHasIcon(actions) {
       return actions.some((action) => action.icon || action.iconSrc)
     },
@@ -227,7 +216,8 @@ export default {
       if (!callback) {
         callback = defaultCallback
       }
-      return callback(option)
+      const invoke = () => callback(option, dropdown.triggerElement)
+      return option.isCopy ? this.runCopy(invoke) : invoke()
     },
     toSentenceCase(s) {
       return toSentenceCase(s)
@@ -240,7 +230,9 @@ export default {
         event.currentTarget?.blur?.()
       }
       if (action && action.callback) {
-        action.callback(action)
+        const invoke = () => action.callback(action, event?.currentTarget)
+        if (action.isCopy) this.runCopy(invoke)
+        else invoke()
       } else {
         this.$log.debug('No callback found')
       }
@@ -296,7 +288,12 @@ export default {
 
         if (action.dropdown) {
           action.popperClass = [action.popperClass, 'action-dropdown'].filter(Boolean).join(' ')
-          action.dropdown = this.cleanActions(action.dropdown)
+          const options = this.cleanActions(action.dropdown)
+          action.dropdown = action.prepareDropdown ? action.prepareDropdown(options) : options
+        }
+        if (this.copied && (action.isCopy || action.dropdown?.some((item) => item.isCopy))) {
+          action.icon = 'tree-check'
+          if (action.isCopy) action.title = this.$t('CopySuccess')
         }
         cleanedActions.push(action)
       }
@@ -307,10 +304,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-:global(.dropdown-label-tooltip) {
-  max-width: min(380px, calc(100vw - 32px));
-  overflow-wrap: anywhere;
-}
+@use '@/styles/mixin';
 
 .dropdown-item__icon {
   width: 100%;
@@ -354,7 +348,7 @@ export default {
       line-height: 1;
     }
 
-    > span > .el-tooltip__trigger {
+    > span > .action-content {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -437,14 +431,6 @@ export default {
     padding-right: var(--data-actions-padding-x, 16px);
   }
 
-  html.dark & {
-    :deep(.el-button--primary:not(.is-plain, .is-link, .is-text, .is-dashed)) {
-      &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active) {
-        background-color: var(--el-color-primary-light-3) !important;
-      }
-    }
-  }
-
   // Element Plus omits the type class for ordinary buttons.
   :deep(
     .el-button:not(
@@ -457,23 +443,7 @@ export default {
       .is-text
     )
   ) {
-    --el-button-hover-text-color: var(--el-text-color-regular);
-    --el-button-hover-bg-color: var(--el-fill-color-darker);
-    --el-button-hover-border-color: var(--el-border-color);
-    --el-button-active-text-color: var(--el-button-hover-text-color);
-    --el-button-active-bg-color: var(--el-button-hover-bg-color);
-    --el-button-active-border-color: var(--el-button-hover-border-color);
-
-    &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
-      color: var(--el-button-hover-text-color);
-      background-color: var(--el-button-hover-bg-color);
-      border-color: var(--el-button-hover-border-color);
-
-      .el-icon,
-      .pre-icon {
-        color: inherit;
-      }
-    }
+    @include mixin.table-action-button;
   }
 
   :deep(.action-item.el-button.el-button--primary.is-plain),
@@ -527,14 +497,14 @@ export default {
   }
 }
 
-// 下拉分组标题（如「数据库类型」）：与下拉项同样 0 20px 的左右内边距，分组上方加分隔线，
+// 下拉分组标题（如「数据库类型」）与下拉项的文字对齐，分组上方加分隔线，
 // 文字垂直居中、次要色，区别于可点击项。
 :global(.action-dropdown.el-dropdown__popper .dropdown-menu-title) {
   display: flex;
   align-items: center;
   height: 30px;
   margin-top: 6px;
-  padding: 0 20px;
+  padding: 0 calc(20px - var(--dropdown-inset));
   font-size: 12px;
   color: var(--color-text-secondary, #909399);
   border-top: 1px solid var(--el-border-color-lighter, #e4e7ed);

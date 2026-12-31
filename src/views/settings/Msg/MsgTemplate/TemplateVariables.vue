@@ -26,14 +26,13 @@
           <span v-else class="settings-list__description">{{ formatExample(value) }}</span>
         </template>
         <template #cell-name="{ value: name }">
-          <button
-            type="button"
+          <CopyButton
             class="settings-dialog-link template-variables__copy"
-            :title="$t('ClickCopy')"
-            @click="copyVariable(name)"
+            :label="formatVariable(name)"
+            :value="formatVariable(name)"
           >
             {{ formatVariable(name) }}
-          </button>
+          </CopyButton>
         </template>
       </SettingsList>
     </div>
@@ -42,7 +41,6 @@
 
 <script>
 import { SettingsList } from '@/components/Settings'
-import { copy } from '@/utils/common/index'
 
 export default {
   name: 'TemplateVariables',
@@ -76,9 +74,6 @@ export default {
     },
     formatVariable(name) {
       return '{{ ' + name + ' }}'
-    },
-    copyVariable(name) {
-      copy(this.formatVariable(name))
     }
   }
 }
@@ -123,6 +118,10 @@ export default {
 .template-variables__list :deep(.settings-list__row:last-child),
 .template-variables__list :deep(.settings-list__row:last-child > td) {
   border-bottom: 0;
+}
+.template-variables__copy {
+  position: static;
+  flex-direction: row-reverse;
 }
 .template-variables__copy::after {
   position: absolute;

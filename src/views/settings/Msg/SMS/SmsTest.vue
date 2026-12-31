@@ -136,8 +136,6 @@ export default {
 }
 .sms-test > .phone-input {
   width: min(var(--settings-control-width), 100%);
-  min-width: 0;
-  border-radius: var(--list-corner-radius, 4px);
 }
 .sms-test > .el-button {
   margin: 0;

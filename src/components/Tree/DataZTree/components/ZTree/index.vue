@@ -47,18 +47,16 @@
         />
       </template>
     </TreeToolbar>
-    <div
-      v-loading="loading"
-      :class="{ 'is-scrolled': treeScrolled }"
-      class="z-tree__body compact-loading"
-    >
+    <div :aria-busy="loading" :class="{ 'is-scrolled': treeScrolled }" class="z-tree__body">
       <ul
         v-bind="labelScroll"
         :id="iZTreeID"
         ref="tree"
+        :inert="loading || undefined"
         class="ztree"
         @scroll.passive="treeScrolled = $event.target.scrollTop > 0"
       />
+      <span v-if="loading" class="tree-loading" role="status" :aria-label="$t('Loading')" />
     </div>
     <Teleport v-if="treeSetting.showMenu" to="body">
       <div :id="iRMenuID" ref="menu" class="rMenu">
@@ -373,21 +371,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
 @use '../../../XTree/toolbar' as treeToolbar;
 
 .z-tree__title {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 6px;
-  padding-left: 6px;
-  color: var(--tree-text-color);
-  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
+  @include treeToolbar.title;
 
   .el-icon {
-    flex: none;
-    color: var(--el-color-primary);
-    font-size: 15px;
+    @include treeToolbar.title-icon;
   }
 
   > span {
@@ -476,30 +467,34 @@ export default {
         font: inherit;
       }
 
-      &:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner) {
+      &:is(.curSelectedNode, .curSelectedNode_Edit) {
+        color: var(--el-color-primary) !important;
+      }
+
+      &.tmpTargetNode_inner {
         color: var(--tree-active-color) !important;
       }
     }
 
     &:has(> :is(a, span):hover)::before,
-    &:focus-visible::before,
+    &:focus-visible:not([data-shortcut-focus])::before,
     &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
       content: '';
       position: absolute;
       inset-inline: 6px;
       align-self: start;
       z-index: -1;
-      height: var(--tree-row-height, 28px);
+      height: calc(var(--tree-row-height, 28px) - 1px);
       border-radius: var(--list-corner-radius, 4px);
       background: var(--tree-hover-bg);
       pointer-events: none;
     }
 
-    &:focus-visible::before {
+    &:focus-visible:not([data-shortcut-focus])::before {
       box-shadow: inset 0 0 0 2px var(--el-color-primary);
     }
 
-    &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
+    &:has(> a.tmpTargetNode_inner)::before {
       background: var(--tree-active-bg);
     }
 
@@ -577,32 +572,27 @@ export default {
         }
 
         &:hover::before {
-          border-color: var(--el-color-primary);
+          border-color: var(--solid-primary-bg);
         }
 
         &:is([class*='checkbox_true'], [class*='_part'])::before {
-          border-color: var(--el-color-primary);
-          background: var(--el-color-primary);
+          border-color: var(--solid-primary-bg);
+          background: var(--solid-primary-bg);
         }
 
-        &[class*='checkbox_true']::after {
-          content: '';
-          position: absolute;
-          width: 4px;
-          height: 8px;
-          border: solid var(--el-color-white);
-          border-width: 0 1.5px 1.5px 0;
-          transform: translateY(-1px) rotate(45deg);
+        &[class*='checkbox_true']:not([class*='_part'])::after {
+          @include mixin.checkbox-mark;
+          // The border is drawn on ::before instead of the wrapper.
+          inset: 1px;
         }
 
         &[class*='_part']::after {
           content: '';
           position: absolute;
-          width: 8px;
+          width: 7px;
           height: 2px;
-          border: 0;
+          border-radius: 1px;
           background: var(--el-color-white);
-          transform: none;
         }
 
         &[class*='_disable'] {

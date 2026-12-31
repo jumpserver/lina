@@ -26,7 +26,8 @@ export default {
         columnsMeta: {
           secret: {
             label: this.$t('TempToken'),
-            formatter: SecretViewerFormatter
+            formatter: SecretViewerFormatter,
+            formatterArgs: { showActionsOnHover: false }
           },
           expire: {
             label: this.$t('Expired') + '( s )'
@@ -43,7 +44,7 @@ export default {
                   title: this.$t('Expire'),
                   can: ({ row }) =>
                     row['is_valid'] && this.$hasPerm('authentication.change_temptoken'),
-                  type: 'info',
+                  type: 'danger',
                   callback: function ({ row }) {
                     this.$axios
                       .patch(`${ajaxUrl}${row.id}/expire/`)
@@ -62,7 +63,6 @@ export default {
         }
       },
       headerActions: {
-        hasSearch: false,
         hasRightActions: true,
         hasRefresh: true,
         hasExport: false,

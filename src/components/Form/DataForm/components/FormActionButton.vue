@@ -1,16 +1,22 @@
 <template>
-  <el-tooltip
+  <span
     v-if="reason"
-    :content="reason"
-    placement="top"
-    :show-after="250"
-    :popper-style="hintStyle"
+    v-button-tooltip="reason"
+    class="form-action-hint"
+    tabindex="0"
+    :aria-label="reason"
   >
-    <span class="form-action-hint" tabindex="0" :aria-label="reason">
-      <el-button v-bind="$attrs" disabled :title="undefined"><slot /></el-button>
-    </span>
-  </el-tooltip>
-  <el-button v-else v-bind="$attrs"><slot /></el-button>
+    <el-button v-bind="$attrs" disabled :title="undefined"><slot /></el-button>
+  </span>
+  <el-button
+    v-else
+    v-bind="$attrs"
+    v-button-tooltip="$attrs.title"
+    :title="undefined"
+    :data-action-hint="$attrs.title"
+  >
+    <slot />
+  </el-button>
 </template>
 
 <script>
@@ -23,9 +29,6 @@ export default {
   computed: {
     reason() {
       return typeof this.disabledReason === 'function' ? this.disabledReason() : this.disabledReason
-    },
-    hintStyle() {
-      return { maxWidth: 'min(320px, calc(100vw - 32px))', borderRadius: '6px' }
     }
   }
 }

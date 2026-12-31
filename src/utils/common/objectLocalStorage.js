@@ -42,8 +42,10 @@ export class ObjectLocalStorage {
     const stored = JSON.stringify(obj)
     try {
       window.localStorage.setItem(this.key, stored)
+      return true
     } catch {
-      // History and table preferences are optional when storage is full or unavailable.
+      // Optional preferences can ignore this. Explicit saves need to report a failed write.
+      return false
     }
   }
 }

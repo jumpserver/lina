@@ -117,6 +117,7 @@ test('execution status distinguishes waiting and running from failed results', (
 test('timed out hosts have an unknown outcome and are not failed-only retry targets', () => {
   const row = { is_finished: true, is_success: false, status: 'timeout' }
   assert.equal(executionStatus((key) => key, row).text, 'Timeout')
+  assert.equal(executionStatus((key) => key, { ...row, status: { value: 'timeout' } }).text, 'Timeout')
   assert.equal(failedHostCount({ timeout: 2, failed: 1 }), 1)
   assert.equal(
     executionHostsUrl('e1', 'timeout'),

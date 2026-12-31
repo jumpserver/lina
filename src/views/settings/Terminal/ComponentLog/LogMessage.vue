@@ -13,22 +13,12 @@
       </template>
       <template v-else>{{ text }}</template>
     </span>
-    <button
-      v-if="!compact"
-      type="button"
-      class="log-message__copy"
-      :aria-label="$t('Copy')"
-      :title="$t('Copy')"
-      @click="copy(text)"
-    >
-      <el-icon><CopyDocument /></el-icon>
-    </button>
+    <CopyButton v-if="!compact" cell class="log-message__copy" :value="text" />
   </div>
 </template>
 
 <script>
 import { escapeRegExp } from 'lodash-es'
-import { copy } from '@/utils/common/index'
 
 export default {
   name: 'LogMessage',
@@ -51,8 +41,7 @@ export default {
       if (level === 'ERROR' || level === 'FATAL') return 'is-error'
       return ''
     }
-  },
-  methods: { copy }
+  }
 }
 </script>
 
@@ -60,13 +49,13 @@ export default {
 .log-message {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 4px;
   min-width: 0;
 }
 
 .log-message__text {
   min-width: 0;
+  margin-inline-end: auto;
   font:
     13px/20px ui-monospace,
     SFMono-Regular,
@@ -106,27 +95,8 @@ export default {
   color: inherit;
 }
 
-.log-message__copy {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: var(--el-text-color-secondary);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--el-fill-color);
-    color: var(--el-text-color-primary);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .log-message:not(:hover) .log-message__copy:not(:focus-visible) {
+  .log-message:not(:hover) .log-message__copy:not(:focus-visible):not(.is-copied) {
     opacity: 0;
   }
 }

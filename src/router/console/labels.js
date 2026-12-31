@@ -11,7 +11,7 @@ export default [
       name: 'LabelList'
     },
     meta: {
-      title: i18n.t('Tags'),
+      title: i18n.t('Labels'),
       icon: 'nav-tag',
       app: 'labels'
     },

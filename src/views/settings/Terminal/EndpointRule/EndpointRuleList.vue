@@ -1,10 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      <template #default>
-        <div v-sanitize="helpMessage" />
-      </template>
-    </el-alert>
     <ListTable
       ref="ListTable"
       :header-actions="headerActions"
@@ -26,7 +21,6 @@ export default {
   data() {
     return {
       createDrawer: () => import('./EndpointRuleCreateUpdate.vue'),
-      helpMessage: this.$t('EndpointRuleListHelpMessage'),
       tableConfig: {
         url: '/api/v1/terminal/endpoint-rules/',
         columnsShow: {
