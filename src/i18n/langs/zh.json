@@ -5882,12 +5882,19 @@
     "ActionFailed": "处理失败"
   },
   "ListSearchTips": {
-    "Keyword": "选择属性设置匹配条件，或输入关键字后按回车进行模糊搜索",
-    "Field": "选择要搜索的属性",
-    "Fuzzy": "输入关键字后按回车进行模糊搜索",
-    "More": "输入空格可追加条件",
-    "Literal": "用单引号或双引号括住文本可按原文搜索",
-    "Help": "同时，{more}，{literal}"
+    "Fuzzy": "直接输入关键字，按回车进行模糊搜索",
+    "More": "输入空格后选择逻辑运算符",
+    "Literal": "用单引号或双引号括住文本，如 \"A AND B\"",
+    "FilterByField": "按属性筛选",
+    "Exclude": "输入 - 后选择要排除的属性",
+    "KeywordSearch": "模糊搜索",
+    "PressEnter": "输入关键字后按回车",
+    "ContainsExample": "{field}:研发 也能找到研发部",
+    "EqualsExample": "{field}=研发 只匹配研发",
+    "AddCondition": "追加条件",
+    "MatchAll": "同时满足所有条件",
+    "MatchAny": "满足任一条件即可",
+    "LiteralSearch": "原文搜索"
   },
   "SearchOperatorExcludeEquals": "排除等于",
   "SearchOperatorExcludeContains": "排除包含",

@@ -5882,12 +5882,19 @@
     "ActionFailed": "Acción fallida"
   },
   "ListSearchTips": {
-    "Keyword": "Elige un campo para definir una condición o escribe una palabra clave y pulsa Intro para buscar por aproximación",
-    "Field": "Elige un campo",
     "Fuzzy": "Escribe una palabra clave y pulsa Intro para buscar por aproximación",
-    "More": "Escribe un espacio para añadir otra condición",
-    "Literal": "Usa comillas simples o dobles para buscar el texto literalmente",
-    "Help": "{more}. {literal}"
+    "More": "Escribe un espacio y elige un operador",
+    "Literal": "Usa comillas simples o dobles, como \"A AND B\"",
+    "FilterByField": "Filtrar por campo",
+    "Exclude": "Escribe - y elige el campo que quieres excluir",
+    "KeywordSearch": "Búsqueda aproximada",
+    "PressEnter": "Escribe una palabra clave y pulsa Intro",
+    "ContainsExample": "{field}:red también encuentra redes",
+    "EqualsExample": "{field}=red solo encuentra red",
+    "AddCondition": "Añadir condición",
+    "MatchAll": "Cumplir todas las condiciones",
+    "MatchAny": "Cumplir al menos una condición",
+    "LiteralSearch": "Texto literal"
   },
   "SearchOperatorExcludeEquals": "No es igual a",
   "SearchOperatorExcludeContains": "No contiene",

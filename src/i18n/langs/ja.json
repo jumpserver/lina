@@ -5888,12 +5888,19 @@
     "ActionFailed": "処理失敗"
   },
   "ListSearchTips": {
-    "Keyword": "項目を選択して条件を設定するか、キーワードを入力して Enter キーを押すとあいまい検索ができます",
-    "Field": "検索する項目を選択",
     "Fuzzy": "キーワードを入力して Enter キーを押すとあいまい検索ができます",
-    "More": "スペースで条件を追加できます",
-    "Literal": "入力した文字列をそのまま検索するには、シングルクォートかダブルクォートで囲みます",
-    "Help": "{more}。{literal}"
+    "More": "スペースを入力して論理演算子を選択",
+    "Literal": "一重または二重引用符で囲む（例 \"A AND B\"）",
+    "FilterByField": "項目で絞り込み",
+    "Exclude": "- を入力して除外する項目を選択",
+    "KeywordSearch": "あいまい検索",
+    "PressEnter": "キーワードを入力して Enter キーを押す",
+    "ContainsExample": "{field}:開発 は開発部にも一致",
+    "EqualsExample": "{field}=開発 は開発のみに一致",
+    "AddCondition": "条件を追加",
+    "MatchAll": "すべての条件に一致",
+    "MatchAny": "いずれかの条件に一致",
+    "LiteralSearch": "文字列検索"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

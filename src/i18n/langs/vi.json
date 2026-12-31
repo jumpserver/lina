@@ -5884,12 +5884,19 @@
     "ActionFailed": "Xử lý thất bại"
   },
   "ListSearchTips": {
-    "Keyword": "Chọn trường để đặt điều kiện hoặc nhập từ khóa rồi nhấn Enter để tìm gần đúng",
-    "Field": "Chọn trường cần tìm",
     "Fuzzy": "Nhập từ khóa rồi nhấn Enter để tìm gần đúng",
-    "More": "Nhập dấu cách để thêm điều kiện",
-    "Literal": "Đặt văn bản trong dấu nháy đơn hoặc nháy kép để tìm nguyên văn",
-    "Help": "{more}. {literal}"
+    "More": "Nhập dấu cách rồi chọn toán tử",
+    "Literal": "Dùng dấu nháy đơn hoặc nháy kép, như \"A AND B\"",
+    "FilterByField": "Lọc theo trường",
+    "Exclude": "Nhập - rồi chọn trường cần loại trừ",
+    "KeywordSearch": "Tìm gần đúng",
+    "PressEnter": "Nhập từ khóa rồi nhấn Enter",
+    "ContainsExample": "{field}:dev cũng tìm thấy devops",
+    "EqualsExample": "{field}=dev chỉ tìm thấy dev",
+    "AddCondition": "Thêm điều kiện",
+    "MatchAll": "Khớp tất cả điều kiện",
+    "MatchAny": "Khớp ít nhất một điều kiện",
+    "LiteralSearch": "Tìm nguyên văn"
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",

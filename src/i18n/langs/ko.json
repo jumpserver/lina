@@ -5884,12 +5884,19 @@
     "ActionFailed": "처리 실패"
   },
   "ListSearchTips": {
-    "Keyword": "필드를 선택해 조건을 설정하거나 키워드를 입력한 후 Enter 키를 눌러 유사 검색을 하세요",
-    "Field": "검색할 필드를 선택하세요",
     "Fuzzy": "키워드를 입력한 후 Enter 키를 눌러 유사 검색을 하세요",
-    "More": "공백을 입력하면 조건을 추가할 수 있습니다",
-    "Literal": "입력한 내용을 그대로 검색하려면 작은따옴표나 큰따옴표로 묶으세요",
-    "Help": "{more}. {literal}"
+    "More": "공백을 입력한 후 논리 연산자를 선택하세요",
+    "Literal": "\"A AND B\"처럼 작은따옴표나 큰따옴표로 묶으세요",
+    "FilterByField": "필드별 필터링",
+    "Exclude": "-를 입력한 후 제외할 필드를 선택하세요",
+    "KeywordSearch": "유사 검색",
+    "PressEnter": "키워드를 입력한 후 Enter 키를 누르세요",
+    "ContainsExample": "{field}:개발 검색 시 개발팀도 포함",
+    "EqualsExample": "{field}=개발 검색 시 개발만 일치",
+    "AddCondition": "조건 추가",
+    "MatchAll": "모든 조건 충족",
+    "MatchAny": "하나 이상의 조건 충족",
+    "LiteralSearch": "원문 검색"
   },
   "SearchOperatorExcludeEquals": "같지 않음",
   "SearchOperatorExcludeContains": "포함하지 않음",

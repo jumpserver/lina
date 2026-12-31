@@ -8432,16 +8432,56 @@ sources:
     vi: e6af365e9b4d5
     zh: e6af365e9b4d5
     zh_hant: e6af365e9b4d5
-  ListSearchTips.Field:
-    es: 1bfeffe4edeecf
-    fr: 1bfeffe4edeecf
-    ja: 1bfeffe4edeecf
-    ko: 1bfeffe4edeecf
-    pt_br: 1bfeffe4edeecf
-    ru: 1bfeffe4edeecf
-    vi: 1bfeffe4edeecf
-    zh: 1b9c69f6ddf322
-    zh_hant: 1b9c69f6ddf322
+  ListSearchTips.AddCondition:
+    es: 176012e322a383
+    fr: 176012e322a383
+    ja: 176012e322a383
+    ko: 176012e322a383
+    pt_br: 176012e322a383
+    ru: 176012e322a383
+    vi: 176012e322a383
+    zh: 176012e322a383
+    zh_hant: 176012e322a383
+  ListSearchTips.ContainsExample:
+    es: 852c1c795cde2
+    fr: 852c1c795cde2
+    ja: 852c1c795cde2
+    ko: 852c1c795cde2
+    pt_br: 852c1c795cde2
+    ru: 852c1c795cde2
+    vi: 852c1c795cde2
+    zh: 852c1c795cde2
+    zh_hant: 852c1c795cde2
+  ListSearchTips.EqualsExample:
+    es: 1406e20831849d
+    fr: 1406e20831849d
+    ja: 1406e20831849d
+    ko: 1406e20831849d
+    pt_br: 1406e20831849d
+    ru: 1406e20831849d
+    vi: 1406e20831849d
+    zh: 1406e20831849d
+    zh_hant: 1406e20831849d
+  ListSearchTips.Exclude:
+    es: 5bb072fa2b09
+    fr: 5bb072fa2b09
+    ja: 5bb072fa2b09
+    ko: 5bb072fa2b09
+    pt_br: 5bb072fa2b09
+    ru: 5bb072fa2b09
+    vi: 5bb072fa2b09
+    zh: 5bb072fa2b09
+    zh_hant: 5bb072fa2b09
+  ListSearchTips.FilterByField:
+    es: 19cbd66ddeda5e
+    fr: 19cbd66ddeda5e
+    ja: 19cbd66ddeda5e
+    ko: 19cbd66ddeda5e
+    pt_br: 19cbd66ddeda5e
+    ru: 19cbd66ddeda5e
+    vi: 19cbd66ddeda5e
+    zh: 19cbd66ddeda5e
+    zh_hant: 19cbd66ddeda5e
   ListSearchTips.Fuzzy:
     es: 107654920413a
     fr: 107654920413a
@@ -8450,48 +8490,78 @@ sources:
     pt_br: 107654920413a
     ru: 107654920413a
     vi: 107654920413a
-    zh: 47866e639476e
-    zh_hant: 47866e639476e
-  ListSearchTips.Help:
-    es: 594ab36e30e48
-    fr: 594ab36e30e48
-    ja: 594ab36e30e48
-    ko: 594ab36e30e48
-    pt_br: 594ab36e30e48
-    ru: 594ab36e30e48
-    vi: 594ab36e30e48
-    zh: 594ab36e30e48
-    zh_hant: 594ab36e30e48
-  ListSearchTips.Keyword:
-    es: 17dbc307a6fbcb
-    fr: 17dbc307a6fbcb
-    ja: 17dbc307a6fbcb
-    ko: 17dbc307a6fbcb
-    pt_br: 17dbc307a6fbcb
-    ru: 17dbc307a6fbcb
-    vi: 17dbc307a6fbcb
-    zh: c23237386c54d
-    zh_hant: c23237386c54d
+    zh: 107654920413a
+    zh_hant: 107654920413a
+  ListSearchTips.KeywordSearch:
+    es: 1f49aa97e6d0f4
+    fr: 1f49aa97e6d0f4
+    ja: 1f49aa97e6d0f4
+    ko: 1f49aa97e6d0f4
+    pt_br: 1f49aa97e6d0f4
+    ru: 1f49aa97e6d0f4
+    vi: 1f49aa97e6d0f4
+    zh: 1f49aa97e6d0f4
+    zh_hant: 1f49aa97e6d0f4
   ListSearchTips.Literal:
-    es: 1ce19262b805f
-    fr: 1ce19262b805f
-    ja: 1ce19262b805f
-    ko: 1ce19262b805f
-    pt_br: 1ce19262b805f
-    ru: 1ce19262b805f
-    vi: 1ce19262b805f
-    zh: 1ce19262b805f
-    zh_hant: 1ce19262b805f
+    es: 11952ac4838ac6
+    fr: 11952ac4838ac6
+    ja: 11952ac4838ac6
+    ko: 11952ac4838ac6
+    pt_br: 11952ac4838ac6
+    ru: 11952ac4838ac6
+    vi: 11952ac4838ac6
+    zh: 11952ac4838ac6
+    zh_hant: 11952ac4838ac6
+  ListSearchTips.LiteralSearch:
+    es: 1aed986dfb9098
+    fr: 1aed986dfb9098
+    ja: 1aed986dfb9098
+    ko: 1aed986dfb9098
+    pt_br: 1aed986dfb9098
+    ru: 1aed986dfb9098
+    vi: 1aed986dfb9098
+    zh: 1aed986dfb9098
+    zh_hant: 1aed986dfb9098
+  ListSearchTips.MatchAll:
+    es: 10c25a6ff44514
+    fr: 10c25a6ff44514
+    ja: 10c25a6ff44514
+    ko: 10c25a6ff44514
+    pt_br: 10c25a6ff44514
+    ru: 10c25a6ff44514
+    vi: 10c25a6ff44514
+    zh: 10c25a6ff44514
+    zh_hant: 10c25a6ff44514
+  ListSearchTips.MatchAny:
+    es: 62fa44ee7a8a5
+    fr: 62fa44ee7a8a5
+    ja: 62fa44ee7a8a5
+    ko: 62fa44ee7a8a5
+    pt_br: 62fa44ee7a8a5
+    ru: 62fa44ee7a8a5
+    vi: 62fa44ee7a8a5
+    zh: 62fa44ee7a8a5
+    zh_hant: 62fa44ee7a8a5
   ListSearchTips.More:
-    es: 75f08036c2087
-    fr: 75f08036c2087
-    ja: 75f08036c2087
-    ko: 75f08036c2087
-    pt_br: 75f08036c2087
-    ru: 75f08036c2087
-    vi: 75f08036c2087
-    zh: 5fd96c20bf077
-    zh_hant: 5fd96c20bf077
+    es: 2e647159b1975
+    fr: 2e647159b1975
+    ja: 2e647159b1975
+    ko: 2e647159b1975
+    pt_br: 2e647159b1975
+    ru: 2e647159b1975
+    vi: 2e647159b1975
+    zh: 2e647159b1975
+    zh_hant: 2e647159b1975
+  ListSearchTips.PressEnter:
+    es: 1b1158f3d78fe3
+    fr: 1b1158f3d78fe3
+    ja: 1b1158f3d78fe3
+    ko: 1b1158f3d78fe3
+    pt_br: 1b1158f3d78fe3
+    ru: 1b1158f3d78fe3
+    vi: 1b1158f3d78fe3
+    zh: 1b1158f3d78fe3
+    zh_hant: 1b1158f3d78fe3
   LoadCAPublicKey:
     pt_br: 123a78333677f8
     vi: 123a78333677f8

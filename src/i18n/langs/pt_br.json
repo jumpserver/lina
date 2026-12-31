@@ -5882,12 +5882,19 @@
     "ActionFailed": "Falha na ação"
   },
   "ListSearchTips": {
-    "Keyword": "Escolha um campo para definir uma condição ou digite uma palavra-chave e pressione Enter para fazer uma busca aproximada",
-    "Field": "Escolha um campo",
     "Fuzzy": "Digite uma palavra-chave e pressione Enter para fazer uma busca aproximada",
-    "More": "Digite um espaço para adicionar outra condição",
-    "Literal": "Coloque o texto entre aspas simples ou duplas para pesquisá-lo literalmente",
-    "Help": "{more}. {literal}"
+    "More": "Digite um espaço e escolha um operador",
+    "Literal": "Use aspas simples ou duplas, como em \"A AND B\"",
+    "FilterByField": "Filtrar por campo",
+    "Exclude": "Digite - e escolha o campo a excluir",
+    "KeywordSearch": "Busca aproximada",
+    "PressEnter": "Digite uma palavra-chave e pressione Enter",
+    "ContainsExample": "{field}:dev também encontra devops",
+    "EqualsExample": "{field}=dev encontra apenas dev",
+    "AddCondition": "Adicionar condição",
+    "MatchAll": "Atender a todas as condições",
+    "MatchAny": "Atender a pelo menos uma condição",
+    "LiteralSearch": "Busca literal"
   },
   "SearchOperatorExcludeEquals": "É diferente de",
   "SearchOperatorExcludeContains": "Não contém",

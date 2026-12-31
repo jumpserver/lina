@@ -87,21 +87,35 @@
         @blur="onBlur"
         @keydown.esc="onKey"
       >
-        <div v-if="menuTip" class="search-tip">
+        <div
+          v-if="menuTip"
+          class="search-tip"
+          :class="{ 'is-heading': !draft && schema.fields.length }"
+        >
           <span :id="menuId + '-tip'">{{ menuTip.label }}</span>
           <el-tooltip
             v-if="menuTip.help"
             :disabled="!$hideButtonTooltips"
-            :content="menuTip.help"
             trigger="click"
-            placement="bottom"
+            :reference-el="menu"
+            placement="right-start"
+            :fallback-placements="['left-start', 'bottom-start', 'top-start']"
+            :offset="4"
             :show-after="0"
             :show-arrow="false"
             :persistent="false"
             popper-class="table-overflow-tooltip"
           >
+            <template #content>
+              <span class="button-tooltip__details">
+                <template v-for="tip in menuTip.details" :key="tip.label">
+                  <span>{{ tip.label }}</span>
+                  <span>{{ tip.value }}</span>
+                </template>
+              </span>
+            </template>
             <button
-              v-button-tooltip="menuTip.help"
+              v-button-tooltip="{ content: menuTip.details, delay: 0 }"
               type="button"
               class="page-help-toggle"
               tabindex="-1"
@@ -764,39 +778,94 @@ const menuSections = computed(() => {
   return groups
 })
 
-const menuTip = computed(() => {
-  if (!focused.value || error.value) return
-  if (draft.value) {
-    const { field, mode, raw } = context.value
-    if (field.exclude && suggestions.value[0]?.kind === 'choice') {
-      return exclusionOptions.value[mode]
-    }
-    if (raw === '-' && suggestions.value.some((item) => item.kind === 'field' && item.excluded)) {
-      return { label: i18n.t('SearchOperatorExclude') }
-    }
-    return
+function supportsMatchExample(field) {
+  if (field.type !== 'string' || field.exclude || field.protocolPairs || isChoice(field)) {
+    return false
   }
-  const { fields, keyword } = props.schema
-  if (keyword.operators.length) {
-    const label = fields.length ? i18n.t('ListSearchTips.Keyword') : i18n.t('ListSearchTips.Fuzzy')
-    const literal = i18n.t('ListSearchTips.Literal')
-    const help = availableJoins.value.length
-      ? i18n.t('ListSearchTips.Help', { more: i18n.t('ListSearchTips.More'), literal })
-      : literal
-    return { label, help }
-  }
+  const modes = matchingModes(field).map(({ operator }) => operator)
+  return modes.includes('icontains') && modes.includes('exact')
+}
 
-  // A field-only search can add a second attribute or reuse a supported mode.
+function canAppendField(fields, exclude) {
+  // A field-only list may allow a second field or a repeated value.
   const [field] = fields
-  if (!field) return
-  const multiple =
+  return (
     fields.length > 1 ||
-    canExclude(field) ||
+    exclude ||
     matchingModes(field).some(
       ({ operator }) => canRepeat(field, operator) || canOr(field, operator)
     )
-  const label = i18n.t('ListSearchTips.Field')
-  return { label, help: multiple ? i18n.t('ListSearchTips.More') : '' }
+  )
+}
+
+function emptyMenuTip() {
+  const { fields, keyword } = props.schema
+  const fuzzy = keyword.operators.length > 0
+  if (!fields.length && !fuzzy) return
+  const label = fields.length
+    ? i18n.t('ListSearchTips.FilterByField')
+    : i18n.t('ListSearchTips.Fuzzy')
+  const details = []
+  if (fields.length && fuzzy) {
+    details.push({
+      label: i18n.t('ListSearchTips.KeywordSearch'),
+      value: i18n.t('ListSearchTips.PressEnter')
+    })
+  }
+  const example = fields.find(supportsMatchExample)
+  if (example) {
+    const field = displayLabel(example)
+    details.push(
+      {
+        label: modeLabels.value.icontains,
+        value: i18n.t('ListSearchTips.ContainsExample', { field })
+      },
+      { label: modeLabels.value.exact, value: i18n.t('ListSearchTips.EqualsExample', { field }) }
+    )
+  }
+
+  const exclude = fields.some(canExclude)
+  // Describe the same choices the first space after a keyword will offer.
+  const joins = fuzzy ? availableJoins.value.map((item) => item.value) : []
+  if (fuzzy ? joins.length : canAppendField(fields, exclude)) {
+    details.push({
+      label: i18n.t('ListSearchTips.AddCondition'),
+      value: i18n.t('ListSearchTips.More')
+    })
+  }
+  if (joins.includes('AND') && joins.includes('OR')) {
+    details.push(
+      { label: i18n.t('SearchJoinAnd'), value: i18n.t('ListSearchTips.MatchAll') },
+      { label: i18n.t('SearchJoinOr'), value: i18n.t('ListSearchTips.MatchAny') }
+    )
+  }
+  if (exclude) {
+    details.push({
+      label: i18n.t('SearchJoinExclude'),
+      value: i18n.t('ListSearchTips.Exclude')
+    })
+  }
+  if (fuzzy) {
+    details.push({
+      label: i18n.t('ListSearchTips.LiteralSearch'),
+      value: i18n.t('ListSearchTips.Literal')
+    })
+  }
+
+  const help = details.map((tip) => tip.label + ' ' + tip.value).join('\n')
+  return { label, details, help }
+}
+
+const menuTip = computed(() => {
+  if (!focused.value || error.value) return
+  if (!draft.value) return emptyMenuTip()
+  const { field, mode, raw } = context.value
+  if (field.exclude && suggestions.value[0]?.kind === 'choice') {
+    return exclusionOptions.value[mode]
+  }
+  if (raw === '-' && suggestions.value.some((item) => item.kind === 'field' && item.excluded)) {
+    return { label: i18n.t('SearchOperatorExclude') }
+  }
 })
 
 const open = computed(
@@ -1464,15 +1533,21 @@ $compact-width: 190px;
   $label-gap: 10px;
   $divider-gap: 4px;
   $divider-height: 2 * $divider-gap + 1px;
+  $extra-width: 50px;
   position: fixed;
   display: flex;
   flex-direction: column;
+  // Include breathing room in max-content sizing, then let the rows fill it.
   padding: menu.$padding-y menu.$padding-x;
+  padding-inline-end: menu.$padding-x + $extra-width;
   width: max-content;
-  min-width: min(var(--field-menu-width, 132px), 100vw - 16px);
-  max-width: min(350px, var(--field-menu-space, calc(100vw - 16px)));
+  min-width: min(var(--field-menu-width, 132px) + $extra-width, 100vw - 16px);
+  max-width: min(350px + $extra-width, var(--field-menu-space, calc(100vw - 16px)));
   color: var(--dropdown-text-color);
   font-size: menu.$font-size;
+  > * {
+    width: calc(100% + $extra-width);
+  }
   .search-tip {
     $help-size: 24px;
     flex: none;
@@ -1483,6 +1558,13 @@ $compact-width: 190px;
     white-space: normal;
     word-break: normal;
     overflow-wrap: anywhere;
+    &.is-heading {
+      @include menu.heading($row-inset);
+      color: var(--dropdown-muted-color);
+      .page-help-toggle {
+        margin-block: -4px;
+      }
+    }
     // Reserve the help button's space on the last line so it wraps with the text.
     > span:not(:only-child) {
       padding-inline-end: $help-size;

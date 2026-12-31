@@ -349,7 +349,10 @@ textarea {
     vertical-align: top;
     margin-inline-start: 8px;
   }
+}
 
+.button-tooltip,
+.el-popper.is-dark.table-overflow-tooltip {
   > .button-tooltip__details {
     display: grid;
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
@@ -384,7 +387,9 @@ textarea {
       white-space: nowrap;
     }
   }
+}
 
+.button-tooltip {
   &[popover] {
     margin: 0;
     border: 0;

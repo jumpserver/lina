@@ -5882,12 +5882,19 @@
     "ActionFailed": "Action failed"
   },
   "ListSearchTips": {
-    "Keyword": "Choose a field to set a condition, or type a keyword and press Enter for a fuzzy search",
-    "Field": "Choose a field",
     "Fuzzy": "Type a keyword and press Enter for a fuzzy search",
-    "More": "You can also type a space to add another condition",
-    "Literal": "Enclose text in single or double quotes to search for it literally",
-    "Help": "{more}. {literal}"
+    "More": "Press Space to pick an operator",
+    "Literal": "Use 'A AND B' or \"A AND B\"",
+    "FilterByField": "Filter by field",
+    "Exclude": "Type - and choose a field",
+    "KeywordSearch": "Fuzzy search",
+    "PressEnter": "Type a keyword and press Enter",
+    "ContainsExample": "{field}:dev also matches devops",
+    "EqualsExample": "{field}=dev matches only dev",
+    "AddCondition": "Add a condition",
+    "MatchAll": "Match all conditions",
+    "MatchAny": "Match at least one condition",
+    "LiteralSearch": "Literal search"
   },
   "SearchOperatorExcludeEquals": "Does not equal",
   "SearchOperatorExcludeContains": "Does not contain",

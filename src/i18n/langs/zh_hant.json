@@ -5886,12 +5886,19 @@
     "ActionFailed": "處理失敗"
   },
   "ListSearchTips": {
-    "Keyword": "選擇屬性設定比對條件，或輸入關鍵字後按 Enter 進行模糊搜尋",
-    "Field": "選擇要搜尋的屬性",
-    "Fuzzy": "輸入關鍵字後按 Enter 進行模糊搜尋",
-    "More": "輸入空格可新增條件",
-    "Literal": "用單引號或雙引號括住文字可按原文搜尋",
-    "Help": "同時，{more}，{literal}"
+    "Fuzzy": "直接輸入關鍵字，按 Enter 進行模糊搜尋",
+    "More": "輸入空格後選擇邏輯運算子",
+    "Literal": "用單引號或雙引號括住文字，如 \"A AND B\"",
+    "FilterByField": "依屬性篩選",
+    "Exclude": "輸入 - 後選擇要排除的屬性",
+    "KeywordSearch": "模糊搜尋",
+    "PressEnter": "輸入關鍵字後按 Enter",
+    "ContainsExample": "{field}:研發 也能找到研發部",
+    "EqualsExample": "{field}=研發 只會比對研發",
+    "AddCondition": "新增條件",
+    "MatchAll": "同時符合所有條件",
+    "MatchAny": "符合任一條件即可",
+    "LiteralSearch": "原文搜尋"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",
