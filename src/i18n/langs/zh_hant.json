@@ -5908,7 +5908,15 @@
     "FindField": "篩選欄位",
     "FilterFields": "輸入名稱或屬性值快速篩選",
     "Keyboard": "鍵盤選取",
-    "SelectField": "用 ↑ ↓ 切換，按 Enter 選取"
+    "SelectField": "用 ↑ ↓ 切換，按 Enter 選取",
+    "ExcludeFields": "依屬性排除",
+    "ExcludeHelp": "選擇屬性並設定條件，符合條件的結果將被排除",
+    "NodeHelp": "輸入名稱篩選節點，將滑鼠停在節點上可查看完整路徑",
+    "MatchType": "比對方式",
+    "Value": "值",
+    "MultiValue": "選取一個值後，輸入逗號可繼續新增其他值",
+    "NodeTouchHelp": "輸入名稱篩選節點，選取後可在條件列切換是否包含子節點",
+    "MatchNone": "排除符合條件的結果"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",

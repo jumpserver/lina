@@ -24,15 +24,18 @@ export function nodePath(tree, node) {
 }
 
 // Search responses carry parents for context. Only matches are selectable.
-export function nodeSearchResults(rows, keyword) {
+export function nodeSearchResults(rows, keyword, limit = Infinity) {
   const nodes = new Map()
   for (const node of loadedNodes(null, rows)) {
-    if (node.meta?.type === 'node') nodes.set(node.id, node)
+    if (node.meta?.type !== 'node' || !node.meta.data?.id) continue
+    nodes.set(String(node.id), node)
+    // Initial suggestions only need a small sample of the already loaded tree.
+    if (nodes.size >= limit) break
   }
   const results = []
   for (const node of nodes.values()) {
     const matched = node.meta.data?.matched
-    if (matched === false) continue
+    if (keyword && matched === false) continue
     if (
       matched == null &&
       keyword &&
@@ -42,11 +45,16 @@ export function nodeSearchResults(rows, keyword) {
     }
     const path = []
     const seen = new Set()
-    for (let parent = node; parent && !seen.has(parent); parent = nodes.get(parent.pId)) {
+    for (
+      let parent = node;
+      parent && !seen.has(parent);
+      parent = nodes.get(String(parent.pId ?? parent.meta.data.parent_key))
+    ) {
       seen.add(parent)
-      path.unshift(nodeName(parent))
+      path.unshift(parent.meta.data.value || nodeName(parent))
     }
-    results.push({ ...node, searchKeyword: keyword, searchPath: path.filter(Boolean).join(' › ') })
+    const searchPath = path.length > 1 ? path.filter(Boolean).join(' › ') : nodePath(null, node)
+    results.push({ ...node, searchKeyword: keyword, searchPath })
   }
   return results
 }
@@ -234,7 +242,10 @@ export function nodeSearchField(tree, label, matchesFromSearch, search, selectio
       value: id,
       id,
       key: String(node.id),
-      path: node.searchPath,
+      // Only resolve paths for visible choices when the tree is fully local.
+      get path() {
+        return node.searchPath || nodePath(tree, node)
+      },
       keyword: node.searchKeyword
     })
   }

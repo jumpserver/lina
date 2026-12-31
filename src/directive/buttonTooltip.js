@@ -26,10 +26,10 @@ function resolveContent({ content, verbatim }, trigger) {
   return verbatim ? text : tooltipText(text)
 }
 
-function renderContent(container, content, { shortcut, heading }) {
+function renderContent(container, content, shortcut) {
   const details = Array.isArray(content)
   container.classList.toggle('button-tooltip__details', details)
-  if (details) return renderDetails(container, content, heading)
+  if (details) return renderDetails(container, content)
   if (container.firstChild?.nodeValue !== content) container.textContent = content
 
   const key = container.querySelector('kbd')
@@ -40,20 +40,15 @@ function renderContent(container, content, { shortcut, heading }) {
 }
 
 // Render label/value pairs as plain text, including user-provided resource names.
-function renderDetails(container, content, heading) {
-  const startIndex = heading ? 1 : 0
-  if (container.childElementCount !== content.length * 2 + startIndex) {
+function renderDetails(container, content) {
+  if (container.childElementCount !== content.length * 2) {
     container.replaceChildren(
       ...content.flatMap(() => [document.createElement('span'), document.createElement('span')])
     )
-    if (heading) container.prepend(document.createElement('strong'))
-  }
-  if (heading && container.firstElementChild.textContent !== heading) {
-    container.firstElementChild.textContent = heading
   }
   content.forEach(({ label, value, prefix, suffix }, index) => {
-    const key = container.children[startIndex + index * 2]
-    const cell = key.nextElementSibling
+    const key = container.children[index * 2]
+    const cell = container.children[index * 2 + 1]
     if (key.textContent !== label) key.textContent = label
     const text = (prefix || '') + value + (suffix ? ' ' + suffix : '')
     if (cell.textContent === text && cell.classList.contains('has-prefix') === !!prefix) return
@@ -119,8 +114,9 @@ function positionTooltip(trigger, tooltip, placement) {
       const item = trigger.getBoundingClientRect()
       const right = clientWidth - rect.right - inset - gap
       const left = rect.left - inset - gap
-      // Let long descriptions wrap on the requested side before switching sides.
-      const autoWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      // Search menus can use the other side to fit a full path or example.
+      const wrapRight = preferRight && right >= 120 && !boundary.dataset.tooltipExtend
+      const autoWidth = wrapRight ? Math.floor(right) : Math.max(left, right)
       const sideWidth = explicitSide ? { left, right }[placement] : autoWidth
       if (abovePanelItem) {
         // Long labels in the first row may extend past the dialog header.
@@ -387,6 +383,7 @@ export function createButtonTooltip(hidden) {
     document.addEventListener('pointerup', pointerUp, capture)
     document.addEventListener('pointercancel', close, capture)
     document.addEventListener('keydown', keyDown, capture)
+    if (option.hideOnInput) document.addEventListener('input', close, capture)
     if (option.hideOnScroll) {
       document.addEventListener(
         'scroll',
@@ -417,7 +414,7 @@ export function createButtonTooltip(hidden) {
       tooltip.className = 'button-tooltip'
       tooltip.setAttribute('role', 'tooltip')
       const label = document.createElement('span')
-      renderContent(label, content, current)
+      renderContent(label, content, current.shortcut)
       tooltip.append(label)
       tooltip.style.visibility = 'hidden'
       tooltip.addEventListener('pointerenter', keepOpen, { signal: controller.signal })
@@ -457,10 +454,10 @@ export function createButtonTooltip(hidden) {
     const content = typeof value === 'string' ? value : value?.content
     const option = {
       content,
-      heading: value?.heading,
       shortcut: value?.shortcut,
       delay: value?.delay,
       safePolygon: value?.safePolygon,
+      hideOnInput: value?.hideOnInput,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
       anchorSelector: modifiers.cell ? 'td' : value?.anchorSelector,
@@ -473,7 +470,7 @@ export function createButtonTooltip(hidden) {
     if (!next || hidden()) {
       close()
     } else if (active.tooltip) {
-      renderContent(active.tooltip.firstElementChild, next, option)
+      renderContent(active.tooltip.firstElementChild, next, option.shortcut)
     }
   }
 

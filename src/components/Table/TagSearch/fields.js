@@ -88,7 +88,7 @@ export function canOr(field, mode) {
 }
 
 export function fieldSymbol(key, operator, choice) {
-  if (key === 'id') return '='
+  if (key === 'id' || (key === 'node' && operator === 'exact')) return '='
   if (choice) return ':'
   return symbols[operator] || (operator === 'in' ? '=' : ':')
 }

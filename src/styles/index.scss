@@ -367,6 +367,15 @@ textarea {
       opacity: 0.76;
     }
 
+    > hr {
+      grid-column: 1 / -1;
+      width: 100%;
+      margin: 3px 0;
+      border: 0;
+      border-top: 1px solid currentColor;
+      opacity: 0.18;
+    }
+
     > span:nth-of-type(odd) {
       grid-column: 1;
       opacity: 0.72;
@@ -424,8 +433,11 @@ textarea {
   &[data-side='left']::before {
     inset: 0 -4px 0 100%;
   }
+}
 
-  html.dark & {
+html.dark {
+  .button-tooltip,
+  .tag-search-field-popper > .el-popper.is-dark.table-overflow-tooltip {
     background: var(--el-text-color-primary);
     color: var(--el-bg-color);
   }

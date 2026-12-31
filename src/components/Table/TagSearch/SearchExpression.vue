@@ -84,54 +84,17 @@
         ]"
         :style="position"
         @mousedown="onMenuMouseDown"
-        @blur="onBlur"
+        @focusout="onBlur"
         @keydown.esc="onKey"
       >
-        <div
+        <SearchMenuHeading
           v-if="menuTip"
-          class="search-tip"
-          :class="{ 'is-heading': !draft && schema.fields.length }"
-        >
-          <span :id="menuId + '-tip'">{{ menuTip.label }}</span>
-          <el-tooltip
-            v-if="menuTip.help"
-            :disabled="!$hideButtonTooltips"
-            trigger="click"
-            :reference-el="menu"
-            placement="right-start"
-            :fallback-placements="['left-start', 'bottom-start', 'top-start']"
-            :offset="4"
-            :show-after="0"
-            :show-arrow="false"
-            :persistent="false"
-            popper-class="table-overflow-tooltip"
-          >
-            <template #content>
-              <span class="button-tooltip__details">
-                <strong>{{ menuTip.heading }}</strong>
-                <template v-for="tip in menuTip.details" :key="tip.label">
-                  <span>{{ tip.label }}</span>
-                  <span>{{ tip.value }}</span>
-                </template>
-              </span>
-            </template>
-            <button
-              v-button-tooltip="{
-                heading: menuTip.heading,
-                content: menuTip.details,
-                delay: 0,
-                safePolygon: true
-              }"
-              type="button"
-              class="page-help-toggle"
-              tabindex="-1"
-              :aria-label="menuTip.heading"
-              :aria-description="menuTip.help"
-            >
-              <svg-icon icon-class="page-info" />
-            </button>
-          </el-tooltip>
-        </div>
+          :key="menuTip.label"
+          :menu="menu"
+          :tip="menuTip"
+          :label-id="menuId + '-tip'"
+          @help-change="helpOpen = $event"
+        />
         <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
           {{ $tooltipText(error) }}
         </div>
@@ -149,6 +112,12 @@
             :class="{ 'join-options': section.kind === 'join' }"
             role="presentation"
           >
+            <SearchMenuHeading
+              v-if="inlineHeadings && section.tip"
+              :menu="menu"
+              :tip="section.tip"
+              @help-change="helpOpen = $event"
+            />
             <button
               v-for="(item, i) in section.rows"
               :key="item.kind === 'field' ? item.label : item.value"
@@ -163,8 +132,8 @@
                 'is-field': item.kind === 'field'
               }"
               :aria-selected="!!item.selected"
-              :aria-description="item.description"
-              v-button-tooltip="item.description"
+              :aria-description="item.path || item.description"
+              v-button-tooltip.verbatim="!helpOpen && (item.path || $tooltipText(item.description))"
               @pointermove="pointOption(section.offset + i, $event)"
               @pointerleave="pointed = -1"
               @click.stop="onOptionClick(item)"
@@ -197,13 +166,15 @@
                   }"
                   aria-hidden="true"
                 />
-                <span v-button-tooltip.overflow.verbatim="item.label" class="label">{{
-                  item.label
-                }}</span>
+                <span
+                  v-button-tooltip.overflow.verbatim="!helpOpen && !item.path && item.label"
+                  class="label"
+                  >{{ item.label }}</span
+                >
               </span>
               <span
                 v-if="showSearchFieldKeys && item.kind === 'field' && item.label !== item.value"
-                v-button-tooltip.overflow.verbatim="item.value"
+                v-button-tooltip.overflow.verbatim="!helpOpen && item.value"
                 class="key"
                 >{{ item.value }}</span
               >
@@ -225,6 +196,7 @@ import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import settings from '@/settings'
 import { clearSearchShortcut, literalSearchShortcut } from '@/components/Settings/searchShortcut'
 import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
+import SearchMenuHeading from './SearchMenuHeading.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
 import { expressionLogic, groupDraft, joinAtCaret } from './logic'
 import { confirmedSyntax, replaceSyntax, searchAction, trackInput } from './searchAction'
@@ -259,6 +231,7 @@ const root = ref()
 const input = ref()
 const paint = ref()
 const menu = ref()
+const helpOpen = ref(false)
 const draft = ref('')
 const syntax = ref([])
 let inputSelection
@@ -404,40 +377,51 @@ onBeforeUnmount(() => {
 // nodes that have not yet been expanded. Typing must not change the sidebar.
 let pending
 let lookupTimer
+const lookupDone = ref(false)
 function cancelLookup() {
   clearTimeout(lookupTimer)
-  pending?.abort()
+  pending?.controller.abort()
   pending = null
+  lookupDone.value = false
 }
-async function lookup(field, keyword) {
+// Enter may arrive during the debounce, during the request, or after it.
+// Keep one lookup for the current draft, including a completed empty result.
+function lookup(field, raw) {
+  const keyword = searchValue(field, raw)
+  if (pending?.search === field.search && pending.keyword === keyword) return pending.promise
   cancelLookup()
   const controller = new AbortController()
-  pending = controller
+  const promise = loadChoices(field, keyword, controller.signal)
+  pending = { controller, promise, keyword, search: field.search }
+  return promise
+}
+async function loadChoices(field, keyword, signal) {
   try {
-    const available = await field.search(keyword, controller.signal)
-    return available !== false && !controller.signal.aborted
+    const available = await field.search(keyword, signal)
+    if (signal.aborted) return false
+    lookupDone.value = true
+    return available !== false
   } catch {
-    if (!controller.signal.aborted) error.value = i18n.t('LoadFailed')
+    if (!signal.aborted) error.value = i18n.t('LoadFailed')
     return false
-  } finally {
-    if (pending === controller) cancelLookup()
   }
 }
 onBeforeUnmount(cancelLookup)
 watch([draft, caret, focused, dismissed, composing], () => {
   cancelLookup()
-  const { field, raw } = context.value
+  const { field, raw, pos, valueStart } = context.value
   if (
     !field.search ||
     invalidJoin.value ||
-    !raw ||
+    pos < valueStart ||
     !focused.value ||
     dismissed.value ||
     composing.value ||
-    (!field.tree && choiceFor(field, raw))
+    (!field.tree && (!raw || choiceFor(field, raw)))
   ) {
     return
   }
+  if (!raw) return lookup(field, raw)
   lookupTimer = setTimeout(() => lookup(field, raw), 250)
 })
 
@@ -640,7 +624,7 @@ const suggestions = computed(() => {
   const keyword = field.value === 'search'
   if (pos < valueStart) return fieldItems(draft.value.slice(start, pos))
   if (invalidJoin.value) return []
-  const startingField = keyword && terms.length === 1
+  const startingField = keyword && (terms.length === 1 || (term === terms[0] && !raw))
   const previous = startingField && parsed.value.clauses.findLast((clause) => clause.end < start)
   if (startingField && (!raw || !/\s/u.test(draft.value[pos - 1]))) {
     // Prefer a whole label such as “IP 地址” over treating IP as a keyword.
@@ -673,7 +657,7 @@ const suggestions = computed(() => {
   let alternatives = []
   if (
     term.or &&
-    pos === end &&
+    (pos === end || pos === term.textStart) &&
     acceptedPrefix.value !== term.start &&
     (field.allowOr || (!keyword && canOr(field, mode)))
   ) {
@@ -707,12 +691,11 @@ const suggestions = computed(() => {
       return options.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value))
     }
   }
-  // Node choices are search results. Opening the field must not mirror the sidebar.
-  if (field.tree && !raw) return []
   const results = []
   const multiple = canOr(field, mode)
   const choices = field.children || (catalogue.value && field.candidates)
   if (choices?.length) {
+    const keyword = searchValue(field, raw)
     const complete = choiceFor(field, raw)
     if (
       complete &&
@@ -736,7 +719,9 @@ const suggestions = computed(() => {
       const label = field.choiceNames.labels.get(String(child.value))
       if (field.tree) {
         if (
-          field.search ? child.keyword !== raw : !label.toLowerCase().includes(raw.toLowerCase())
+          field.search
+            ? child.keyword !== keyword
+            : !label.toLowerCase().includes(keyword.toLowerCase())
         ) {
           continue
         }
@@ -751,7 +736,7 @@ const suggestions = computed(() => {
         label,
         value: String(child.value),
         multiple,
-        description: field.tree ? child.path : undefined
+        path: field.tree ? child.path : undefined
       })
       if (field.tree && results.length >= SUGGESTION_LIMIT) break
     }
@@ -783,8 +768,13 @@ const menuSections = computed(() => {
     if (groups.at(-1)?.kind !== item.kind) groups.push({ kind: item.kind, offset, rows: [] })
     groups.at(-1).rows.push(item)
   }
-  return groups
+  return groups.map((group) => ({ ...group, tip: sectionTip(group) }))
 })
+// After OR, remaining values and other fields can share the menu. Keep each
+// title with its own rows rather than pinning the first title over both.
+const inlineHeadings = computed(() =>
+  menuSections.value.some((s) => s.offset && s.kind === 'field')
+)
 
 function matchExample(fields, ...required) {
   for (const field of fields) {
@@ -838,76 +828,154 @@ function canAppendField(fields, exclude) {
   )
 }
 
-function emptyMenuTip() {
+function fieldMenuTip() {
   const { fields, keyword } = props.schema
   const fuzzy = keyword.operators.length > 0
   if (!fields.length && !fuzzy) return
   const label = fields.length
     ? i18n.t('ListSearchTips.FilterByField')
     : i18n.t('ListSearchTips.Fuzzy')
-  const details = []
+  const keywords = []
   if (fields.length && fuzzy) {
-    details.push({
+    keywords.push({
       label: i18n.t('ListSearchTips.KeywordSearch'),
       value: i18n.t('ListSearchTips.PressEnter')
     })
   }
-  addFieldTips(details, fields)
-
-  const exclude = fields.some(canExclude)
-  // Describe the same choices the first space after a keyword will offer.
-  const joins = fuzzy ? availableJoins.value.map((item) => item.value) : []
-  const canAppend = fuzzy ? joins.length > 0 : canAppendField(fields, exclude)
-  if (canAppend) {
-    details.push({
-      label: i18n.t('ListSearchTips.AddCondition'),
-      value: i18n.t('ListSearchTips.More')
-    })
-  }
-  if (joins.includes('AND') && joins.includes('OR')) {
-    details.push(
-      { label: i18n.t('SearchJoinAnd'), value: i18n.t('ListSearchTips.MatchAll') },
-      { label: i18n.t('SearchJoinOr'), value: i18n.t('ListSearchTips.MatchAny') }
-    )
-  }
-  if (exclude) {
-    details.push({
-      label: i18n.t('SearchJoinExclude'),
-      value: i18n.t('ListSearchTips.Exclude')
-    })
-  }
-  if (keyword.allowOr && canRepeat(keyword, 'icontains')) {
-    details.push(
-      { label: i18n.t('ListSearchTips.Grouping'), value: i18n.t('ListSearchTips.GroupRule') },
-      { label: i18n.t('ListSearchTips.GroupExample'), value: '(A AND B AND C) OR (C OR D)' }
-    )
-  }
-  if (canAppend) {
-    details.push({
-      label: i18n.t('ListSearchTips.SeparateSearches'),
-      value: i18n.t('ListSearchTips.SeparateRule')
-    })
-  }
   if (fuzzy) {
-    details.push({
+    keywords.push({
       label: i18n.t('ListSearchTips.LiteralSearch'),
       value: i18n.t('ListSearchTips.Literal')
     })
   }
 
-  const help = details.map((tip) => tip.label + ' ' + tip.value).join('\n')
-  return { label, heading: i18n.t('GlobalSearch.SearchTips'), details, help }
+  const attributes = []
+  addFieldTips(attributes, fields)
+
+  const operators = []
+  const exclude = fields.some(canExclude)
+  // Describe the same choices the first space after a keyword will offer.
+  const joins = fuzzy ? availableJoins.value.map((item) => item.value) : []
+  const canAppend = fuzzy ? joins.length > 0 : canAppendField(fields, exclude)
+  if (canAppend) {
+    operators.push({
+      label: i18n.t('ListSearchTips.AddCondition'),
+      value: i18n.t('ListSearchTips.More')
+    })
+  }
+  if (joins.includes('AND') && joins.includes('OR')) {
+    operators.push(
+      { label: i18n.t('SearchJoinAnd'), value: i18n.t('ListSearchTips.MatchAll') },
+      { label: i18n.t('SearchJoinOr'), value: i18n.t('ListSearchTips.MatchAny') }
+    )
+  }
+  if (exclude) {
+    operators.push({
+      label: i18n.t('SearchJoinExclude'),
+      value: i18n.t('ListSearchTips.Exclude')
+    })
+  }
+
+  const grouping = []
+  if (keyword.allowOr && canRepeat(keyword, 'icontains')) {
+    grouping.push(
+      { label: i18n.t('ListSearchTips.Grouping'), value: i18n.t('ListSearchTips.GroupRule') },
+      { label: i18n.t('ListSearchTips.GroupExample'), value: '(A AND B AND C) OR (C OR D)' }
+    )
+  }
+  if (canAppend) {
+    grouping.push({
+      label: i18n.t('ListSearchTips.SeparateSearches'),
+      value: i18n.t('ListSearchTips.SeparateRule')
+    })
+  }
+
+  const details = []
+  for (const section of [keywords, attributes, operators, grouping]) {
+    if (!section.length) continue
+    if (details.length) section[0].divider = true
+    details.push(...section)
+  }
+  return detailedTip(label, details, i18n.t('GlobalSearch.SearchTips'))
+}
+
+function detailedTip(label, details, heading) {
+  if (!details.length) return { label }
+  const help = details.map((row) => row.label + ' ' + row.value).join('\n')
+  return { label, heading, details, help }
+}
+
+function matchMenuTip(rows) {
+  const label = i18n.t('ListSearchTips.MatchType')
+  if (rows.length === 1) return { label }
+  const { field } = context.value
+  const sample = field.children?.[0]?.label || i18n.t('ListSearchTips.Value')
+  return detailedTip(
+    label,
+    rows.map((item) => ({
+      label: item.label,
+      value:
+        fieldPrefix(field.value, item.symbol || item.value, displayLabel(field), item.excluded) +
+        quoteValue(String(sample))
+    }))
+  )
+}
+
+function joinMenuTip(rows) {
+  const descriptions = {
+    AND: i18n.t('ListSearchTips.MatchAll'),
+    OR: i18n.t('ListSearchTips.MatchAny'),
+    EXCLUDE: i18n.t('ListSearchTips.MatchNone')
+  }
+  const details = rows.map((item) => ({ label: item.label, value: descriptions[item.value] }))
+  if (joinAtCaret(parsed.value, caret.value)) {
+    details.push({
+      label: i18n.t('ListSearchTips.Grouping'),
+      value: i18n.t('ListSearchTips.GroupRule')
+    })
+  }
+  return detailedTip(i18n.t('ListSearchTips.AddCondition'), details)
+}
+
+function choiceMenuTip() {
+  const { field, mode } = context.value
+  const tip = field.exclude
+    ? exclusionOptions.value[mode]
+    : { label: modeLabels.value[mode], icon: matchIcons[mode] }
+  if (field.tree) {
+    return {
+      ...tip,
+      help: i18n.t('ListSearchTips.NodeHelp'),
+      touchHelp: i18n.t('ListSearchTips.NodeTouchHelp')
+    }
+  }
+  if (canOr(field, mode)) return { ...tip, help: i18n.t('ListSearchTips.MultiValue') }
+  return tip
+}
+
+function sectionTip({ kind, rows, offset }) {
+  if (kind === 'mode') return matchMenuTip(rows)
+  if (kind === 'choice') return choiceMenuTip()
+  // A trailing EXCLUDE is an action on the field list, not a separate step.
+  if (kind === 'join') return offset ? undefined : joinMenuTip(rows)
+  if (rows[0].excluded) {
+    return {
+      label: i18n.t('ListSearchTips.ExcludeFields'),
+      help: i18n.t('ListSearchTips.ExcludeHelp')
+    }
+  }
+  return fieldMenuTip()
 }
 
 const menuTip = computed(() => {
-  if (!focused.value || error.value) return
-  if (!draft.value) return emptyMenuTip()
-  const { field, mode, raw } = context.value
-  if (field.exclude && suggestions.value[0]?.kind === 'choice') {
-    return exclusionOptions.value[mode]
-  }
-  if (raw === '-' && suggestions.value.some((item) => item.kind === 'field' && item.excluded)) {
-    return { label: i18n.t('SearchOperatorExclude') }
+  if (!focused.value || error.value || inlineHeadings.value) return
+  if (menuSections.value.length) return menuSections.value[0].tip
+  if (!draft.value) return fieldMenuTip()
+  const { field, raw, pos, valueStart } = context.value
+  if (!field.tree || pos < valueStart || invalidJoin.value) return
+  if (!raw) return { label: i18n.t('NodeFilterSearch'), status: true }
+  if ((!field.search || lookupDone.value) && !choiceFor(field, raw)) {
+    return { label: i18n.t('GlobalSearch.NoResults'), status: true }
   }
 })
 
@@ -933,7 +1001,10 @@ watch(
   [active, () => position.value.visibility],
   () => {
     if (active.value < 0 || position.value.visibility !== 'visible') return
-    menu.value?.querySelector('.suggestion-scroll .is-active')?.scrollIntoView({ block: 'nearest' })
+    const list = menu.value?.querySelector('.suggestion-scroll')
+    if (!list) return
+    if (active.value === 0) list.scrollTop = 0
+    else list.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
   },
   { flush: 'post' }
 )
@@ -976,11 +1047,13 @@ function onFocus() {
 }
 function onMenuMouseDown(event) {
   // Keep the caret for option clicks, but allow selecting text in a side hint.
-  if (!event.target.closest('.button-tooltip')) event.preventDefault()
+  if (!event.target.closest('.button-tooltip, .table-overflow-tooltip')) event.preventDefault()
 }
 function onBlur({ relatedTarget }) {
   cancelPendingFocus()
-  if (relatedTarget && (relatedTarget === menu.value || relatedTarget === input.value)) return
+  if (relatedTarget && (menu.value?.contains(relatedTarget) || relatedTarget === input.value)) {
+    return
+  }
   focused.value = false
   emit('blur')
 }
@@ -1081,7 +1154,7 @@ function appendClause(at, pos, join) {
 }
 
 function choose(item) {
-  const { start, valueStart, term, end, pos } = context.value
+  const { start, valueStart, term, pos } = context.value
   acceptedPrefix.value = -1
   if (item.kind === 'field') {
     const prefix = fieldPrefix(item.value, item.symbol, item.label, item.excluded)
@@ -1089,7 +1162,9 @@ function choose(item) {
       const gap = context.value.openAt === term.start - 1 ? '' : ' '
       replace(term.start, pos, gap + prefix)
     } else {
-      const rangeEnd = start === valueStart ? end : valueStart
+      // Complete only the typed prefix. At the start of a keyword the entire
+      // value, including any space before a following condition, stays intact.
+      const rangeEnd = start === valueStart ? Math.max(start, pos) : valueStart
       const gap = start === valueStart && start > 0 && context.value.openAt == null ? ' ' : ''
       replace(start, rangeEnd, gap + prefix)
     }
@@ -1103,7 +1178,8 @@ function choose(item) {
     acceptedPrefix.value = start + prefix.length
     replace(start, valueStart, prefix)
   } else if (item.kind === 'choice') {
-    context.value.field.catalogue?.remember(item)
+    const { field } = context.value
+    field.catalogue?.remember(item)
     // Replace just the value at the caret. Only an explicit OR or comma
     // starts another value, and a new selection never toggles an old one.
     const space =
@@ -1111,6 +1187,8 @@ function choose(item) {
         ? ' '
         : draft.value.slice(term.start, term.textStart)
     replace(term.start, term.textStart + term.text.length, space + quoteValue(item.label))
+    // Keep the chosen ID, even if the display name was disambiguated with "(2)".
+    if (field.tree) dismissed.value = true
   } else if (item.value === 'EXCLUDE' && item.at == null) {
     // Negate the field being filtered, preserving its prefix and any preceding join.
     const from = term.or ? term.start : start
@@ -1268,6 +1346,16 @@ async function submit(text = draft.value) {
   }
   if (result.error) {
     const field = result.field
+    // A partial node name filters the choices. Only a resolved node can be submitted.
+    if (
+      field?.tree &&
+      context.value.field.tree &&
+      (result.error === 'SearchInvalidChoice' ||
+        (result.error === 'SearchInvalidExpression' && !context.value.raw))
+    ) {
+      if (suggestions.value[0]?.kind === 'choice') active.value = 0
+      return
+    }
     const label = field && field.value !== 'search' && displayLabel(field)
     if (result.error === 'SearchInvalidChoice') {
       error.value = i18n.t('SearchInvalidFieldChoice', { field: label })
@@ -1318,21 +1406,43 @@ function menuMaxHeight(panel, availableHeight) {
   const rowHeight = list?.querySelector('.suggestion')?.offsetHeight
   if (!rowHeight) return limit
 
-  // Keep the same number of whole rows as dividers scroll into view.
+  // Count only complete rows, including any dividers and titles in the scroll area.
   const fixedHeight = panel.offsetHeight - list.offsetHeight
-  const dividers = list.querySelectorAll('.suggestion-group + .suggestion-group')
-  const gap = dividers.length ? parseFloat(getComputedStyle(dividers[0]).paddingTop) : 0
-  const rows = Math.floor((limit - fixedHeight - dividers.length * gap) / rowHeight)
+  const groups = list.querySelectorAll('.suggestion-group')
+  const extras = Array.from(groups, (group) => ({
+    group,
+    size:
+      parseFloat(getComputedStyle(group).paddingTop) +
+      (group.querySelector('.search-tip')?.offsetHeight || 0)
+  }))
+  const extraHeight = extras.reduce((sum, item) => sum + item.size, 0)
+  const rows = Math.floor((limit - fixedHeight - extraHeight) / rowHeight)
   if (rows < 1) return limit
 
   let height = rows * rowHeight
   const top = list.getBoundingClientRect().top
-  for (const group of dividers) {
+  for (const { group, size } of extras) {
     const offset = group.getBoundingClientRect().top - top
     if (offset >= height) break
-    if (offset + gap > 0) height += gap
+    if (offset + size > 0) height += size
   }
   return fixedHeight + height
+}
+
+// Scrolling past a heading changes the available number of pixels. Keep the
+// last row in view when the viewport shrinks after keyboard navigation.
+function fitMenuHeight(panel, availableHeight) {
+  const height = menuMaxHeight(panel, availableHeight) + 'px'
+  if (panel.style.maxHeight === height) return
+  const list = panel.querySelector('.suggestion-scroll')
+  const row = active.value >= 0 && list?.querySelector('.is-active')
+  const atBottom =
+    list?.scrollTop > 0 && list.scrollTop + list.clientHeight >= list.scrollHeight - 1
+  const aligned =
+    row && Math.abs(row.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) < 1
+  panel.style.maxHeight = height
+  if (atBottom) list.scrollTop = list.scrollHeight
+  else if (aligned) row.scrollIntoView({ block: 'nearest' })
 }
 
 // Native scrolling can run before the clear button appears, or reset on blur.
@@ -1395,7 +1505,7 @@ watch(
             padding: 8,
             apply({ availableWidth, availableHeight }) {
               panel.style.setProperty('--field-menu-space', availableWidth + 'px')
-              panel.style.maxHeight = menuMaxHeight(panel, availableHeight) + 'px'
+              fitMenuHeight(panel, availableHeight)
             }
           }),
           shift({
@@ -1594,34 +1704,6 @@ $compact-width: 190px;
   > .suggestion-scroll {
     width: calc(100% + $extra-width);
   }
-  .search-tip {
-    $help-size: 24px;
-    flex: none;
-    padding: 4px $row-inset;
-    color: color-mix(in srgb, var(--dropdown-muted-color) 88%, var(--el-bg-color-overlay));
-    font-size: 11px;
-    line-height: 18px;
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: anywhere;
-    &.is-heading {
-      @include menu.heading($row-inset);
-      color: var(--dropdown-muted-color);
-      .page-help-toggle {
-        margin-block: -4px;
-      }
-    }
-    // Reserve the help button's space on the last line so it wraps with the text.
-    > span:not(:only-child) {
-      padding-inline-end: $help-size;
-    }
-    .page-help-toggle {
-      margin-inline-start: -$help-size;
-      margin-block: -3px;
-      vertical-align: top;
-      --page-help-color: var(--color-info);
-    }
-  }
   .suggestion-scroll {
     min-height: 0;
     overflow: auto;
@@ -1636,6 +1718,9 @@ $compact-width: 190px;
     grid-template-columns: minmax(0, 1fr) fit-content(54%);
     grid-auto-rows: max-content;
     column-gap: 8px;
+    > .search-tip {
+      grid-column: 1 / -1;
+    }
   }
   .join-options {
     color: var(--search-join);

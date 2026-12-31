@@ -5904,7 +5904,15 @@
     "FindField": "Filtrar campos",
     "FilterFields": "Digite o nome ou a chave do campo",
     "Keyboard": "Teclado",
-    "SelectField": "Use ↑ ↓ para navegar e Enter para selecionar"
+    "SelectField": "Use ↑ ↓ para navegar e Enter para selecionar",
+    "ExcludeFields": "Excluir por campo",
+    "ExcludeHelp": "Escolha um campo e defina uma condição para excluir os resultados correspondentes",
+    "NodeHelp": "Digite um nome para filtrar os nós. Passe o cursor sobre um nó para ver o caminho completo",
+    "MatchType": "Tipo de correspondência",
+    "Value": "valor",
+    "MultiValue": "Após selecionar um valor, digite uma vírgula para adicionar outro",
+    "NodeTouchHelp": "Filtre os nós pelo nome. Após selecionar um nó, use a barra de filtros para incluir ou não os descendentes",
+    "MatchNone": "Excluir resultados correspondentes"
   },
   "SearchOperatorExcludeEquals": "É diferente de",
   "SearchOperatorExcludeContains": "Não contém",

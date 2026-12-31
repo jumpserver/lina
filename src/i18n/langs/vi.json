@@ -5906,7 +5906,15 @@
     "FindField": "Lọc trường",
     "FilterFields": "Nhập tên hoặc khóa của trường",
     "Keyboard": "Bàn phím",
-    "SelectField": "Dùng ↑ ↓ để di chuyển, nhấn Enter để chọn"
+    "SelectField": "Dùng ↑ ↓ để di chuyển, nhấn Enter để chọn",
+    "ExcludeFields": "Loại trừ theo trường",
+    "ExcludeHelp": "Chọn trường và đặt điều kiện để loại trừ các kết quả phù hợp",
+    "NodeHelp": "Nhập tên để lọc các nút. Di chuột qua một nút để xem đường dẫn đầy đủ",
+    "MatchType": "Kiểu khớp",
+    "Value": "giá trị",
+    "MultiValue": "Sau khi chọn một giá trị, hãy nhập dấu phẩy để thêm giá trị khác",
+    "NodeTouchHelp": "Nhập tên để lọc các nút. Sau khi chọn, hãy dùng thanh bộ lọc để chọn có bao gồm các nút con hay không",
+    "MatchNone": "Loại trừ các kết quả phù hợp"
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",

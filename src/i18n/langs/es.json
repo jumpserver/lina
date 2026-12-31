@@ -5904,7 +5904,15 @@
     "FindField": "Filtrar campos",
     "FilterFields": "Escribe el nombre o la clave",
     "Keyboard": "Teclado",
-    "SelectField": "Muévete con ↑ ↓ y pulsa Intro para elegir"
+    "SelectField": "Muévete con ↑ ↓ y pulsa Intro para elegir",
+    "ExcludeFields": "Excluir por campo",
+    "ExcludeHelp": "Elige un campo y define una condición para excluir los resultados que coincidan",
+    "NodeHelp": "Escribe un nombre para filtrar los nodos. Pasa el cursor por un nodo para ver su ruta completa",
+    "MatchType": "Tipo de coincidencia",
+    "Value": "valor",
+    "MultiValue": "Después de elegir un valor, escribe una coma para añadir otro",
+    "NodeTouchHelp": "Filtra los nodos por nombre. Tras elegir uno, decide en la barra de filtros si quieres incluir sus descendientes",
+    "MatchNone": "Excluir los resultados que coincidan"
   },
   "SearchOperatorExcludeEquals": "No es igual a",
   "SearchOperatorExcludeContains": "No contiene",

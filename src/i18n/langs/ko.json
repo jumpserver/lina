@@ -5906,7 +5906,15 @@
     "FindField": "필드 필터링",
     "FilterFields": "필드 이름이나 키를 입력해 필터링",
     "Keyboard": "키보드",
-    "SelectField": "↑ ↓로 이동하고 Enter로 선택"
+    "SelectField": "↑ ↓로 이동하고 Enter로 선택",
+    "ExcludeFields": "필드로 제외",
+    "ExcludeHelp": "필드를 선택하고 조건을 설정하면 일치하는 결과가 제외됩니다",
+    "NodeHelp": "이름으로 노드를 필터링하고 노드에 마우스를 올려 전체 경로를 확인하세요",
+    "MatchType": "일치 방식",
+    "Value": "값",
+    "MultiValue": "값을 선택한 뒤 쉼표를 입력하면 다른 값을 추가할 수 있습니다",
+    "NodeTouchHelp": "이름으로 노드를 필터링하세요. 노드를 선택한 뒤 필터 표시줄에서 하위 노드 포함 여부를 선택할 수 있습니다",
+    "MatchNone": "조건에 맞는 결과 제외"
   },
   "SearchOperatorExcludeEquals": "같지 않음",
   "SearchOperatorExcludeContains": "포함하지 않음",

@@ -5910,7 +5910,15 @@
     "FindField": "項目の絞り込み",
     "FilterFields": "項目名またはキーを入力して絞り込む",
     "Keyboard": "キー操作",
-    "SelectField": "↑ ↓ で移動し、Enter で選択"
+    "SelectField": "↑ ↓ で移動し、Enter で選択",
+    "ExcludeFields": "項目で除外",
+    "ExcludeHelp": "項目を選んで条件を設定すると、一致する結果が除外されます",
+    "NodeHelp": "名前でノードを絞り込めます。ノードにカーソルを合わせるとフルパスを確認できます",
+    "MatchType": "一致条件",
+    "Value": "値",
+    "MultiValue": "値を選択した後、カンマを入力すると別の値を追加できます",
+    "NodeTouchHelp": "名前でノードを絞り込みます。選択後、条件バーで子孫ノードを含めるかどうかを切り替えられます",
+    "MatchNone": "条件に一致する結果を除外"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

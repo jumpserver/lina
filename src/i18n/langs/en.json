@@ -5904,7 +5904,15 @@
     "FindField": "Find a field",
     "FilterFields": "Type a field label or key",
     "Keyboard": "Keyboard",
-    "SelectField": "Use ↑ ↓ to move, Enter to select"
+    "SelectField": "Use ↑ ↓ to move, Enter to select",
+    "ExcludeFields": "Exclude by field",
+    "ExcludeHelp": "Choose a field and set a condition to exclude matching results",
+    "NodeHelp": "Type a name to filter nodes. Hover over a node to see its full path",
+    "MatchType": "Match type",
+    "Value": "value",
+    "MultiValue": "After selecting a value, type a comma to add another",
+    "NodeTouchHelp": "Type a name to filter nodes. After selecting one, choose whether to include its descendants in the filter bar",
+    "MatchNone": "Exclude matching results"
   },
   "SearchOperatorExcludeEquals": "Does not equal",
   "SearchOperatorExcludeContains": "Does not contain",

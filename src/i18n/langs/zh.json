@@ -5904,7 +5904,15 @@
     "FindField": "筛选字段",
     "FilterFields": "输入名称或属性值快速筛选",
     "Keyboard": "键盘选择",
-    "SelectField": "用 ↑ ↓ 切换，按 Enter 选中"
+    "SelectField": "用 ↑ ↓ 切换，按 Enter 选中",
+    "ExcludeFields": "按属性排除",
+    "ExcludeHelp": "选择属性并设置条件，符合条件的结果将被排除",
+    "NodeHelp": "输入名称筛选节点，悬停在节点上可查看完整路径",
+    "MatchType": "匹配方式",
+    "Value": "值",
+    "MultiValue": "选中一个值后，输入逗号可继续添加其他值",
+    "NodeTouchHelp": "输入名称筛选节点，选中后可在条件栏切换是否包含子节点",
+    "MatchNone": "排除符合条件的结果"
   },
   "SearchOperatorExcludeEquals": "排除等于",
   "SearchOperatorExcludeContains": "排除包含",
