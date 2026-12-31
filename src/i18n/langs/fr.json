@@ -5990,5 +5990,6 @@
   "AssetSecondaryAddresses": "Adresses secondaires",
   "AssetNormalAddress": "Adresse standard",
   "AssetDomainName": "Nom de domaine",
-  "QuickJobRemoveNode": "Retirer ce nœud"
+  "QuickJobRemoveNode": "Retirer ce nœud",
+  "ServiceAccount": "Compte de service"
 }

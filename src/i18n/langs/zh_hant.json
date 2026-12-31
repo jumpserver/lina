@@ -5901,5 +5901,6 @@
   "AssetSecondaryAddresses": "輔助位址",
   "AssetNormalAddress": "一般位址",
   "AssetDomainName": "網域名稱",
-  "QuickJobRemoveNode": "移除此節點"
+  "QuickJobRemoveNode": "移除此節點",
+  "ServiceAccount": "服務帳號"
 }
