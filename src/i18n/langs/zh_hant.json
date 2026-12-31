@@ -950,7 +950,7 @@
   "DriverInstanceCreateFailed": "驅動實例建立失敗",
   "DriverInstanceCreated": "驅動實例已建立",
   "DropConfirmMsg": "你想移動節點: {src} 到 {dst} 下嗎?",
-  "Duplicate": "Copy",
+  "Duplicate": "副本",
   "DuplicateFileExists": "不允許上傳同名文件,請刪除同名文件",
   "Duration": "時長",
   "DurationSeconds": "耗時 (s)",
