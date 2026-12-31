@@ -19,6 +19,13 @@ export default {
   },
   data() {
     const vm = this
+    const canDelete = (row) => {
+      const currentOrg = vm.$store.getters.currentOrg
+      return (
+        vm.$hasPerm('tickets.delete_ticketflow') &&
+        (currentOrg.is_root || row.org_id === currentOrg.id)
+      )
+    }
     return {
       createDrawer: () => import('@/views/tickets/TicketFlow/FlowCreateUpdate'),
       detailDrawer: () => import('@/views/tickets/TicketFlow/Detail'),
@@ -70,7 +77,8 @@ export default {
             prop: 'actions',
             formatterArgs: {
               hasClone: false,
-              hasDelete: false,
+              hasDelete: true,
+              canDelete: ({ row }) => canDelete(row),
               canUpdate: () => {
                 return vm.$hasPerm('tickets.change_ticketflow')
               }
@@ -80,7 +88,7 @@ export default {
       },
       headerActions: {
         hasLeftActions: true,
-        hasBulkDelete: false,
+        hasBulkDelete: ({ selectedRows }) => selectedRows.every(canDelete),
         createRoute: { name: 'TicketFlowCreate' },
         hasSearch: false,
         hasImport: false
