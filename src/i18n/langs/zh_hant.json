@@ -5900,5 +5900,6 @@
   "AssetPrimaryAddress": "主要位址",
   "AssetSecondaryAddresses": "輔助位址",
   "AssetNormalAddress": "一般位址",
-  "AssetDomainName": "網域名稱"
+  "AssetDomainName": "網域名稱",
+  "QuickJobRemoveNode": "移除此節點"
 }

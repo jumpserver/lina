@@ -5989,5 +5989,6 @@
   "AssetPrimaryAddress": "Adresse principale",
   "AssetSecondaryAddresses": "Adresses secondaires",
   "AssetNormalAddress": "Adresse standard",
-  "AssetDomainName": "Nom de domaine"
+  "AssetDomainName": "Nom de domaine",
+  "QuickJobRemoveNode": "Retirer ce nœud"
 }

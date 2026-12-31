@@ -5895,5 +5895,6 @@
   "AssetPrimaryAddress": "Primary address",
   "AssetSecondaryAddresses": "Secondary addresses",
   "AssetNormalAddress": "Standard address",
-  "AssetDomainName": "Domain name"
+  "AssetDomainName": "Domain name",
+  "QuickJobRemoveNode": "Remove this node"
 }

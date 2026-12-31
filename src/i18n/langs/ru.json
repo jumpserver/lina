@@ -5895,5 +5895,6 @@
   "AssetPrimaryAddress": "Основной адрес",
   "AssetSecondaryAddresses": "Дополнительные адреса",
   "AssetNormalAddress": "Обычный адрес",
-  "AssetDomainName": "Доменное имя"
+  "AssetDomainName": "Доменное имя",
+  "QuickJobRemoveNode": "Убрать этот узел"
 }
