@@ -982,7 +982,7 @@
   "DriverInstanceCreateFailed": "Échec de la création de l'instance du pilote",
   "DriverInstanceCreated": "Instance de pilote créée",
   "DropConfirmMsg": "Voulez-vous déplacer le nœud : {src} vers {dst} ?",
-  "Duplicate": "Dupliquer",
+  "Duplicate": "Copie",
   "DuplicateFileExists": "L'envoi d'un fichier portant le même nom n'est pas autorisé, veuillez supprimer le fichier existant",
   "Duration": "Durée",
   "DurationSeconds": "Durée (s)",

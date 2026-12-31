@@ -203,7 +203,7 @@ function defaultRowActions(owner, colActions) {
     },
     {
       name: 'clone',
-      title: owner.$t('Duplicate'),
+      title: owner.$t('Clone'),
       icon: ACTION_ICON_MAP.clone,
       has: colActions.hasClone,
       can: colActions.canClone,
