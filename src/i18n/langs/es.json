@@ -5898,5 +5898,8 @@
   "AssetNormalAddress": "Dirección estándar",
   "AssetDomainName": "Nombre de dominio",
   "QuickJobRemoveNode": "Quitar este nodo",
-  "ServiceAccount": "Cuenta de servicio"
+  "ServiceAccount": "Cuenta de servicio",
+  "SshKeyRules": {
+    "ChangeWarning": "Al cambiar el algoritmo o la longitud de la clave se genera un nuevo par de claves. Las cuentas que siguen esta plantilla lo usarán de inmediato. Distribuya la nueva clave pública a los activos para mantener el acceso."
+  }
 }

@@ -5900,5 +5900,8 @@
   "AssetNormalAddress": "Địa chỉ thông thường",
   "AssetDomainName": "Tên miền",
   "QuickJobRemoveNode": "Xóa nút này",
-  "ServiceAccount": "Tài khoản dịch vụ"
+  "ServiceAccount": "Tài khoản dịch vụ",
+  "SshKeyRules": {
+    "ChangeWarning": "Thay đổi thuật toán hoặc độ dài khóa sẽ tạo một cặp khóa mới. Các tài khoản theo mẫu này sẽ sử dụng cặp khóa mới ngay lập tức. Hãy đẩy khóa công khai mới đến tài sản để duy trì quyền truy cập."
+  }
 }

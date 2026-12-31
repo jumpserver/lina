@@ -5,6 +5,45 @@ import AutomationParams from '@/components/Apps/AutomationParams'
 import { getSecretTypeOptions } from '@/components/Apps/AccountCreateUpdateForm/const'
 import i18n from '@/i18n/i18n'
 import { ref } from 'vue'
+import SshKeyRules from './SshKeyRules.vue'
+import { encryptPassword } from '@/utils/secure'
+
+const typedSecretFields = ['ssh_key', 'token', 'access_key', 'api_key']
+
+export function cleanTemplateForm(value) {
+  const isRandomSecret = value.secret_strategy === 'random'
+  const typedSecretField = typedSecretFields.includes(value.secret_type) ? value.secret_type : null
+
+  if (isRandomSecret) {
+    delete value.secret
+  } else if (typedSecretField) {
+    value.secret = value[typedSecretField]
+  }
+
+  typedSecretFields.forEach((field) => delete value[field])
+
+  if (value.secret) {
+    value.secret = encryptPassword(value.secret)
+  } else {
+    delete value.secret
+  }
+
+  if (value.secret_type !== 'ssh_key' || isRandomSecret) {
+    delete value.passphrase
+  }
+  if (value.secret_type !== 'password' || !isRandomSecret) {
+    delete value.password_rules
+  }
+
+  if (value.secret_type !== 'ssh_key' || !isRandomSecret) {
+    delete value.ssh_key_rules
+  } else if (!value.ssh_key_rules?.algorithm) {
+    value.ssh_key_rules = { algorithm: 'rsa', bits: 2048 }
+  }
+
+  delete value.is_sync_account
+  return value
+}
 
 export const templateFields = (vm) => {
   return [
@@ -15,6 +54,7 @@ export const templateFields = (vm) => {
         'secret_type',
         'secret_strategy',
         'password_rules',
+        'ssh_key_rules',
         'secret',
         'ssh_key',
         'token',
@@ -122,6 +162,13 @@ export const templateFieldsMeta = (vm) => {
       },
       hidden: (formValue) =>
         formValue.secret_type !== 'api_key' || formValue.secret_strategy === 'random'
+    },
+    ssh_key_rules: {
+      component: SshKeyRules,
+      el: { originalRules: null },
+      label: vm.$t('SettingsPrivateKey.Algorithm'),
+      hidden: ({ secret_strategy, secret_type }) =>
+        secret_strategy !== 'random' || secret_type !== 'ssh_key'
     },
     password_rules: {
       component: PasswordRule,

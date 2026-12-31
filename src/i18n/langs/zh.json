@@ -5897,5 +5897,8 @@
   "AssetNormalAddress": "普通地址",
   "AssetDomainName": "域名",
   "QuickJobRemoveNode": "移除该节点",
-  "ServiceAccount": "服务账号"
+  "ServiceAccount": "服务账号",
+  "SshKeyRules": {
+    "ChangeWarning": "更改算法或密钥长度会生成新的密钥对，跟随此模板的账号将立即使用新密钥。请及时将新公钥推送到资产，以免连接失败。"
+  }
 }
