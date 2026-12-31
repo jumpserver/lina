@@ -6265,7 +6265,6 @@
     "CopyLink": "Copiar enlace",
     "PausedPlanHelp": "La programación está en pausa ({schedule}) y seguirá en pausa después de guardar.",
     "SchedulePreview": "Vista previa de la próxima ejecución",
-    "ExecutionStatus": "Estado de ejecución",
     "EditingOthers": "Está editando esta tarea junto con {names}.",
     "EditingAnotherTab": "También está editando esta tarea en otra ventana.",
     "DraftConflict": "La tarea ha cambiado. No se guardaron los cambios. Copie lo que quiera conservar antes de volver a abrir la tarea.",
@@ -6280,7 +6279,9 @@
     "LegacyDraft": "Esta tarea contiene un borrador de una versión anterior. Al guardarlo, se aplicará a las próximas ejecuciones.",
     "LegacyPlan": "La programación pendiente de la versión anterior es «{schedule}». Al guardar, se eliminará ese borrador.",
     "SchedulePinHelp": "Las tareas programadas usan una versión fija. Si selecciona «Última publicada», se fijará la última versión publicada en el momento de guardar.",
-    "ConfirmScheduleChange": "La programación cambiará de «{before}» a «{after}». ¿Guardar los cambios?"
+    "ConfirmScheduleChange": "La programación cambiará de «{before}» a «{after}». ¿Guardar los cambios?",
+    "LastNormal": "Última ejecución estándar",
+    "LastDryRun": "Última simulación"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

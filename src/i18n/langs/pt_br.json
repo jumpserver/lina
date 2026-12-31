@@ -6265,7 +6265,6 @@
     "CopyLink": "Copiar link",
     "PausedPlanHelp": "O agendamento está pausado ({schedule}) e continuará pausado depois de salvar.",
     "SchedulePreview": "Prévia da próxima execução",
-    "ExecutionStatus": "Status de execução",
     "EditingOthers": "Você está editando esta tarefa ao mesmo tempo que {names}.",
     "EditingAnotherTab": "Você também está editando esta tarefa em outra janela.",
     "DraftConflict": "A tarefa mudou. Suas alterações não foram salvas. Copie o que deseja manter antes de reabrir a tarefa.",
@@ -6280,7 +6279,9 @@
     "LegacyDraft": "Esta tarefa contém um rascunho de uma versão anterior. Ao salvar, ele será aplicado às próximas execuções.",
     "LegacyPlan": "O agendamento pendente da versão anterior é “{schedule}”. Ao salvar, esse rascunho será excluído.",
     "SchedulePinHelp": "As tarefas agendadas usam uma versão fixa. Ao escolher “Última publicada”, a versão publicada mais recente no momento de salvar será fixada.",
-    "ConfirmScheduleChange": "O agendamento mudará de “{before}” para “{after}”. Salvar alterações?"
+    "ConfirmScheduleChange": "O agendamento mudará de “{before}” para “{after}”. Salvar alterações?",
+    "LastNormal": "Última execução padrão",
+    "LastDryRun": "Última simulação"
   },
   "FileTransferResults": "Resultados da transferência"
 }

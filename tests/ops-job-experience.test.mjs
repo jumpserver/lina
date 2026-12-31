@@ -4,6 +4,7 @@ import test from 'node:test'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { transformSync } from 'esbuild'
 import * as Vue from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { RouterLink } from 'vue-router'
 import * as library from '../src/views/ops/Library/library.js'
 import * as workspace from '../src/utils/jms/opsWorkspace.js'
@@ -131,11 +132,15 @@ test('restore code checks the saved job seen when the confirmation opened', asyn
 
 test('job lists keep one run button and only edit, schedule and delete in More', async () => {
   const { default: view } = await load('Job/index.vue', {
+    '@/views/ops/Execution/columns': await load('Execution/columns.js', { vue: Vue }),
+    '@/components/Table/AutoDataTable/utils': { getTextDisplayWidth: label => label.length * 7 },
     vue: Vue, './sections': sections, '@/utils/jms/opsWorkspace': workspace,
     '@/utils/jms/jobSource': jobSource, '@/utils/jms/resourceRevisions': revisions
   })
   for (const [name, joined, scheduled, query] of [
     ['JobManagement', false, false, ''],
+    ['RecentJobs', true, false, '?workspace_scope=joined&recent=1'],
+    ['FavoriteJobs', true, false, '?workspace_scope=joined&favorites=1'],
     ['WorkspaceSchedules', false, true, '?scheduled=true'],
     ['ScheduledJobs', true, true, '?workspace_scope=joined&scheduled=true']
   ]) {
@@ -155,8 +160,19 @@ test('job lists keep one run button and only edit, schedule and delete in More',
       assert.ok(fields.includes('code_source'))
       assert.ok(!fields.includes('latest_revision'))
       assert.ok(!fields.includes('has_unpublished_changes'))
+      assert.ok(!fields.includes('last_status'))
+      assert.ok(fields.includes('last_normal_status'))
+      assert.equal(fields.indexOf('last_check_status'), fields.indexOf('last_normal_status') + 1)
     }
-    assert.equal(columnsMeta.last_status.label, 'OpsJobConsole.ExecutionStatus')
+    const time = name === 'RecentJobs' ? 'last_used' : 'date_last_run'
+    assert.ok(columns.includes(time))
+    assert.ok(!columnsShow.default.includes(time))
+    const { last_normal_status: normal, last_check_status: check } = columnsMeta
+    assert.equal(normal.label, 'OpsJobConsole.LastNormal')
+    assert.equal(check.label, 'OpsJobConsole.LastDryRun')
+    assert.equal(check.formatter({}, null, null), '—')
+    assert.match(await renderToString(normal.formatter({}, null, { value: 'failed', label: 'Failed' })), /danger.*Failed/)
+    assert.match(await renderToString(check.formatter({}, null, { value: 'success', label: 'Success' })), /success.*Success/)
     const describe = columnsMeta.code_source.formatter
     assert.equal(describe({ module: { label: 'Shell' }, code_source: { name: '', version: 2 } }), 'Shell v2')
     assert.equal(describe({ code_source: { name: 'Backup', version: 3 } }), 'Backup v3')
@@ -257,6 +273,15 @@ test('refresh waits for each load and pauses when hidden, deactivated or finishe
   onRunsLoaded({ data: [{ is_finished: true }], refresh })
   tick()
   assert.equal(calls, 3)
+  for (const [field, value] of [['last_normal_status', 'running'], ['last_check_status', 'queued']]) {
+    const before = calls
+    onRunsLoaded({ data: [{ last_status: { value: 'success' }, [field]: { value } }], refresh })
+    tick()
+    assert.equal(calls, before + 1)
+  }
+  onRunsLoaded({ data: [{ last_normal_status: { value: 'failed' }, last_check_status: { value: 'success' } }], refresh })
+  tick()
+  assert.equal(calls, 5)
   hooks.onBeforeUnmount()
 })
 

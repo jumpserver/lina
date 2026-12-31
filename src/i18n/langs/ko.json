@@ -6267,7 +6267,6 @@
     "CopyLink": "링크 복사",
     "PausedPlanHelp": "일정이 일시 중지되었습니다({schedule}). 저장한 후에도 일시 중지 상태가 유지됩니다.",
     "SchedulePreview": "다음 실행 미리 보기",
-    "ExecutionStatus": "실행 상태",
     "EditingOthers": "{names} 님도 이 작업을 편집하고 있습니다.",
     "EditingAnotherTab": "다른 창에서도 이 작업을 편집하고 있습니다.",
     "DraftConflict": "작업이 변경되어 수정 사항이 저장되지 않았습니다. 유지할 내용을 복사한 후 작업을 다시 여세요.",
@@ -6282,7 +6281,9 @@
     "LegacyDraft": "이 작업에는 이전 버전의 초안이 있습니다. 저장하면 다음 실행부터 적용됩니다.",
     "LegacyPlan": "이전 버전에서 적용하지 않은 일정은 {schedule}입니다. 저장하면 이 초안이 삭제됩니다.",
     "SchedulePinHelp": "예약 작업은 고정 버전을 사용합니다. “최신 게시 버전”을 선택하면 저장 시점의 최신 게시 버전으로 고정됩니다.",
-    "ConfirmScheduleChange": "일정을 “{before}”에서 “{after}”(으)로 변경하고 저장할까요?"
+    "ConfirmScheduleChange": "일정을 “{before}”에서 “{after}”(으)로 변경하고 저장할까요?",
+    "LastNormal": "최근 일반 실행",
+    "LastDryRun": "최근 모의 실행"
   },
   "FileTransferResults": "전송 결과"
 }

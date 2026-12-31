@@ -6290,7 +6290,6 @@
     "CopyLink": "Copy link",
     "PausedPlanHelp": "The schedule is paused ({schedule}) and will remain paused after saving.",
     "SchedulePreview": "Next run preview",
-    "ExecutionStatus": "Run status",
     "EditingOthers": "You are editing this job alongside {names}.",
     "EditingAnotherTab": "You are also editing this job in another window.",
     "DraftConflict": "The job has changed. Your changes weren’t saved. Copy anything you want to keep before reopening the job.",
@@ -6305,7 +6304,9 @@
     "LegacyDraft": "This job has a draft from an earlier release. Saving will apply it to future runs.",
     "LegacyPlan": "The pending schedule from an earlier release is {schedule}. Saving will clear this draft.",
     "SchedulePinHelp": "Scheduled jobs use a fixed version. If you select “Latest published”, the job will use the version that is latest when you save.",
-    "ConfirmScheduleChange": "Change the schedule from “{before}” to “{after}” and save?"
+    "ConfirmScheduleChange": "Change the schedule from “{before}” to “{after}” and save?",
+    "LastNormal": "Last normal run",
+    "LastDryRun": "Last dry run"
   },
   "FileTransferResults": "Transfer results"
 }

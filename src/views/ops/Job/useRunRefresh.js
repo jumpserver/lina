@@ -32,7 +32,11 @@ export function useRunRefresh() {
     onRunsLoaded(event) {
       refresh = event.refresh
       pending = event.data.some(
-        (row) => ['queued', 'running'].includes(row.last_status?.value) || row.is_finished === false
+        (row) =>
+          row.is_finished === false ||
+          [row.last_normal_status, row.last_check_status, row.last_status].some(
+            (status) => status?.value === 'queued' || status?.value === 'running'
+          )
       )
       schedule()
     },

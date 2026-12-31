@@ -12,6 +12,10 @@ function executionMark(type, icon, text, title) {
   ])
 }
 
+export function executionStatusMark(type, text) {
+  return executionMark(type, 'fa-circle fa-2xs', text)
+}
+
 export function executionStatusColumns(t) {
   return {
     run_options: {
@@ -39,9 +43,7 @@ export function executionStatusColumns(t) {
       showOverflowTooltip: true,
       formatter: (row) => {
         const status = executionStatus(t, row)
-        return status
-          ? executionMark(statusTypes[status.level], 'fa-circle fa-2xs', status.text)
-          : '-'
+        return status ? executionStatusMark(statusTypes[status.level], status.text) : '-'
       }
     }
   }

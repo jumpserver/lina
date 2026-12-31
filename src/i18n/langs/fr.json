@@ -6358,7 +6358,6 @@
     "CopyLink": "Copier le lien",
     "PausedPlanHelp": "La planification est suspendue ({schedule}) et le restera après enregistrement.",
     "SchedulePreview": "Aperçu de la prochaine exécution",
-    "ExecutionStatus": "État d’exécution",
     "EditingOthers": "Vous modifiez cette tâche en même temps que {names}.",
     "EditingAnotherTab": "Vous modifiez aussi cette tâche dans une autre fenêtre.",
     "DraftConflict": "La tâche a changé. Vos modifications n’ont pas été enregistrées. Copiez ce que vous souhaitez conserver avant de rouvrir la tâche.",
@@ -6373,7 +6372,9 @@
     "LegacyDraft": "Cette tâche contient un brouillon d’une version antérieure. L’enregistrement l’appliquera aux prochaines exécutions.",
     "LegacyPlan": "La planification non appliquée de la version précédente est « {schedule} ». L’enregistrement supprimera ce brouillon.",
     "SchedulePinHelp": "Les tâches planifiées utilisent une version fixe. Si vous choisissez « Dernière publiée », la dernière version publiée au moment de l’enregistrement sera conservée.",
-    "ConfirmScheduleChange": "La planification passera de « {before} » à « {after} ». Enregistrer les modifications ?"
+    "ConfirmScheduleChange": "La planification passera de « {before} » à « {after} ». Enregistrer les modifications ?",
+    "LastNormal": "Dernière exécution standard",
+    "LastDryRun": "Dernière simulation"
   },
   "FileTransferResults": "Résultats du transfert"
 }

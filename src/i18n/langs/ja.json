@@ -6271,7 +6271,6 @@
     "CopyLink": "リンクをコピー",
     "PausedPlanHelp": "スケジュールは一時停止中です（{schedule}）。保存後も一時停止したままです。",
     "SchedulePreview": "次回実行のプレビュー",
-    "ExecutionStatus": "実行状態",
     "EditingOthers": "{names} もこのジョブを編集中です。",
     "EditingAnotherTab": "別のウィンドウでもこのジョブを編集中です。",
     "DraftConflict": "ジョブが更新されたため、変更は保存されませんでした。残しておきたい内容をコピーしてから、ジョブを開き直してください。",
@@ -6286,7 +6285,9 @@
     "LegacyDraft": "このジョブには旧バージョンの下書きがあります。保存すると、次回以降の実行に適用されます。",
     "LegacyPlan": "旧バージョンの未適用のスケジュールは「{schedule}」です。保存するとこの下書きは削除されます。",
     "SchedulePinHelp": "定期実行ジョブは固定バージョンを使用します。「最新の公開版」を選ぶと、保存時点で最新の公開版に固定されます。",
-    "ConfirmScheduleChange": "スケジュールを「{before}」から「{after}」に変更して保存しますか？"
+    "ConfirmScheduleChange": "スケジュールを「{before}」から「{after}」に変更して保存しますか？",
+    "LastNormal": "直近の通常実行",
+    "LastDryRun": "直近の模擬実行"
   },
   "FileTransferResults": "転送結果"
 }

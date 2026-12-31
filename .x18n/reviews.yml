@@ -10239,16 +10239,6 @@ sources:
     vi: a7cdcff8325bd
     zh: a7cdcff8325bd
     zh_hant: a7cdcff8325bd
-  OpsJobConsole.ExecutionStatus:
-    es: 1bcc182763581d
-    fr: 1bcc182763581d
-    ja: 1bcc182763581d
-    ko: 1bcc182763581d
-    pt_br: 1bcc182763581d
-    ru: 1bcc182763581d
-    vi: 1bcc182763581d
-    zh: 1bcc182763581d
-    zh_hant: 1bcc182763581d
   OpsJobConsole.Favorite:
     es: fde48579fb567
     fr: fde48579fb567
@@ -10329,6 +10319,26 @@ sources:
     vi: 10d7c1fff86bcc
     zh: 10d7c1fff86bcc
     zh_hant: 10d7c1fff86bcc
+  OpsJobConsole.LastDryRun:
+    es: 1c02f90449f3ff
+    fr: 1c02f90449f3ff
+    ja: 1c02f90449f3ff
+    ko: 1c02f90449f3ff
+    pt_br: 1c02f90449f3ff
+    ru: 1c02f90449f3ff
+    vi: 1c02f90449f3ff
+    zh: 1c02f90449f3ff
+    zh_hant: 1c02f90449f3ff
+  OpsJobConsole.LastNormal:
+    es: 26cef605813f4
+    fr: 26cef605813f4
+    ja: 26cef605813f4
+    ko: 26cef605813f4
+    pt_br: 26cef605813f4
+    ru: 26cef605813f4
+    vi: 26cef605813f4
+    zh: 26cef605813f4
+    zh_hant: 26cef605813f4
   OpsJobConsole.LegacyDraft:
     es: 18af520b1041c8
     fr: 18af520b1041c8

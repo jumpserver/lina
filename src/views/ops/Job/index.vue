@@ -43,6 +43,7 @@
 import { defineAsyncComponent, markRaw } from 'vue'
 import { ElSkeleton } from 'element-plus'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
+import { executionStatusMark } from '@/views/ops/Execution/columns'
 import {
   getWorkspacePerms,
   rowLocation,
@@ -59,6 +60,7 @@ import { templateTargetLabel } from '@/utils/jms/targets'
 import { jobCodeLabel, jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
 import RunConfirmation from './RunConfirmation.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
+import { getTextDisplayWidth } from '@/components/Table/AutoDataTable/utils'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
 import {
@@ -66,6 +68,16 @@ import {
   DateFormatter,
   DetailFormatter
 } from '@/components/Table/TableFormatters'
+
+const statusTypes = {
+  success: 'success',
+  partial: 'warning',
+  queued: 'warning',
+  running: 'primary',
+  cancelled: 'info',
+  timeout: 'warning',
+  failed: 'danger'
+}
 
 export default {
   setup: useRunRefresh,
@@ -99,6 +111,18 @@ export default {
     const identity = joined || perms.isTeam ? ['owner', 'run_as'] : ['run_as']
     const scope = joined ? ['workspace_id'] : []
     const lastRun = recent ? 'last_used' : 'date_last_run'
+    const results = ['last_normal_status', 'last_check_status']
+    const resultColumn = (label) => ({
+      label,
+      width: `${Math.max(92, getTextDisplayWidth(label) + 32)}px`,
+      sortable: false,
+      showOverflowTooltip: true,
+      formatter: (row, column, status) => {
+        if (!status) return '—'
+        const text = status.value === 'partial' ? this.$t('Partial') : status.label
+        return executionStatusMark(statusTypes[status.value], text)
+      }
+    })
     return {
       joined,
       scheduled,
@@ -117,7 +141,7 @@ export default {
       tableConfig: {
         url: '/api/v1/ops/job-templates/' + (query.size ? '?' + query : ''),
         columnsShow: {
-          min: ['is_favorite', 'name', ...scope, 'actions'],
+          min: ['is_favorite', 'name', ...scope, ...results, 'actions'],
           default: [
             'is_favorite',
             'name',
@@ -127,8 +151,7 @@ export default {
             ...(scheduled
               ? ['periodic_display', 'next_run', ...identity]
               : ['targets', ...(!joined ? ['periodic_display'] : [])]),
-            'last_status',
-            lastRun,
+            ...results,
             'actions'
           ]
         },
@@ -138,7 +161,7 @@ export default {
           ...scope,
           'type',
           'code_source',
-          'last_status',
+          ...results,
           'summary',
           'average_time_cost',
           'targets',
@@ -197,7 +220,7 @@ export default {
             }
           },
           type: {
-            ...(scheduled ? { width: '88px' } : { minWidth: '124px' }),
+            width: '88px',
             formatter: (row) => jobSourceLabel(this.$t, row)
           },
           comment: {
@@ -253,27 +276,8 @@ export default {
             sortable: false,
             formatter: (row) => templateTargetLabel(row, this.$t)
           },
-          last_status: {
-            label: this.$t('OpsJobConsole.ExecutionStatus'),
-            width: '100px',
-            formatter: ({ last_status: status }) => {
-              if (!status) return '-'
-              const type = {
-                success: 'success',
-                partial: 'warning',
-                queued: 'warning',
-                running: 'primary',
-                cancelled: 'info',
-                timeout: 'warning',
-                failed: 'danger'
-              }
-              return (
-                <el-tag type={type[status.value]} size="small" disable-transitions>
-                  {status.value === 'partial' ? this.$t('Partial') : status.label}
-                </el-tag>
-              )
-            }
-          },
+          last_normal_status: resultColumn(this.$t('OpsJobConsole.LastNormal')),
+          last_check_status: resultColumn(this.$t('OpsJobConsole.LastDryRun')),
           [lastRun]: {
             label: this.$t(recent ? 'RecentlyUsed' : 'LatestExecution'),
             width: scheduled ? '92px' : '140px',

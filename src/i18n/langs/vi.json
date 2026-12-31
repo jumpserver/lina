@@ -6267,7 +6267,6 @@
     "CopyLink": "Sao chép liên kết",
     "PausedPlanHelp": "Lịch chạy đã tạm dừng ({schedule}) và vẫn sẽ tạm dừng sau khi lưu.",
     "SchedulePreview": "Xem trước lần chạy tiếp theo",
-    "ExecutionStatus": "Trạng thái thực thi",
     "EditingOthers": "Bạn đang chỉnh sửa tác vụ này cùng với {names}.",
     "EditingAnotherTab": "Bạn cũng đang chỉnh sửa tác vụ này trong một cửa sổ khác.",
     "DraftConflict": "Tác vụ đã thay đổi. Các chỉnh sửa của bạn chưa được lưu. Hãy sao chép nội dung cần giữ lại trước khi mở lại tác vụ.",
@@ -6282,7 +6281,9 @@
     "LegacyDraft": "Tác vụ này có bản nháp từ phiên bản trước. Sau khi lưu, bản nháp sẽ được áp dụng cho các lần chạy tiếp theo.",
     "LegacyPlan": "Lịch chạy chưa áp dụng từ phiên bản trước là “{schedule}”. Khi lưu, bản nháp này sẽ bị xóa.",
     "SchedulePinHelp": "Tác vụ theo lịch dùng phiên bản cố định. Nếu chọn “Bản xuất bản mới nhất”, tác vụ sẽ giữ nguyên phiên bản mới nhất đã xuất bản tại thời điểm lưu.",
-    "ConfirmScheduleChange": "Lịch chạy sẽ đổi từ “{before}” sang “{after}”. Bạn có muốn lưu không?"
+    "ConfirmScheduleChange": "Lịch chạy sẽ đổi từ “{before}” sang “{after}”. Bạn có muốn lưu không?",
+    "LastNormal": "Lần chạy thường gần nhất",
+    "LastDryRun": "Lần mô phỏng gần nhất"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }
