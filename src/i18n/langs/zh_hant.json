@@ -5902,5 +5902,8 @@
   "AssetNormalAddress": "一般位址",
   "AssetDomainName": "網域名稱",
   "QuickJobRemoveNode": "移除此節點",
-  "ServiceAccount": "服務帳號"
+  "ServiceAccount": "服務帳號",
+  "SshKeyRules": {
+    "ChangeWarning": "變更演算法或金鑰長度會產生新的金鑰組，跟隨此範本的帳號將立即使用新金鑰。請及時將新公鑰推送至資產，以免連線失敗。"
+  }
 }

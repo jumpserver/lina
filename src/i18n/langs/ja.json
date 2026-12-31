@@ -5904,5 +5904,8 @@
   "AssetNormalAddress": "通常のアドレス",
   "AssetDomainName": "ドメイン名",
   "QuickJobRemoveNode": "このノードを削除",
-  "ServiceAccount": "サービスアカウント"
+  "ServiceAccount": "サービスアカウント",
+  "SshKeyRules": {
+    "ChangeWarning": "アルゴリズムまたは鍵長を変更すると、新しい鍵ペアが生成され、このテンプレートに追従するアカウントにすぐに適用されます。接続を維持するため、新しい公開鍵を資産に配布してください。"
+  }
 }

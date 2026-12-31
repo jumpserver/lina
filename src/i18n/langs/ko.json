@@ -5900,5 +5900,8 @@
   "AssetNormalAddress": "일반 주소",
   "AssetDomainName": "도메인 이름",
   "QuickJobRemoveNode": "이 노드 제거",
-  "ServiceAccount": "서비스 계정"
+  "ServiceAccount": "서비스 계정",
+  "SshKeyRules": {
+    "ChangeWarning": "알고리즘이나 키 길이를 변경하면 새 키 쌍이 생성되고 이 템플릿을 따르는 계정에 즉시 적용됩니다. 연결이 끊기지 않도록 새 공개 키를 자산에 배포하세요."
+  }
 }
