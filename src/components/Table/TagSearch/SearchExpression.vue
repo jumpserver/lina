@@ -44,14 +44,12 @@
         @scroll="updateScroll"
       />
       <!-- Password managers can treat “Username” in a placeholder or preceding text as a login label. -->
-      <div
+      <SearchPaint
         ref="paint"
-        aria-hidden="true"
+        :parts="painted"
         class="search-paint"
         :style="{ transform: 'translateX(-' + scroll + 'px)' }"
-      >
-        <span v-for="(part, i) in painted" :key="i" :class="part.type">{{ part.text }}</span>
-      </div>
+      />
       <span
         v-if="keywordHint"
         aria-hidden="true"
@@ -248,6 +246,7 @@ import {
 import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
 import LiteralSearchShortcut from './LiteralSearchShortcut.vue'
 import SearchMenuHeading from './SearchMenuHeading.vue'
+import SearchPaint from './SearchPaint.vue'
 import SearchHelpPanel from './SearchHelpPanel.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
 import { matchesOption } from './fields'
@@ -281,7 +280,7 @@ const props = defineProps({
   fieldMenuClass: { type: String, default: '' },
   alignFieldMenuRight: Boolean
 })
-const emit = defineEmits(['interaction-change', 'blur', 'edit'])
+const emit = defineEmits(['interaction-change', 'blur', 'edit', 'preview-change'])
 const { nextZIndex } = useZIndex()
 const menuId = 'list-search-' + useId()
 const root = ref()
@@ -354,7 +353,8 @@ function tokenizeDraft(text) {
   return tokenize(text, props.schema, { keywordOnly: hasOpenKeywordQuote(text) })
 }
 const parsed = computed(() => tokenizeDraft(draft.value))
-const draftIssue = computed(() => parseExpression(draft.value, props.schema).error)
+const draftResult = computed(() => parseExpression(draft.value, props.schema))
+const draftIssue = computed(() => draftResult.value.error)
 
 const painted = computed(() => {
   if (commandText.value === commandPrefix || currentCommand.value) {
@@ -1843,19 +1843,6 @@ async function submit(text = draft.value) {
   reset(false)
 }
 
-// Measure the painted text using the same metrics as the native caret.
-function textLeft(pos) {
-  const index = painted.value.findLastIndex((part) => part.start <= pos)
-  const token = paint.value.children[index]
-  if (!token || pos === draft.value.length) return paint.value.getBoundingClientRect().right
-  const offset = pos - painted.value[index].start
-  if (!offset) return token.getBoundingClientRect().left
-  const range = document.createRange()
-  range.setStart(token.firstChild, offset)
-  range.collapse(true)
-  return range.getBoundingClientRect().left
-}
-
 function menuMaxHeight(panel, availableHeight, stackedHelpHeight) {
   let limit = Math.max(0, Math.min(320, availableHeight))
   const list = panel.querySelector('.suggestion-scroll')
@@ -1906,33 +1893,55 @@ function fitMenuHeight(panel, availableHeight, stackedHelpHeight) {
   else if (aligned) row.scrollIntoView({ block: 'nearest' })
 }
 
-// Native scrolling can run before the clear button appears, or reset on blur.
-// Correct only a clipped caret after Vue has rendered the new text and width.
-function revealCaret() {
+// The editor reserves space at the end so the caret can move before text
+// gets clipped. Start the preview at that same boundary, in any font or locale.
+const previewing = ref(false)
+function updateEditor() {
   const editor = input.value
-  if (
-    !editor ||
-    !focused.value ||
-    composing.value ||
-    editor.selectionStart !== editor.selectionEnd
-  ) {
-    return
-  }
+  if (!editor) return
+  const width = editor.clientWidth - parseFloat(getComputedStyle(editor).paddingInlineEnd)
+  previewing.value = !!draft.value.trim() && width > 0 && paint.value.element.offsetWidth >= width
+
+  // Native scrolling can run before the clear button appears, or reset on blur.
+  if (!focused.value || composing.value || editor.selectionStart !== editor.selectionEnd) return
   if (editor.scrollWidth > editor.clientWidth) {
-    const x = textLeft(editor.selectionStart) - paint.value.getBoundingClientRect().left
-    const width = editor.clientWidth - parseFloat(getComputedStyle(editor).paddingInlineEnd)
+    const x =
+      paint.value.textLeft(editor.selectionStart) - paint.value.element.getBoundingClientRect().left
     if (x > editor.scrollLeft + width) editor.scrollLeft = Math.ceil(x - width)
     else if (x < editor.scrollLeft) editor.scrollLeft = Math.floor(x)
   }
   updateScroll()
 }
-watch([draft, caret, focused, composing], revealCaret, { flush: 'post' })
-watch(focused, (visible, _, onCleanup) => {
-  if (!visible || typeof ResizeObserver === 'undefined') return
-  const observer = new ResizeObserver(revealCaret)
-  observer.observe(input.value)
-  onCleanup(() => observer.disconnect())
+// Keep the draft separate from applied filters, saved searches and history.
+const preview = computed(() =>
+  previewing.value && draft.value
+    ? { parts: painted.value, caret: caret.value, conditions: draftResult.value.conditions || [] }
+    : null
+)
+watch(preview, (value) => emit('preview-change', value))
+onBeforeUnmount(() => {
+  if (previewing.value) emit('preview-change', null)
 })
+watch([draft, caret, focused, composing], updateEditor, { flush: 'post' })
+watch(
+  () => focused.value || !!draft.value,
+  (visible, _, onCleanup) => {
+    if (!visible || typeof ResizeObserver === 'undefined') return
+    // Opening the bar changes the table's height. Defer resize-driven changes
+    // until the next frame so WebKit can finish notifying the table observers.
+    let frame
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(updateEditor)
+    })
+    observer.observe(input.value)
+    observer.observe(paint.value.element)
+    onCleanup(() => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    })
+  }
+)
 
 watch(
   menu,
@@ -1950,7 +1959,7 @@ watch(
       let left
       if (inValue || /\s/u.test(draft.value.slice(0, pos))) {
         const box = input.value.getBoundingClientRect()
-        left = Math.max(box.left, Math.min(textLeft(pos), box.right))
+        left = Math.max(box.left, Math.min(paint.value.textLeft(pos), box.right))
       }
       const gap = 4
       const { x, y, placement, middlewareData } = await computePosition(reference, panel, {
@@ -2114,11 +2123,6 @@ defineExpose({ focus, reset, edit })
     pointer-events: none;
     width: max-content;
     inset: 0 auto auto 0;
-    @include syntax.tokens;
-    .value {
-      background: var(--search-value-bg);
-      border-radius: 3px;
-    }
   }
 }
 .search-submit {

@@ -10,6 +10,7 @@
     :align-field-menu-right="alignFieldMenuRight"
     @blur="$emit('blur')"
     @edit="$emit('edit', $event)"
+    @preview-change="$emit('preview-change', $event)"
     @interaction-change="$emit('interaction-change', $event)"
   />
 </template>
@@ -57,7 +58,15 @@ export default {
   name: 'TagSearch',
   components: { SearchExpression },
   inject: { columnOrTermCount: { default: null } },
-  emits: ['blur', 'conditions-change', 'interaction-change', 'tag-search', 'commit', 'edit'],
+  emits: [
+    'blur',
+    'conditions-change',
+    'interaction-change',
+    'tag-search',
+    'commit',
+    'edit',
+    'preview-change'
+  ],
   props: {
     nodeField: { type: Object, default: null },
     resourceTitle: { type: String, default: '' },

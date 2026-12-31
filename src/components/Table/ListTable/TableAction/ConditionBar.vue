@@ -7,9 +7,21 @@
       @scroll.passive="updateEndFade"
       @wheel="scrollConditions"
     >
-      <div v-for="(group, index) in conditions" :key="group.id" class="condition-bar__item">
+      <div v-for="(group, index) in groups" :key="group.id" class="condition-bar__item">
         <span v-if="index" class="condition-bar__join">{{ $t('SearchJoinAnd') }}</span>
+        <span
+          v-if="group.preview"
+          class="condition-chip condition-chip--preview"
+          aria-hidden="true"
+          @mousedown.prevent
+        >
+          <span v-button-tooltip="$t('Preview')" class="preview-icon">
+            <svg-icon icon-class="action-view" />
+          </span>
+          <SearchPaint ref="previewText" class="preview-text" :parts="preview.parts" />
+        </span>
         <el-tag
+          v-else
           :class="['condition-chip--' + group.source, { 'is-editing': group.editing }]"
           class="condition-chip"
           effect="plain"
@@ -100,7 +112,7 @@
         </el-tag>
       </div>
     </div>
-    <div class="condition-bar__actions">
+    <div v-if="conditions.length" class="condition-bar__actions">
       <el-button
         v-button-tooltip="{
           content: $t('SearchConditionsClearAll'),
@@ -209,11 +221,14 @@ import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
 import { actionMenuProps, bulkActionMenuProps, menuReference } from '../../actionMenu'
 import { appliedParts } from '../../TagSearch/expression'
 import ConditionText from '../../TagSearch/ConditionText.vue'
+import SearchPaint from '../../TagSearch/SearchPaint.vue'
 import LabelDot from '../../LabelPicker/LabelDot.vue'
+import { previewConditions } from './conditions'
 import SearchPinIcon from './SearchPinIcon.vue'
 
 const props = defineProps({
   conditions: { type: Array, required: true },
+  preview: { type: Object, default: null },
   pinned: Boolean,
   saveDisabled: Boolean,
   preset: { type: Object, default: null }
@@ -223,6 +238,7 @@ const bar = ref()
 const barWidth = useContainerWidth(bar)
 const saveMenuProps = computed(() => actionMenuProps('start', bar.value))
 const items = ref()
+const previewText = ref([])
 const hasMore = ref(false)
 const saveButton = ref()
 const saveIcon = ref()
@@ -233,29 +249,34 @@ const visible = ref(false)
 const showDelete = computed(() => props.preset && name.value.trim() === props.preset.name)
 const savedHint = computed(() => (props.preset ? i18n.t('SavedSearchConditions') : undefined))
 
+const groups = computed(() => previewConditions(props.conditions, props.preview))
+
 // Reveal additions, including another value of an existing filter. Scroll
 // only the condition strip so the page and open filter menus stay in place.
 watch(
   () => props.conditions.flatMap((group) => (group.alternatives || [group]).map((item) => item.id)),
   (ids, previous) => {
     const list = items.value
-    if (!list || list.scrollWidth <= list.clientWidth) return
+    if (!list || props.preview || list.scrollWidth <= list.clientWidth) return
     const existing = new Set(previous)
     const added = ids.findLastIndex((id) => !existing.has(id))
     if (added < 0) return
     const part = list.querySelectorAll('.condition-chip__part')[added]
     const chip = part.closest('.condition-chip')
     const target = chip.offsetWidth <= list.clientWidth ? chip : part
-    const { left, right, width } = target.getBoundingClientRect()
-    const bounds = list.getBoundingClientRect()
-    if (left < bounds.left || width > bounds.width) {
-      list.scrollLeft += left - bounds.left - 8
-    } else if (right > bounds.right) {
-      list.scrollLeft += right - bounds.right + 8
-    }
+    reveal(list, target.getBoundingClientRect())
   },
   { flush: 'post' }
 )
+
+function reveal(list, { left, right, width }) {
+  const bounds = list.getBoundingClientRect()
+  if (left < bounds.left || width > bounds.width) {
+    list.scrollLeft += left - bounds.left - 8
+  } else if (right > bounds.right) {
+    list.scrollLeft += right - bounds.right + 8
+  }
+}
 
 function updateEndFade() {
   const list = items.value
@@ -263,7 +284,23 @@ function updateEndFade() {
   hasMore.value = list.scrollWidth - list.clientWidth - Math.max(0, list.scrollLeft) > 1
 }
 
-watch([useContainerWidth(items), () => props.conditions], updateEndFade, { flush: 'post' })
+watch(
+  [useContainerWidth(items), () => props.conditions, () => props.preview],
+  () => {
+    const list = items.value
+    if (props.preview && list.scrollWidth > list.clientWidth) {
+      const chip = list.querySelector('.condition-chip--preview')
+      const rect = chip.getBoundingClientRect()
+      if (rect.width <= list.clientWidth) reveal(list, rect)
+      else {
+        const x = previewText.value[0].textLeft(props.preview.caret)
+        reveal(list, { left: x - 24, right: x + 24, width: 48 })
+      }
+    }
+    updateEndFade()
+  },
+  { flush: 'post' }
+)
 
 function scrollConditions(event) {
   // Leave horizontal trackpad gestures, Shift + wheel and browser zoom native.
@@ -434,6 +471,30 @@ function save() {
   &.is-editing {
     border-color: color-mix(in srgb, var(--search-value) 60%, var(--condition-panel));
     background: var(--search-value-bg);
+  }
+  &--preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    padding-inline: 9px;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--search-value) 46%, var(--condition-panel));
+    background: var(--condition-panel);
+    user-select: none;
+    .preview-icon {
+      position: sticky;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      align-self: stretch;
+      background: inherit;
+      font-size: 14px;
+      color: var(--search-value);
+    }
+    .preview-text {
+      line-height: 18px;
+    }
   }
   :deep(.el-tag__content),
   &__part,

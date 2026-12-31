@@ -34,18 +34,19 @@ export function globalSearchItem({ q, filters }, t) {
   }
 }
 
+function tagField(tag) {
+  // Keywords and compound expressions are independent of field replacements.
+  if (tag.key === 'search' || tag.compound) return
+  if (tag.node) return 'node'
+  return fieldKey(tag.excluded ? positiveKey(tag.key) : tag.key)
+}
+
 // A header, a quick filter and a submitted expression can replace one another.
 // Use the API key for these replacements, not a translated display label.
 function singleField(item) {
   if (item.source === 'label') return 'label:' + item.key
   if (item.source === 'column') return fieldKey(item.key)
-  if (item.source === 'tag' && item.conditions.length === 1) {
-    const tag = item.conditions[0]
-    // Keywords and compound expressions are independent of field replacements.
-    if (tag.key === 'search' || tag.compound) return
-    if (tag.node) return 'node'
-    return fieldKey(tag.excluded ? positiveKey(tag.key) : tag.key)
-  }
+  if (item.source === 'tag' && item.conditions.length === 1) return tagField(item.conditions[0])
   if (item.source === 'node' || (item.source === 'tree' && item.snapshot.assetScope != null)) {
     return 'node'
   }
@@ -133,4 +134,26 @@ export function orderConditions(items, previous) {
     remaining.delete(item.id)
   }
   return ordered.concat([...remaining.values()])
+}
+
+// Only predict which chips the draft will replace. The preview text comes
+// directly from the editor, preserving spelling, spacing and incomplete terms.
+export function previewConditions(items, preview) {
+  if (!preview) return items
+  const { conditions } = preview
+  const draft = { id: 'preview', source: 'tag', preview: true, conditions }
+  const fields = new Set(conditions.map(tagField).filter(Boolean))
+  const target = items.find((item) => item.editing) || duplicateKeyword(items, conditions)
+  if (target) draft.id = target.id
+  const kept = items.filter((item) => item !== target && !fields.has(singleField(item)))
+  return orderConditions([...kept, draft], items)
+}
+
+function duplicateKeyword(items, conditions) {
+  if (conditions.length !== 1 || conditions[0].key !== 'search') return
+  return items.find((item) => {
+    if (item.source !== 'tag' || item.conditions.length !== 1) return false
+    const [tag] = item.conditions
+    return !tag.compound && tag.key === 'search' && tag.value === conditions[0].value
+  })
 }

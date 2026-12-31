@@ -22,6 +22,7 @@
       @blur="handleBlur"
       @commit="handleCommit"
       @edit="$emit('edit', $event)"
+      @preview-change="$emit('preview-change', $event)"
       @conditions-change="$emit('conditionsChange', $event)"
       @interaction-change="searchInteracting = $event"
       @tag-search="handleTagSearch"
@@ -72,7 +73,15 @@ export default {
   components: {
     TagSearch
   },
-  emits: ['fields-change', 'commit', 'edit', 'conditionsChange', 'ready', 'tagSearch'],
+  emits: [
+    'fields-change',
+    'commit',
+    'edit',
+    'preview-change',
+    'conditionsChange',
+    'ready',
+    'tagSearch'
+  ],
   props: {
     nodeField: { type: Object, default: null },
     localData: Boolean,

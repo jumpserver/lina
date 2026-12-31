@@ -56,6 +56,7 @@
               @fields-change="handleSearchFields"
               @commit="rememberSearch"
               @edit="editingGroup = $event"
+              @preview-change="searchPreview = $event"
               @conditions-change="handleTagConditionsChange"
               @ready="handleSearchReady"
               @tag-search="handleTagSearch"
@@ -163,8 +164,9 @@
     </div>
 
     <ConditionBar
-      v-if="activeSearchConditions.length"
+      v-if="activeSearchConditions.length || searchPreview"
       :conditions="activeSearchConditions"
+      :preview="searchPreview"
       :preset="matchedPreset"
       :pinned="pinned"
       :aria-busy="searchBusy"
@@ -312,6 +314,7 @@ export default {
     const standalone = !props.pageSearch && usePageSearch(() => props.tableUrl)
     return {
       searchPage: computed(() => props.pageSearch || standalone.value),
+      searchPreview: shallowRef(null),
       pinnedSnapshot: shallowRef(null)
     }
   },
