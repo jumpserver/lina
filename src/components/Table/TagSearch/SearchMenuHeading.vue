@@ -1,79 +1,45 @@
 <template>
-  <div class="search-tip" :class="{ 'is-heading': !tip.status }">
-    <svg-icon v-if="tip.icon" :icon-class="tip.icon" aria-hidden="true" />
-    <span :id="labelId">{{ tip.label }}</span>
-    <el-tooltip
-      v-if="tip.help"
-      v-model:visible="expanded"
-      :disabled="!tip.heading && !$hideButtonTooltips"
-      trigger="click"
-      :reference-el="menu"
-      :append-to="menu"
-      :popper-style="{ width: 'max-content' }"
-      placement="right-start"
-      :fallback-placements="['left-start', 'bottom-start', 'top-start']"
-      :offset="4"
-      :show-after="0"
-      :hide-after="0"
-      :show-arrow="false"
-      :persistent="false"
-      popper-class="table-overflow-tooltip"
+  <!-- WebKit can redirect a tap in the gap to the nearby book button. -->
+  <div class="search-tip" :class="{ 'error-heading': error }" @touchend.self.prevent>
+    <svg-icon class="tip-info" icon-class="page-info" aria-hidden="true" />
+    <span :id="labelId" class="tip-label">
+      <svg-icon v-if="tip.icon" :icon-class="tip.icon" aria-hidden="true" />{{ tip.label }}
+    </span>
+    <button
+      v-if="!error"
+      v-button-tooltip.verbatim="
+        !expanded &&
+        $t('ListSearchTips.ViewHelp') +
+          '\n' +
+          $t('ListSearchTips.ViewHelpHint', { command: searchHelpCommand })
+      "
+      class="help-book"
+      :class="{ 'is-pinned': pinned }"
+      type="button"
+      tabindex="-1"
+      aria-haspopup="dialog"
+      :aria-expanded="expanded"
+      :aria-label="$t('ListSearchTips.ViewHelp')"
+      :aria-description="$hideButtonTooltips && tip.touchHelp ? tip.touchHelp : tip.help"
+      @click.stop="emit('toggleHelp')"
     >
-      <template #content>
-        <div v-if="tip.details" class="button-tooltip__details">
-          <strong v-if="tip.heading">{{ tip.heading }}</strong>
-          <template v-for="row in tip.details" :key="row.label">
-            <hr v-if="row.divider" />
-            <span>{{ row.label }}</span>
-            <span>{{ row.value }}</span>
-          </template>
-        </div>
-        <template v-else>{{ tip.touchHelp || tip.help }}</template>
-      </template>
-      <button
-        v-button-tooltip="
-          !tip.heading && {
-            content: tip.details || tip.help,
-            delay: 0,
-            hideOnInput: true,
-            safePolygon: true
-          }
-        "
-        type="button"
-        class="page-help-toggle"
-        tabindex="-1"
-        :aria-expanded="tip.heading || $hideButtonTooltips ? expanded : undefined"
-        :aria-label="tip.heading || tip.label"
-        :aria-description="$hideButtonTooltips && tip.touchHelp ? tip.touchHelp : tip.help"
-      >
-        <svg-icon icon-class="page-info" />
-      </button>
-    </el-tooltip>
+      <svg-icon :icon-class="tabIcon('docs')" aria-hidden="true" />
+    </button>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { tabIcon } from '@/layout/components/TabPage/tabIcons'
+import { searchHelpCommand } from './expression'
 
-const props = defineProps({
+defineProps({
   tip: { type: Object, required: true },
-  menu: { type: Object, default: null },
+  error: Boolean,
+  expanded: Boolean,
+  pinned: Boolean,
   labelId: { type: String, default: undefined }
 })
-const emit = defineEmits(['helpChange'])
-const expanded = ref(false)
-// A field list can keep its heading when typing narrows the available fields.
-watch(
-  () => props.tip,
-  () => {
-    expanded.value = false
-  }
-)
-watch(expanded, (visible, _, onCleanup) => {
-  if (!visible) return
-  emit('helpChange', true)
-  onCleanup(() => emit('helpChange', false))
-})
+const emit = defineEmits(['toggleHelp'])
 </script>
 
 <style scoped lang="scss">
@@ -81,37 +47,69 @@ watch(expanded, (visible, _, onCleanup) => {
 
 .search-tip {
   $row-inset: 4px;
-  $help-size: 24px;
+  $icon-size: 14px;
+  $hover-size: 18px;
   flex: none;
-  padding: 4px $row-inset;
-  color: color-mix(in srgb, var(--dropdown-muted-color) 88%, var(--el-bg-color-overlay));
-  font-size: 11px;
-  line-height: 18px;
+  text-align: start;
+  @include menu.heading($row-inset);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--dropdown-muted-color);
   white-space: normal;
   word-break: normal;
   overflow-wrap: anywhere;
-  > .svg-icon {
-    margin-inline-end: 6px;
-    font-size: 12px;
-    vertical-align: -1.5px;
+  // Shift the content without moving the divider or changing the measured row.
+  > * {
+    position: relative;
+    top: 1px;
   }
-  &.is-heading {
-    @include menu.heading($row-inset);
+  .tip-info {
+    flex: none;
+    margin: 3px 0 0 2px;
+    font-size: 10px;
     color: var(--dropdown-muted-color);
-    .page-help-toggle {
-      margin-block: -4px;
+  }
+  .tip-label {
+    flex: auto;
+    min-width: 0;
+    .svg-icon {
+      margin-inline-end: 6px;
+      font-size: 12px;
     }
   }
-  // Reserve the help button's space on the last line so it wraps with the text.
-  > span:has(+ .page-help-toggle) {
-    padding-inline-end: $help-size;
+  &.error-heading {
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    .tip-info {
+      margin-top: 4px;
+    }
+    .tip-info,
+    .tip-label {
+      color: var(--el-color-danger);
+    }
   }
-  .page-help-toggle {
-    margin-inline-start: -$help-size;
-    margin-block: -3px;
-    vertical-align: top;
-    --page-help-color: var(--color-info);
-
+  .help-book {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: $hover-size;
+    height: $hover-size;
+    margin: -1px -2px -1px 2px;
+    padding: 0;
+    appearance: none;
+    border: 0;
+    border-radius: var(--list-corner-radius, 4px);
+    background: transparent;
+    color: inherit;
+    font-size: $icon-size;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    &[aria-expanded='true'] {
+      color: var(--el-color-info);
+      background-color: var(--dropdown-hover-bg);
+    }
     @media (hover: hover) and (pointer: fine) {
       &:hover {
         background-color: var(--dropdown-hover-bg);
@@ -120,7 +118,8 @@ watch(expanded, (visible, _, onCleanup) => {
     &:focus-visible {
       background-color: var(--dropdown-hover-bg);
     }
-    &:active {
+    &:active,
+    &.is-pinned {
       background-color: var(--dropdown-pressed-bg);
     }
   }

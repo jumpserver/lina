@@ -1,7 +1,13 @@
-@mixin join-palette {
+@mixin dark-operators {
+  --search-operator: #d7ae87;
+  --search-join: #c18cff;
+}
+
+@mixin operator-palette {
+  --search-operator: #86592f;
   --search-join: #73549b;
   html.dark & {
-    --search-join: #c18cff;
+    @include dark-operators;
   }
 }
 
@@ -15,11 +21,10 @@
   }
 }
 
-// Keep the editor's field names and punctuation as ordinary text.
+// Field names stay neutral. Operators share the guide's syntax colors.
 @mixin input-palette {
   --search-key: var(--el-text-color-primary);
-  --search-operator: var(--el-text-color-primary);
-  @include join-palette;
+  @include operator-palette;
   --search-value: #0964c7;
   --search-value-bg: #ddf4ff;
 
@@ -29,19 +34,21 @@
   }
 }
 
-// Applied conditions and history keep their own subdued colors.
+@mixin dark-fields {
+  --search-key: #c6d0dd;
+  --search-value: #74baff;
+  --search-value-bg: #29384a;
+}
+
+// Keep the chip background, toolbar and search history subdued.
 @mixin palette {
   --search-key: #45546b;
-  --search-operator: #86592f;
   --search-value: #2469b2;
   --search-value-bg: #edf3fa;
-  @include join-palette;
+  @include operator-palette;
 
   html.dark & {
-    --search-key: #c6d0dd;
-    --search-operator: #d7ae87;
-    --search-value: #74baff;
-    --search-value-bg: #29384a;
+    @include dark-fields;
   }
 }
 

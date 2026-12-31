@@ -32,13 +32,32 @@ export {
 export { keywordBatches, quotedKeyword } from './keywords.js'
 export { filterStaticRows } from './staticRows.js'
 
+export const commandPrefix = '>'
+export const searchHelpCommand = commandPrefix + '?'
+
+// Normalize only the operator being read. Punctuation in names and values is literal.
+const fullWidthSymbols = new Map([
+  ['－', '-'],
+  ['—', '-'],
+  ['——', '-'],
+  ['……', '^'],
+  ['＝', '='],
+  ['：', ':'],
+  ['＾', '^']
+])
+
+export function matchSymbol(char) {
+  return fullWidthSymbols.get(char) ?? char
+}
+
 // The editor, highlighter and submit path share offsets in the original text.
 function fieldAt(text, start, schema) {
-  const modifier = ['-', '^'].includes(text[start]) ? text[start] : ''
+  const first = matchSymbol(text[start])
+  const modifier = ['-', '^'].includes(first) ? first : ''
   const keyStart = start + modifier.length
   for (const length of schema.keyLengths) {
     const end = keyStart + length
-    const separator = text[end] === '：' ? ':' : text[end]
+    const separator = matchSymbol(text[end])
     if (!separator || !':=^'.includes(separator)) continue
     const field = schema.names.get(text.slice(keyStart, end).toLowerCase())
     if (!field) continue
@@ -99,7 +118,7 @@ export function quotedInput(text) {
 
 export function quoteValue(text, keywordSchema) {
   // A bare unknown prefix such as "ASDF:" stays editable as originally entered.
-  const looksLikeField = /(?:^|\s)\S+[:：=^]/u.test(text)
+  const looksLikeField = /(?:^|\s)\S+[:：=＝^＾]/u.test(text)
   const needsQuotes =
     looksLikeField && (!keywordSchema || /\s/u.test(text) || fieldAt(text, 0, keywordSchema))
   return needsQuotes ||
@@ -414,7 +433,7 @@ export function parseExpression(text, schema) {
     const values = []
     for (const term of terms) {
       const raw = searchValue(field, term.text)
-      if (!raw.trim() || (key === 'search' && ['-', '^'].includes(term.text))) {
+      if (!raw.trim() || (key === 'search' && ['-', '^'].includes(matchSymbol(term.text)))) {
         return { error: 'SearchInvalidExpression', field }
       }
       const choice = choiceFor(field, term.text)
@@ -496,6 +515,7 @@ export const matchIcons = {
   icontains: 'search-contains',
   startswith: 'search-prefix',
   exact: 'search-exact',
+  exclude: 'action-remove',
   excludeExact: 'search-exclude-exact',
   excludeContains: 'search-exclude-contains'
 }
@@ -541,10 +561,7 @@ function conditionParts(condition, display, schema, single) {
   if (display && !negative && choice && labels.length === 1 && labels[0] === name) {
     return [{ type: 'value', text: name }]
   }
-  const { prefix, separator: tail } = fieldSyntax(
-    fieldSymbol(key, operator, choice && !negative),
-    negative
-  )
+  const { prefix, separator: tail } = fieldSyntax(fieldSymbol(key, operator), negative)
   const separator = display ? (tail === ':' ? ': ' : ' = ') : tail
   const match =
     operator === 'startswith'

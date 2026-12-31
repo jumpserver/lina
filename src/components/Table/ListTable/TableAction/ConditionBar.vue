@@ -419,7 +419,6 @@ function save() {
 }
 
 .condition-chip {
-  --search-operator: color-mix(in srgb, var(--search-key) 88%, var(--condition-panel));
   flex: none;
   padding: 3px 5px 3px 10px;
   height: 26px;

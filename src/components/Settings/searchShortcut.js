@@ -1,6 +1,8 @@
 const EDITABLE_SELECTOR =
   'input:not([type="radio"], [role="menu"] [role="switch"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'
-const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], dialog[open]'
+// Floating reference panels explicitly allow interaction with the page beneath them.
+const DIALOG_SELECTOR =
+  '[role="dialog"]:not([aria-modal="false"]), [role="alertdialog"], dialog[open]'
 
 // iPadOS can request desktop sites and report itself as a touch-capable Mac.
 export const isIPad =

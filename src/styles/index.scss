@@ -358,24 +358,6 @@ textarea {
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: 2px 8px;
 
-    > strong {
-      grid-column: 1 / -1;
-      margin-block: 1px 3px;
-      font-size: 11px;
-      line-height: 16px;
-      font-weight: 400;
-      opacity: 0.76;
-    }
-
-    > hr {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin: 3px 0;
-      border: 0;
-      border-top: 1px solid currentColor;
-      opacity: 0.18;
-    }
-
     > span:nth-of-type(odd) {
       grid-column: 1;
       opacity: 0.72;
@@ -435,12 +417,9 @@ textarea {
   }
 }
 
-html.dark {
-  .button-tooltip,
-  .tag-search-field-popper > .el-popper.is-dark.table-overflow-tooltip {
-    background: var(--el-text-color-primary);
-    color: var(--el-bg-color);
-  }
+html.dark .button-tooltip {
+  background: var(--el-text-color-primary);
+  color: var(--el-bg-color);
 }
 
 // 文字提示相关

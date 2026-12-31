@@ -23,6 +23,20 @@ export function nodePath(tree, node) {
     : node.searchPath || node.meta?.data?.full_value || nodeName(node)
 }
 
+function searchNodePath(node, nodes) {
+  const path = []
+  const seen = new Set()
+  for (
+    let parent = node;
+    parent && !seen.has(parent);
+    parent = nodes.get(String(parent.pId ?? parent.meta.data.parent_key))
+  ) {
+    seen.add(parent)
+    path.unshift(parent.meta.data.value || nodeName(parent))
+  }
+  return path.length > 1 ? path.filter(Boolean).join(' › ') : nodePath(null, node)
+}
+
 // Search responses carry parents for context. Only matches are selectable.
 export function nodeSearchResults(rows, keyword, limit = Infinity) {
   const nodes = new Map()
@@ -43,17 +57,7 @@ export function nodeSearchResults(rows, keyword, limit = Infinity) {
     ) {
       continue
     }
-    const path = []
-    const seen = new Set()
-    for (
-      let parent = node;
-      parent && !seen.has(parent);
-      parent = nodes.get(String(parent.pId ?? parent.meta.data.parent_key))
-    ) {
-      seen.add(parent)
-      path.unshift(parent.meta.data.value || nodeName(parent))
-    }
-    const searchPath = path.length > 1 ? path.filter(Boolean).join(' › ') : nodePath(null, node)
+    const searchPath = searchNodePath(node, nodes)
     results.push({ ...node, searchKeyword: keyword, searchPath })
   }
   return results

@@ -5,6 +5,7 @@
     :conditions="conditionItems"
     :apply-draft="handleConfirm"
     :search-config="searchConfig"
+    :resource-title="resourceTitle"
     :field-menu-class="fieldMenuClass"
     :align-field-menu-right="alignFieldMenuRight"
     @blur="$emit('blur')"
@@ -59,6 +60,7 @@ export default {
   emits: ['blur', 'conditions-change', 'interaction-change', 'tag-search', 'commit', 'edit'],
   props: {
     nodeField: { type: Object, default: null },
+    resourceTitle: { type: String, default: '' },
     config: {
       type: Object,
       default: () => ({})

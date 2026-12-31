@@ -66,6 +66,7 @@
           </span>
           <ConditionText
             v-else
+            icons
             class="search-history-menu__name"
             v-button-tooltip.overflow.verbatim="formatExpression(entry.conditions, true)"
             :parts="appliedParts(entry)"

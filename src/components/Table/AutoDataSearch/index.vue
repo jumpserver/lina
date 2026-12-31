@@ -17,6 +17,7 @@
       :options="searchOptions"
       :node-field="nodeField"
       :search-config="searchMeta"
+      :resource-title="resourceTitle"
       class="auto-data-search__field"
       @blur="handleBlur"
       @commit="handleCommit"
@@ -35,6 +36,7 @@ import { keywordField, operators } from '@/components/Table/TagSearch/expression
 import i18n from '@/i18n/i18n'
 import { searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import * as _ from 'lodash-es'
+import { listResourceKey } from '../globalSearch.js'
 import { withNameOptions } from './nameOptions'
 
 // A custom lookup can still be a simple field. Only explain filters that
@@ -109,10 +111,17 @@ export default {
       submitting: null,
       searchInteracting: false,
       searchMeta: {},
+      viewName: '',
       optionsRequestId: 0
     }
   },
   computed: {
+    resourceTitle() {
+      const key = listResourceKey(this.url, this.viewName)
+      if (key && this.$te(key)) return this.$t(key).trim()
+      const title = this.$route?.meta?.title
+      return title && this.$te(title) ? this.$t(title) : title || ''
+    },
     searchOptions() {
       return withNameOptions(this.internalOptions, this.url)
     },
@@ -283,6 +292,7 @@ export default {
         return
       }
       const search = getSearchMeta(data)
+      this.viewName = data?.name || ''
       this.searchMeta = this.localData ? { ...search, allow_or: true } : search
       this.internalOptions = options
       this.$emit?.('fields-change', options, this.keywordOption)

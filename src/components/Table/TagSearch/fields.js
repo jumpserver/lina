@@ -7,6 +7,12 @@ export const multi = { icontains: 'icontains_any', exact: 'in' }
 
 export const lookupOperator = (key) => key.match(lookup)?.[1]
 export const fieldKey = (key) => key.replace(lookup, '')
+
+export function matchesOption(word, ...values) {
+  const query = word.toLowerCase()
+  return values.some((value) => value != null && String(value).toLowerCase().includes(query))
+}
+
 export function orGroups(query) {
   if (!query.filter_or) return []
   try {
@@ -87,10 +93,9 @@ export function canOr(field, mode) {
   return field.multiple !== false && operators(field).includes(multi[mode])
 }
 
-export function fieldSymbol(key, operator, choice) {
-  if (key === 'id' || (key === 'node' && operator === 'exact')) return '='
-  if (choice) return ':'
-  return symbols[operator] || (operator === 'in' ? '=' : ':')
+export function fieldSymbol(key, operator) {
+  if (key === 'id' || operator === 'in') return '='
+  return symbols[operator] || ':'
 }
 
 // The editor accepts labels and API aliases. A duplicate label must never
@@ -178,10 +183,7 @@ export function searchFields(options, config = {}) {
     const [mode] = matchingModes(field)
     if (!mode) continue
     fields.push(withChoices(field))
-    defaultSymbols.set(
-      field.value,
-      fieldSymbol(field.value, mode.operator, isChoice(field) && !field.exclude)
-    )
+    defaultSymbols.set(field.value, mode.symbol)
   }
   const keyword = keywordField(config)
   // Pair only advertised counterparts. Keep both API keys available to the
@@ -228,7 +230,7 @@ export function searchFields(options, config = {}) {
       }
       const [mode] = matchingModes(variant)
       if (!mode) continue
-      variant.defaultSymbol = fieldSymbol(field.value, mode.operator, isChoice(variant))
+      variant.defaultSymbol = mode.symbol
       variant.label = registerLabel(names, variant)
       const negative = pairs.get(field.value)
       if (negative && variant.allowExclude) labels.set(negative, variant.label)

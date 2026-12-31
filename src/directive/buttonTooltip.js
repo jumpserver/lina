@@ -211,18 +211,6 @@ function positionTooltip(trigger, tooltip, placement) {
   }
 }
 
-// Interpolate from the trigger to the full near edge of the side hint.
-// Pointer events still reach the controls the user is travelling across.
-function inHoverPolygon(item, hint, side, x, y) {
-  const start = item.left + item.width / 2
-  const end = side === 'right' ? hint.left : hint.right
-  const progress = (x - start) / (end - start)
-  if (progress < 0 || progress > 1) return false
-  const top = item.top + (hint.top - item.top) * progress
-  const bottom = item.bottom + (hint.bottom - item.bottom) * progress
-  return y >= top - gap && y <= bottom + gap
-}
-
 export function createButtonTooltip(hidden) {
   const options = new WeakMap()
   let active
@@ -265,24 +253,14 @@ export function createButtonTooltip(hidden) {
     if (!['left', 'right'].includes(tooltip?.dataset.side)) return false
     const item = trigger.getBoundingClientRect()
     const hint = tooltip.getBoundingClientRect()
-    if (active.safePolygon) {
-      return inHoverPolygon(item, hint, tooltip.dataset.side, clientX, clientY)
-    }
     const between =
       (clientX >= item.right && clientX <= hint.left) ||
       (clientX <= item.left && clientX >= hint.right)
     return between && clientY >= item.top && clientY <= item.bottom
   }
 
-  function waitInGap() {
-    if (!active.safePolygon) return
-    // If the pointer stops over a row, give its own hint time to take over.
-    clearTimeout(active.closeTimer)
-    active.closeTimer = setTimeout(close, TOOLTIP_SHOW_DELAY + closeDelay)
-  }
-
   function crossGap(event) {
-    if (inGap(event)) return waitInGap()
+    if (inGap(event)) return
     keepOpen()
     active.closeTimer = setTimeout(close, closeDelay)
   }
@@ -429,7 +407,7 @@ export function createButtonTooltip(hidden) {
         : trigger
       active.stop = positionTooltip(anchor, tooltip, option.placement)
     }, delay)
-    active = { controller, trigger, target, timer, safePolygon: option.safePolygon }
+    active = { controller, trigger, target, timer }
   }
 
   function leave(event) {
@@ -440,7 +418,6 @@ export function createButtonTooltip(hidden) {
     if (!tooltip || event.type === 'focusout') return close()
     keepOpen()
     if (event.relatedTarget && inGap(event)) {
-      waitInGap()
       document.addEventListener('pointermove', crossGap, {
         capture: true,
         signal: active.controller.signal
@@ -456,7 +433,6 @@ export function createButtonTooltip(hidden) {
       content,
       shortcut: value?.shortcut,
       delay: value?.delay,
-      safePolygon: value?.safePolygon,
       hideOnInput: value?.hideOnInput,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
