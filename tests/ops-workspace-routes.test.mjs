@@ -9,6 +9,7 @@ import { ElMenu, ElMenuItem, ElScrollbar, ElSegmented, ID_INJECTION_KEY } from '
 import { renderToString } from '@vue/server-renderer'
 import * as recent from '../src/views/ops/QuickRun/recent.js'
 import * as opsWorkspace from '../src/utils/jms/opsWorkspace.js'
+import { hasHostResults, HOST_STATUSES } from '../src/utils/jms/executionHosts.js'
 import * as jobSections from '../src/views/ops/Job/sections.js'
 import { previewGroupRows, previewHostsOf } from '../src/utils/jms/targets.js'
 import * as quickTargets from '../src/views/ops/QuickRun/targets.js'
@@ -84,6 +85,59 @@ test('notification links name their workspace in the query', async () => {
   // `oid` stays: requests use it and startup switches to that organization.
   assert.deepEqual(linked.location.query, { oid: 'org-2' })
   assert.equal(router.resolve(linked.location).fullPath, `/jobs/executions/${EXECUTION}?oid=org-2`)
+})
+
+test('execution links restore available host filters after loading without sharing table state', async () => {
+  const router = await setup(`/jobs/w/team/executions/${EXECUTION}?oid=o1&search=private&page=3`)
+  let copied
+  const page = await menuComponent('views/ops/Execution/ExecutionDetail/index', {
+    GenericDetailPage: stub, JobExecutionDetail: stub, JobExecutionHosts: stub, PlayStages: stub,
+    useRunRefresh() {}, openTaskPage() {}, hasHostResults, HOST_STATUSES,
+    isOverlayRuntime: vm => vm.drawer, rowLocation: opsWorkspace.rowLocation,
+    window: { location: { href: 'https://example.org/' } },
+    copyText: value => { copied = new URL(value) }
+  })
+  const row = { id: EXECUTION, workspace_id: TEAM, host_counts: { failed: 1, changed: 1 } }
+  const initial = () => page.data.call({ $t: key => key })
+  const vm = Vue.reactive({
+    ...page.methods, ...initial(),
+    $store: { getters: { 'opsWorkspace/workspaces': [] }, state: { opsWorkspace: { orgId: 'o1' } } },
+    $router: Vue.markRaw(router),
+    get $route() { return router.currentRoute.value },
+    get executionQuery() { return page.computed.executionQuery.call(this) }
+  })
+  const stop = Vue.watch(() => vm.executionQuery, page.watch.executionQuery.bind(vm))
+  assert.deepEqual(vm.$route.meta.cacheIgnoreQueryKeys, ['hostStatus'])
+  vm.JobExecutionDetail = row
+  await vm.openExecutionHosts('failed')
+  await Vue.nextTick()
+  vm.copyLink()
+  const link = router.resolve(copied.pathname + copied.search)
+  assert.deepEqual(link.query, { workspace: TEAM, oid: 'o1', tab: 'JobExecutionHosts', hostStatus: 'failed' })
+
+  Object.assign(vm, initial())
+  await router.push(opsWorkspace.workspaceFromLocation(link).location)
+  assert.equal(vm.config.activeMenu, 'JobExecutionDetail')
+  vm.JobExecutionDetail = { id: EXECUTION }
+  await Vue.nextTick()
+  assert.equal(vm.config.activeMenu, 'JobExecutionDetail')
+  vm.JobExecutionDetail = row
+  await Vue.nextTick()
+  assert.equal(vm.config.activeMenu, 'JobExecutionHosts')
+  assert.equal(vm.hostFilter.value, 'failed')
+
+  for (const [value, expected] of [['changed', 'changed'], ['skipped', 'all'], ['bad', 'all'], ['all', 'all']]) {
+    await vm.openExecutionHosts(value)
+    await Vue.nextTick()
+    assert.equal(vm.hostFilter.value, expected)
+  }
+  assert.equal(vm.$route.query.hostStatus, undefined)
+  vm.drawer = true
+  const background = vm.$route.fullPath
+  await vm.openExecutionHosts('failed')
+  assert.equal(vm.hostFilter.value, 'failed')
+  assert.equal(vm.$route.fullPath, background)
+  stop()
 })
 
 test('scoped aliases retain route permissions, ids and nested resource tabs', async () => {

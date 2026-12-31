@@ -34,8 +34,8 @@ function toApprovals(to) {
   return { path: '/jobs/settings', query: { ...query, tab: 'approvals' }, hash: to.hash }
 }
 
-function hiddenPage(path, name, component, { title, permissions, activeMenu }) {
-  return { path, name, component, hidden: true, meta: { title, permissions, activeMenu } }
+function hiddenPage(path, name, component, meta) {
+  return { path, name, component, hidden: true, meta }
 }
 
 function redirectPage(path, name, redirect) {
@@ -225,6 +225,7 @@ export default {
           {
             title: i18n.t('ExecutionDetail'),
             permissions: ['ops.view_jobexecution'],
+            cacheIgnoreQueryKeys: ['hostStatus'],
             activeMenu: '/jobs/executions'
           }
         )

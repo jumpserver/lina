@@ -4,6 +4,7 @@
     v-model:active-menu="config.activeMenu"
     v-model:object="JobExecutionDetail"
     :heading="heading"
+    :clear-query-keys-on-tab-change="['hostStatus']"
     @get-object-done="track"
   >
     <template #headingRightSide>
@@ -38,10 +39,15 @@ import { copyText } from '@/utils/common'
 import { rowLocation, rowRequest } from '@/utils/jms/opsWorkspace'
 import { buildJobExecutionHeading } from '@/views/ops/heading'
 import { GenericDetailPage } from '@/layout/components'
-import { hasHostResults } from '@/utils/jms/executionHosts'
+import { hasHostResults, HOST_STATUSES } from '@/utils/jms/executionHosts'
+import { isOverlayRuntime } from '@/libs/context/runtime'
 import JobExecutionDetail from '@/views/ops/Execution/ExecutionDetail/JobExecutionDetail'
 import PlayStages from './PlayStages.vue'
 import JobExecutionHosts from '@/views/ops/Execution/ExecutionDetail/JobExecutionHosts.vue'
+
+function hostTabQuery(status) {
+  return { tab: 'JobExecutionHosts', hostStatus: status === 'all' ? undefined : status }
+}
 
 export default {
   setup: useRunRefresh,
@@ -53,11 +59,7 @@ export default {
   },
   provide() {
     return {
-      // The basic tab opens the hosts tab, filtered by status.
-      openExecutionHosts: (filter = 'all') => {
-        this.hostFilter.value = filter
-        this.config.activeMenu = 'JobExecutionHosts'
-      },
+      openExecutionHosts: this.openExecutionHosts,
       // A reactive object rather than a ref, which injection would unwrap.
       hostFilter: this.hostFilter
     }
@@ -68,11 +70,32 @@ export default {
   deactivated() {
     this.request?.abort()
   },
+  watch: {
+    // The hosts tab is hidden until the execution and its host counts have loaded.
+    executionQuery(query) {
+      if (query?.tab === 'JobExecutionHosts') this.showHosts(query.hostStatus)
+    }
+  },
   methods: {
     openTaskPage,
+    showHosts(status) {
+      this.hostFilter.value =
+        HOST_STATUSES.includes(status) && this.JobExecutionDetail.host_counts?.[status] > 0
+          ? status
+          : 'all'
+      this.config.activeMenu = 'JobExecutionHosts'
+    },
+    openExecutionHosts(status = 'all') {
+      if (!this.executionQuery) return this.showHosts(status)
+      const { path, query, hash } = this.$route
+      return this.$router.replace({ path, query: { ...query, ...hostTabQuery(status) }, hash })
+    },
     copyLink() {
       const location = rowLocation(this, this.JobExecutionDetail, 'ExecutionDetail')
       location.query.oid = this.$store.state.opsWorkspace.orgId
+      if (this.config.activeMenu === 'JobExecutionHosts') {
+        Object.assign(location.query, hostTabQuery(this.hostFilter.value))
+      }
       copyText(new URL(this.$router.resolve(location).href, window.location.href).href)
     },
     async stop() {
@@ -111,6 +134,17 @@ export default {
     }
   },
   computed: {
+    executionQuery() {
+      const { name, params, query } = this.$route
+      if (
+        isOverlayRuntime(this) ||
+        name !== 'ExecutionDetail' ||
+        params.id !== this.JobExecutionDetail.id
+      ) {
+        return null
+      }
+      return hasHostResults(this.JobExecutionDetail) ? query : null
+    },
     heading() {
       return buildJobExecutionHeading(this, this.JobExecutionDetail)
     }

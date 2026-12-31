@@ -1,7 +1,7 @@
 <template>
   <div class="execution-hosts">
     <div class="execution-hosts__filters">
-      <el-radio-group v-model="filter" size="small" @change="applyFilter">
+      <el-radio-group :model-value="hostFilter.value" size="small" @change="openExecutionHosts">
         <el-radio-button v-for="item in filters" :key="item.value" :value="item.value">
           {{ item.label }}
           <span v-if="item.count !== null" class="execution-hosts__count">{{ item.count }}</span>
@@ -29,14 +29,12 @@ import ExecutionHostDrawer from './ExecutionHostDrawer.vue'
 export default {
   name: 'JobExecutionHosts',
   components: { GenericListTable, ExecutionHostDrawer },
-  inject: { hostFilter: { default: null } },
+  inject: ['hostFilter', 'openExecutionHosts'],
   props: {
     object: { type: Object, default: () => ({}) }
   },
   data() {
-    const filter = this.hostFilter?.value || 'all'
     return {
-      filter,
       openedHost: null,
       headerActions: {
         hasLeftActions: false,
@@ -45,7 +43,7 @@ export default {
         hasSearch: true
       },
       tableConfig: {
-        url: executionHostsUrl(this.object.id, filter),
+        url: executionHostsUrl(this.object.id, this.hostFilter.value),
         permissions: { app: 'ops', resource: 'jobexecution' },
         columns: [
           'host',
@@ -132,19 +130,11 @@ export default {
     }
   },
   watch: {
-    // The basic tab may open this one with a filter.
     'hostFilter.value'(value) {
-      if (value && value !== this.filter) {
-        this.filter = value
-        this.applyFilter(value)
-      }
+      this.tableConfig.url = executionHostsUrl(this.object.id, value)
     }
   },
   methods: {
-    applyFilter(value) {
-      if (this.hostFilter) this.hostFilter.value = value
-      this.tableConfig.url = executionHostsUrl(this.object.id, value)
-    },
     openHost(row) {
       this.openedHost = row
     }
