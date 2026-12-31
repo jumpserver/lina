@@ -5987,7 +5987,17 @@
     "AddCondition": "Ajouter un critère",
     "MatchAll": "Tous les critères doivent être remplis",
     "MatchAny": "Un seul critère suffit",
-    "LiteralSearch": "Texte littéral"
+    "LiteralSearch": "Texte littéral",
+    "PrefixExample": "^{field}:dev commence par dev",
+    "Grouping": "Groupes",
+    "GroupRule": "Utilisez soit AND soit OR par groupe",
+    "GroupExample": "Exemple",
+    "SeparateSearches": "Recherches",
+    "SeparateRule": "Entrée ajoute un filtre avec AND",
+    "FindField": "Filtrer les champs",
+    "FilterFields": "Saisissez le nom ou la clé du champ",
+    "Keyboard": "Clavier",
+    "SelectField": "Naviguez avec ↑ ↓ et validez avec Entrée"
   },
   "SearchOperatorExcludeEquals": "N’est pas égal à",
   "SearchOperatorExcludeContains": "Ne contient pas",

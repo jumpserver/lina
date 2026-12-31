@@ -5900,7 +5900,17 @@
     "AddCondition": "条件を追加",
     "MatchAll": "すべての条件に一致",
     "MatchAny": "いずれかの条件に一致",
-    "LiteralSearch": "文字列検索"
+    "LiteralSearch": "文字列検索",
+    "PrefixExample": "^{field}:開発 は開発で始まる値に一致",
+    "Grouping": "グループ化",
+    "GroupRule": "同じグループ内で AND と OR は併用不可",
+    "GroupExample": "使用例",
+    "SeparateSearches": "追加検索",
+    "SeparateRule": "Enter で追加した条件は AND で結合",
+    "FindField": "項目の絞り込み",
+    "FilterFields": "項目名またはキーを入力して絞り込む",
+    "Keyboard": "キー操作",
+    "SelectField": "↑ ↓ で移動し、Enter で選択"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

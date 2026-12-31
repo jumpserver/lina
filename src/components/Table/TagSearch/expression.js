@@ -133,6 +133,16 @@ export function hasOpenKeywordQuote(text) {
   return !apostrophe(text, first) && !/["'“”‘’＂＇]/u.test(text.slice(first + 1))
 }
 
+// Recognize a keyword group as soon as the first join is entered. A single
+// parenthesized keyword like "(prod)" is still an ordinary search term.
+function startsKeywordGroup(text, next) {
+  return (
+    /[()（）]/.test(text[next] || '') ||
+    /[)）]\s+(?:AND|OR)\s+/i.test(text) ||
+    /^[^()（）]*\s(?:AND|OR)(?=\s|$)/i.test(text.slice(next))
+  )
+}
+
 // Whitespace only starts a new clause before a known field or an explicit AND.
 // In particular, commands, URLs, IPv6 addresses and spaces inside text are values.
 export function tokenize(text, schema, { keywordOnly = false } = {}) {
@@ -235,8 +245,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
         if (
           afterJoin ||
           fieldAt(text, next, schema) ||
-          ((!current || !text.slice(0, pos).trim()) &&
-            (/[()（）]/.test(text[next] || '') || /[)）]\s+(AND|OR)\s+/i.test(text)))
+          (!text.slice(0, pos).trim() && startsKeywordGroup(text, next))
         ) {
           if (block) {
             error = 'SearchNestedGroup'

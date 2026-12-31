@@ -5896,7 +5896,17 @@
     "AddCondition": "Thêm điều kiện",
     "MatchAll": "Khớp tất cả điều kiện",
     "MatchAny": "Khớp ít nhất một điều kiện",
-    "LiteralSearch": "Tìm nguyên văn"
+    "LiteralSearch": "Tìm nguyên văn",
+    "PrefixExample": "^{field}:dev bắt đầu bằng dev",
+    "Grouping": "Nhóm điều kiện",
+    "GroupRule": "Mỗi nhóm chỉ dùng AND hoặc OR",
+    "GroupExample": "Ví dụ",
+    "SeparateSearches": "Tìm tiếp",
+    "SeparateRule": "Nhấn Enter để thêm điều kiện bằng AND",
+    "FindField": "Lọc trường",
+    "FilterFields": "Nhập tên hoặc khóa của trường",
+    "Keyboard": "Bàn phím",
+    "SelectField": "Dùng ↑ ↓ để di chuyển, nhấn Enter để chọn"
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",

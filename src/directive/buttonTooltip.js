@@ -6,6 +6,7 @@ const popupSelector =
 const panelSelector = `[data-tooltip-boundary], ${popupSelector}`
 const inset = 6
 const gap = 4
+const closeDelay = 150
 const tooltipId = 'jms-button-tooltip'
 
 // Only trim the end of explanatory copy. Keep separators and punctuation between sentences.
@@ -25,10 +26,10 @@ function resolveContent({ content, verbatim }, trigger) {
   return verbatim ? text : tooltipText(text)
 }
 
-function renderContent(container, content, shortcut) {
+function renderContent(container, content, { shortcut, heading }) {
   const details = Array.isArray(content)
   container.classList.toggle('button-tooltip__details', details)
-  if (details) return renderDetails(container, content)
+  if (details) return renderDetails(container, content, heading)
   if (container.firstChild?.nodeValue !== content) container.textContent = content
 
   const key = container.querySelector('kbd')
@@ -39,15 +40,20 @@ function renderContent(container, content, shortcut) {
 }
 
 // Render label/value pairs as plain text, including user-provided resource names.
-function renderDetails(container, content) {
-  if (container.childElementCount !== content.length * 2) {
+function renderDetails(container, content, heading) {
+  const startIndex = heading ? 1 : 0
+  if (container.childElementCount !== content.length * 2 + startIndex) {
     container.replaceChildren(
       ...content.flatMap(() => [document.createElement('span'), document.createElement('span')])
     )
+    if (heading) container.prepend(document.createElement('strong'))
+  }
+  if (heading && container.firstElementChild.textContent !== heading) {
+    container.firstElementChild.textContent = heading
   }
   content.forEach(({ label, value, prefix, suffix }, index) => {
-    const key = container.children[index * 2]
-    const cell = container.children[index * 2 + 1]
+    const key = container.children[startIndex + index * 2]
+    const cell = key.nextElementSibling
     if (key.textContent !== label) key.textContent = label
     const text = (prefix || '') + value + (suffix ? ' ' + suffix : '')
     if (cell.textContent === text && cell.classList.contains('has-prefix') === !!prefix) return
@@ -209,6 +215,18 @@ function positionTooltip(trigger, tooltip, placement) {
   }
 }
 
+// Interpolate from the trigger to the full near edge of the side hint.
+// Pointer events still reach the controls the user is travelling across.
+function inHoverPolygon(item, hint, side, x, y) {
+  const start = item.left + item.width / 2
+  const end = side === 'right' ? hint.left : hint.right
+  const progress = (x - start) / (end - start)
+  if (progress < 0 || progress > 1) return false
+  const top = item.top + (hint.top - item.top) * progress
+  const bottom = item.bottom + (hint.bottom - item.bottom) * progress
+  return y >= top - gap && y <= bottom + gap
+}
+
 export function createButtonTooltip(hidden) {
   const options = new WeakMap()
   let active
@@ -251,16 +269,26 @@ export function createButtonTooltip(hidden) {
     if (!['left', 'right'].includes(tooltip?.dataset.side)) return false
     const item = trigger.getBoundingClientRect()
     const hint = tooltip.getBoundingClientRect()
+    if (active.safePolygon) {
+      return inHoverPolygon(item, hint, tooltip.dataset.side, clientX, clientY)
+    }
     const between =
       (clientX >= item.right && clientX <= hint.left) ||
       (clientX <= item.left && clientX >= hint.right)
     return between && clientY >= item.top && clientY <= item.bottom
   }
 
+  function waitInGap() {
+    if (!active.safePolygon) return
+    // If the pointer stops over a row, give its own hint time to take over.
+    clearTimeout(active.closeTimer)
+    active.closeTimer = setTimeout(close, TOOLTIP_SHOW_DELAY + closeDelay)
+  }
+
   function crossGap(event) {
-    if (inGap(event)) return
+    if (inGap(event)) return waitInGap()
     keepOpen()
-    active.closeTimer = setTimeout(close, 150)
+    active.closeTimer = setTimeout(close, closeDelay)
   }
 
   function pointerDown(event) {
@@ -389,7 +417,7 @@ export function createButtonTooltip(hidden) {
       tooltip.className = 'button-tooltip'
       tooltip.setAttribute('role', 'tooltip')
       const label = document.createElement('span')
-      renderContent(label, content, current.shortcut)
+      renderContent(label, content, current)
       tooltip.append(label)
       tooltip.style.visibility = 'hidden'
       tooltip.addEventListener('pointerenter', keepOpen, { signal: controller.signal })
@@ -404,7 +432,7 @@ export function createButtonTooltip(hidden) {
         : trigger
       active.stop = positionTooltip(anchor, tooltip, option.placement)
     }, delay)
-    active = { controller, trigger, target, timer }
+    active = { controller, trigger, target, timer, safePolygon: option.safePolygon }
   }
 
   function leave(event) {
@@ -415,21 +443,24 @@ export function createButtonTooltip(hidden) {
     if (!tooltip || event.type === 'focusout') return close()
     keepOpen()
     if (event.relatedTarget && inGap(event)) {
+      waitInGap()
       document.addEventListener('pointermove', crossGap, {
         capture: true,
         signal: active.controller.signal
       })
       return
     }
-    active.closeTimer = setTimeout(close, 150)
+    active.closeTimer = setTimeout(close, closeDelay)
   }
 
   function setOption(el, { value, arg, modifiers }) {
     const content = typeof value === 'string' ? value : value?.content
     const option = {
       content,
+      heading: value?.heading,
       shortcut: value?.shortcut,
       delay: value?.delay,
+      safePolygon: value?.safePolygon,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
       anchorSelector: modifiers.cell ? 'td' : value?.anchorSelector,
@@ -442,7 +473,7 @@ export function createButtonTooltip(hidden) {
     if (!next || hidden()) {
       close()
     } else if (active.tooltip) {
-      renderContent(active.tooltip.firstElementChild, next, option.shortcut)
+      renderContent(active.tooltip.firstElementChild, next, option)
     }
   }
 

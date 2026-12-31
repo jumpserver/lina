@@ -358,7 +358,16 @@ textarea {
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: 2px 8px;
 
-    > span:nth-child(odd) {
+    > strong {
+      grid-column: 1 / -1;
+      margin-block: 1px 3px;
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 400;
+      opacity: 0.76;
+    }
+
+    > span:nth-of-type(odd) {
       grid-column: 1;
       opacity: 0.72;
       font-size: 11px;

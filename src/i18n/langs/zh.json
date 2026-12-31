@@ -5894,7 +5894,17 @@
     "AddCondition": "追加条件",
     "MatchAll": "同时满足所有条件",
     "MatchAny": "满足任一条件即可",
-    "LiteralSearch": "原文搜索"
+    "LiteralSearch": "原文搜索",
+    "PrefixExample": "^{field}:研发 匹配以研发开头的值",
+    "Grouping": "条件分组",
+    "GroupRule": "同一组内不能混用 AND 和 OR",
+    "GroupExample": "分组示例",
+    "SeparateSearches": "分次搜索",
+    "SeparateRule": "每次按回车追加的条件用 AND 连接",
+    "FindField": "筛选字段",
+    "FilterFields": "输入名称或属性值快速筛选",
+    "Keyboard": "键盘选择",
+    "SelectField": "用 ↑ ↓ 切换，按 Enter 选中"
   },
   "SearchOperatorExcludeEquals": "排除等于",
   "SearchOperatorExcludeContains": "排除包含",

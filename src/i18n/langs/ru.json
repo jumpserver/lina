@@ -5893,7 +5893,17 @@
     "AddCondition": "Добавить условие",
     "MatchAll": "Выполнены все условия",
     "MatchAny": "Выполнено хотя бы одно условие",
-    "LiteralSearch": "Поиск по фразе"
+    "LiteralSearch": "Поиск по фразе",
+    "PrefixExample": "^{field}:сеть начинается с сеть",
+    "Grouping": "Группировка",
+    "GroupRule": "В группе используйте либо AND, либо OR",
+    "GroupExample": "Пример",
+    "SeparateSearches": "Новый поиск",
+    "SeparateRule": "Enter добавляет условие через AND",
+    "FindField": "Поиск поля",
+    "FilterFields": "Введите имя или ключ поля",
+    "Keyboard": "Клавиши",
+    "SelectField": "↑ ↓ для перехода, Enter для выбора"
   },
   "SearchOperatorExcludeEquals": "Не равно",
   "SearchOperatorExcludeContains": "Не содержит",

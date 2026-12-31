@@ -5898,7 +5898,17 @@
     "AddCondition": "新增條件",
     "MatchAll": "同時符合所有條件",
     "MatchAny": "符合任一條件即可",
-    "LiteralSearch": "原文搜尋"
+    "LiteralSearch": "原文搜尋",
+    "PrefixExample": "^{field}:研發 比對以研發開頭的值",
+    "Grouping": "條件分組",
+    "GroupRule": "同一組內不能混用 AND 和 OR",
+    "GroupExample": "分組範例",
+    "SeparateSearches": "分次搜尋",
+    "SeparateRule": "每次按 Enter 新增的條件以 AND 連接",
+    "FindField": "篩選欄位",
+    "FilterFields": "輸入名稱或屬性值快速篩選",
+    "Keyboard": "鍵盤選取",
+    "SelectField": "用 ↑ ↓ 切換，按 Enter 選取"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",

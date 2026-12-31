@@ -29,13 +29,41 @@
 </template>
 
 <script>
-import { getFilterMeta, getSearchMeta } from '@/api/common'
+import { getActionMeta, getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
 import { keywordField, operators } from '@/components/Table/TagSearch/expression'
 import i18n from '@/i18n/i18n'
 import { searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import * as _ from 'lodash-es'
 import { withNameOptions } from './nameOptions'
+
+// A custom lookup can still be a simple field. Only explain filters that
+// combine several predicates behind one option, using their API names.
+const compoundFilters = new Set([
+  'is_valid',
+  'is_expired',
+  'is_login_blocked',
+  'is_long_time_no_login',
+  'not_accessed_in_three_months',
+  'no_valid_permission',
+  'accounts',
+  'is_effective',
+  'is_no_resource',
+  'integrationapplications',
+  'latest_discovery',
+  'latest_secret_change_failed',
+  'long_time_no_change_secret',
+  'long_time_no_login',
+  'long_time_no_verified',
+  'assignees__id',
+  'processed_by'
+])
+
+function filterHelpText(meta, name, field) {
+  if (!field.custom || !field.help_text || !compoundFilters.has(name)) return
+  // OPTIONS falls back to the form's help text when a filter has no explanation.
+  if (field.help_text !== getActionMeta(meta)[name]?.help_text) return field.help_text
+}
 
 export default {
   name: 'AutoDataSearch',
@@ -217,7 +245,7 @@ export default {
           displayOptions: field.display_options,
           suggestions: field.suggestions,
           scope: field.scope,
-          helpText: field.help_text,
+          helpText: filterHelpText(data, name, field),
           label: this.fieldLabels[name] || field.label,
           multiple: field.multiple !== false && !this.singleChoiceFields.includes(name),
           operators: field.operators,

@@ -5894,7 +5894,17 @@
     "AddCondition": "Añadir condición",
     "MatchAll": "Cumplir todas las condiciones",
     "MatchAny": "Cumplir al menos una condición",
-    "LiteralSearch": "Texto literal"
+    "LiteralSearch": "Texto literal",
+    "PrefixExample": "^{field}:red empieza por red",
+    "Grouping": "Agrupación",
+    "GroupRule": "No mezcles AND y OR en un grupo",
+    "GroupExample": "Ejemplo",
+    "SeparateSearches": "Búsquedas",
+    "SeparateRule": "Intro añade un filtro con AND",
+    "FindField": "Filtrar campos",
+    "FilterFields": "Escribe el nombre o la clave",
+    "Keyboard": "Teclado",
+    "SelectField": "Muévete con ↑ ↓ y pulsa Intro para elegir"
   },
   "SearchOperatorExcludeEquals": "No es igual a",
   "SearchOperatorExcludeContains": "No contiene",

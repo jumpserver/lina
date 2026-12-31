@@ -108,6 +108,7 @@
           >
             <template #content>
               <span class="button-tooltip__details">
+                <strong>{{ menuTip.heading }}</strong>
                 <template v-for="tip in menuTip.details" :key="tip.label">
                   <span>{{ tip.label }}</span>
                   <span>{{ tip.value }}</span>
@@ -115,11 +116,16 @@
               </span>
             </template>
             <button
-              v-button-tooltip="{ content: menuTip.details, delay: 0 }"
+              v-button-tooltip="{
+                heading: menuTip.heading,
+                content: menuTip.details,
+                delay: 0,
+                safePolygon: true
+              }"
               type="button"
               class="page-help-toggle"
               tabindex="-1"
-              :aria-label="$t('GlobalSearch.SearchTips')"
+              :aria-label="menuTip.heading"
               :aria-description="menuTip.help"
             >
               <svg-icon icon-class="page-info" />
@@ -652,7 +658,9 @@ const suggestions = computed(() => {
       const joins = availableJoins.value.filter((item) =>
         item.value.startsWith(next[1].toUpperCase())
       )
-      const completed = draft.value.slice(0, at) + (closeAt === pos ? ')' : '')
+      // Validate the current group even while its closing parenthesis is still missing.
+      const insideGroup = context.value.block && (closeAt == null || closeAt === pos)
+      const completed = draft.value.slice(0, at) + (insideGroup ? ')' : '')
       if (joins.length && !parseExpression(completed, props.schema).error) {
         return joins.map((item) => ({ ...item, at }))
       }
@@ -778,12 +786,44 @@ const menuSections = computed(() => {
   return groups
 })
 
-function supportsMatchExample(field) {
-  if (field.type !== 'string' || field.exclude || field.protocolPairs || isChoice(field)) {
-    return false
+function matchExample(fields, ...required) {
+  for (const field of fields) {
+    if (field.type !== 'string' || field.exclude || field.protocolPairs || isChoice(field)) continue
+    const modes = matchingModes(field).map(({ operator }) => operator)
+    if (required.every((mode) => modes.includes(mode))) return { field: displayLabel(field) }
   }
-  const modes = matchingModes(field).map(({ operator }) => operator)
-  return modes.includes('icontains') && modes.includes('exact')
+}
+
+function addMatchExamples(details, fields) {
+  const comparison = matchExample(fields, 'icontains', 'exact')
+  const prefix = matchExample(fields, 'startswith')
+  if (comparison) {
+    details.push({
+      label: modeLabels.value.icontains,
+      value: i18n.t('ListSearchTips.ContainsExample', comparison)
+    })
+  }
+  if (prefix) {
+    details.push({
+      label: modeLabels.value.startswith,
+      value: i18n.t('ListSearchTips.PrefixExample', prefix)
+    })
+  }
+  if (comparison) {
+    details.push({
+      label: modeLabels.value.exact,
+      value: i18n.t('ListSearchTips.EqualsExample', comparison)
+    })
+  }
+}
+
+function addFieldTips(details, fields) {
+  if (!fields.length) return
+  details.push(
+    { label: i18n.t('ListSearchTips.FindField'), value: i18n.t('ListSearchTips.FilterFields') },
+    { label: i18n.t('ListSearchTips.Keyboard'), value: i18n.t('ListSearchTips.SelectField') }
+  )
+  addMatchExamples(details, fields)
 }
 
 function canAppendField(fields, exclude) {
@@ -812,22 +852,13 @@ function emptyMenuTip() {
       value: i18n.t('ListSearchTips.PressEnter')
     })
   }
-  const example = fields.find(supportsMatchExample)
-  if (example) {
-    const field = displayLabel(example)
-    details.push(
-      {
-        label: modeLabels.value.icontains,
-        value: i18n.t('ListSearchTips.ContainsExample', { field })
-      },
-      { label: modeLabels.value.exact, value: i18n.t('ListSearchTips.EqualsExample', { field }) }
-    )
-  }
+  addFieldTips(details, fields)
 
   const exclude = fields.some(canExclude)
   // Describe the same choices the first space after a keyword will offer.
   const joins = fuzzy ? availableJoins.value.map((item) => item.value) : []
-  if (fuzzy ? joins.length : canAppendField(fields, exclude)) {
+  const canAppend = fuzzy ? joins.length > 0 : canAppendField(fields, exclude)
+  if (canAppend) {
     details.push({
       label: i18n.t('ListSearchTips.AddCondition'),
       value: i18n.t('ListSearchTips.More')
@@ -845,6 +876,18 @@ function emptyMenuTip() {
       value: i18n.t('ListSearchTips.Exclude')
     })
   }
+  if (keyword.allowOr && canRepeat(keyword, 'icontains')) {
+    details.push(
+      { label: i18n.t('ListSearchTips.Grouping'), value: i18n.t('ListSearchTips.GroupRule') },
+      { label: i18n.t('ListSearchTips.GroupExample'), value: '(A AND B AND C) OR (C OR D)' }
+    )
+  }
+  if (canAppend) {
+    details.push({
+      label: i18n.t('ListSearchTips.SeparateSearches'),
+      value: i18n.t('ListSearchTips.SeparateRule')
+    })
+  }
   if (fuzzy) {
     details.push({
       label: i18n.t('ListSearchTips.LiteralSearch'),
@@ -853,7 +896,7 @@ function emptyMenuTip() {
   }
 
   const help = details.map((tip) => tip.label + ' ' + tip.value).join('\n')
-  return { label, details, help }
+  return { label, heading: i18n.t('GlobalSearch.SearchTips'), details, help }
 }
 
 const menuTip = computed(() => {
@@ -1545,7 +1588,10 @@ $compact-width: 190px;
   max-width: min(350px + $extra-width, var(--field-menu-space, calc(100vw - 16px)));
   color: var(--dropdown-text-color);
   font-size: menu.$font-size;
-  > * {
+  // Floating hints are mounted here too, but size themselves to their text.
+  > .search-tip,
+  > .search-error,
+  > .suggestion-scroll {
     width: calc(100% + $extra-width);
   }
   .search-tip {

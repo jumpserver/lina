@@ -5894,7 +5894,17 @@
     "AddCondition": "Adicionar condição",
     "MatchAll": "Atender a todas as condições",
     "MatchAny": "Atender a pelo menos uma condição",
-    "LiteralSearch": "Busca literal"
+    "LiteralSearch": "Busca literal",
+    "PrefixExample": "^{field}:dev começa com dev",
+    "Grouping": "Grupos",
+    "GroupRule": "Não misture AND e OR no mesmo grupo",
+    "GroupExample": "Exemplo",
+    "SeparateSearches": "Novas buscas",
+    "SeparateRule": "Enter adiciona um filtro com AND",
+    "FindField": "Filtrar campos",
+    "FilterFields": "Digite o nome ou a chave do campo",
+    "Keyboard": "Teclado",
+    "SelectField": "Use ↑ ↓ para navegar e Enter para selecionar"
   },
   "SearchOperatorExcludeEquals": "É diferente de",
   "SearchOperatorExcludeContains": "Não contém",
