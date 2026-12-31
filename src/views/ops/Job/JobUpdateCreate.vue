@@ -40,6 +40,8 @@
 </template>
 
 <script>
+import { h } from 'vue'
+import { Clock } from '@element-plus/icons-vue'
 import {
   AssetSelect,
   BindingSelect,
@@ -57,7 +59,13 @@ import {
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import { crontab, interval } from '@/components/const'
-import { revisionScheduleText, scheduleFields, schedulePayload, scheduleText } from './schedule'
+import {
+  revisionScheduleText,
+  scheduleFields,
+  schedulePayload,
+  scheduleText,
+  scheduleTimes
+} from './schedule'
 import i18n from '@/i18n/i18n'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { openTaskPage } from '@/utils/jms'
@@ -819,9 +827,12 @@ export default {
           // The form also seeds an inactive Cron field for interval schedules.
           const saved = { ...value, is_periodic: plan.is_periodic }
           this.editJob.owner = value.owner
-          this.editJob.before = perms.isTeam
-            ? revisionScheduleText(saved, this.$t, value.owner)
-            : scheduleText(saved, this.$t)
+          this.editJob.timezone = value.schedule_timezone
+          const describe = (plan) =>
+            perms.isTeam
+              ? revisionScheduleText(plan, this.$t, value.owner)
+              : scheduleText(plan, this.$t)
+          this.editJob.before = describe(saved)
           if (
             plan.is_periodic &&
             perms.edit &&
@@ -832,7 +843,13 @@ export default {
             const title = this.$t(
               action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule'
             )
-            this.editJob.toggle = { action, title, hash: value.schedule_hash }
+            this.editJob.toggle = {
+              action,
+              title,
+              hash: value.schedule_hash,
+              crontab: value.crontab,
+              period: describe({ ...saved, schedule_timezone: null })
+            }
             this.moreButtons = [
               {
                 title,
@@ -973,6 +990,7 @@ export default {
         delete data.latest_revision
         delete data.has_unpublished_changes
         delete data.schedule_hash
+        delete data.schedule_timezone
         delete data.code_source
         delete data.schedule_paused_reason
         delete data.schedule_mode
@@ -1106,11 +1124,36 @@ export default {
   },
   methods: {
     async saveJob(values, config) {
-      const { id, name, schedule, before, owner } = this.editJob
+      const { id, name, schedule, before, owner, timezone } = this.editJob
       if (this.scheduleOnly && values.toggle_schedule) {
-        const { action, title, hash } = this.editJob.toggle
+        const { action, title, hash, crontab, period } = this.editJob.toggle
         const { workspaceId } = this.editJob
-        await this.$confirm([name, before].join(' · '), title)
+        let message = [name, before].join(' · ')
+        const resumeCron = action === 'resume' && !!crontab
+        if (resumeCron) {
+          // The form preview may be stale or reflect edits. Confirm the saved plan at click time.
+          const preview = await this.$axios.post(
+            this.url + 'preview-schedule/',
+            { job: id, crontab, interval: null },
+            rowRequest(workspaceId)
+          )
+          const { planned, local } = scheduleTimes(preview, this.$i18n.locale)
+          message = h('div', [
+            h('div', { class: 'resume-job' }, [
+              h('strong', name),
+              h('span', [h(Clock, { 'aria-hidden': true }), period])
+            ]),
+            h('dl', [
+              h('dt', this.$t('NextExecution')),
+              h('dd', [h('time', { datetime: preview.next_run }, planned)]),
+              ...(local ? [h('dt', this.$t('OpsJobConsole.LocalTime')), h('dd', local)] : [])
+            ])
+          ])
+        }
+        await this.$confirm(message, title, {
+          customClass: resumeCron ? 'job-resume-confirm' : '',
+          confirmButtonText: this.$t(action === 'pause' ? 'Pause' : 'Resume')
+        })
         await this.$axios.post(
           this.url + id + '/' + action + '-schedule/',
           { schedule_hash: hash ?? '' },
@@ -1120,7 +1163,11 @@ export default {
       }
       let warning
       if (this.scheduleOnly) {
-        const after = revisionScheduleText(values, this.$t, owner)
+        const after = revisionScheduleText(
+          { ...values, schedule_timezone: timezone },
+          this.$t,
+          owner
+        )
         if (before !== after) {
           warning = this.$t('OpsJobConsole.ConfirmScheduleChange', { before, after })
         } else if (this.legacyNotice) {
@@ -1267,6 +1314,56 @@ export default {
   }
 }
 </script>
+
+<style lang="scss">
+.el-message-box.job-resume-confirm {
+  --el-messagebox-width: 448px;
+  font-variant-numeric: tabular-nums;
+
+  .resume-job {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 14px;
+
+    strong {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--el-text-color-primary);
+    }
+    span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    svg {
+      width: 14px;
+      flex: none;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: fit-content(35%) minmax(0, 1fr);
+    gap: 8px 16px;
+    margin: 0;
+    padding: 12px 14px;
+    line-height: 21px;
+    background: var(--el-fill-color-light);
+    border-radius: var(--list-corner-radius, 4px);
+  }
+  dd {
+    margin: 0;
+    word-break: normal;
+  }
+  time {
+    color: var(--el-text-color-primary);
+    font-weight: 600;
+  }
+}
+</style>
 
 <style scoped>
 .edit-conflict {

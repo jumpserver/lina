@@ -6283,7 +6283,8 @@
     "SchedulePinHelp": "定時作業使用固定版本。選擇「最新發布」時，將固定使用儲存當下最新的已發布版本。",
     "ConfirmScheduleChange": "定時排程將從「{before}」改為「{after}」。確定要儲存嗎？",
     "LastNormal": "最近常規",
-    "LastDryRun": "最近模擬"
+    "LastDryRun": "最近模擬",
+    "LocalTime": "本地時間"
   },
   "FileTransferResults": "傳輸結果"
 }

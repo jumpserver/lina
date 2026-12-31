@@ -6281,7 +6281,8 @@
     "SchedulePinHelp": "Tác vụ theo lịch dùng phiên bản cố định. Nếu chọn “Bản xuất bản mới nhất”, tác vụ sẽ giữ nguyên phiên bản mới nhất đã xuất bản tại thời điểm lưu.",
     "ConfirmScheduleChange": "Lịch chạy sẽ đổi từ “{before}” sang “{after}”. Bạn có muốn lưu không?",
     "LastNormal": "Lần chạy thường gần nhất",
-    "LastDryRun": "Lần mô phỏng gần nhất"
+    "LastDryRun": "Lần mô phỏng gần nhất",
+    "LocalTime": "Giờ địa phương"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }

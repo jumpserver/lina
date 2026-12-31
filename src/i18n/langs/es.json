@@ -6279,7 +6279,8 @@
     "SchedulePinHelp": "Las tareas programadas usan una versión fija. Si selecciona «Última publicada», se fijará la última versión publicada en el momento de guardar.",
     "ConfirmScheduleChange": "La programación cambiará de «{before}» a «{after}». ¿Guardar los cambios?",
     "LastNormal": "Última ejecución estándar",
-    "LastDryRun": "Última simulación"
+    "LastDryRun": "Última simulación",
+    "LocalTime": "Hora local"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

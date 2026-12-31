@@ -10359,6 +10359,16 @@ sources:
     vi: 1443eb89fec51d
     zh: 1443eb89fec51d
     zh_hant: 1443eb89fec51d
+  OpsJobConsole.LocalTime:
+    es: 11e2959772173a
+    fr: 11e2959772173a
+    ja: 11e2959772173a
+    ko: 11e2959772173a
+    pt_br: 11e2959772173a
+    ru: 11e2959772173a
+    vi: 11e2959772173a
+    zh: 11e2959772173a
+    zh_hant: 11e2959772173a
   OpsJobConsole.PauseSchedule:
     es: "5689648411864"
     fr: "5689648411864"

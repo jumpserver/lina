@@ -6372,7 +6372,8 @@
     "SchedulePinHelp": "Les tâches planifiées utilisent une version fixe. Si vous choisissez « Dernière publiée », la dernière version publiée au moment de l’enregistrement sera conservée.",
     "ConfirmScheduleChange": "La planification passera de « {before} » à « {after} ». Enregistrer les modifications ?",
     "LastNormal": "Dernière exécution standard",
-    "LastDryRun": "Dernière simulation"
+    "LastDryRun": "Dernière simulation",
+    "LocalTime": "Heure locale"
   },
   "FileTransferResults": "Résultats du transfert"
 }

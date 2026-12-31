@@ -10,14 +10,39 @@ export function scheduleFields(job) {
   }
 }
 
+export function localZoneFor(timezone) {
+  if (!timezone) return ''
+  const local = Intl.DateTimeFormat().resolvedOptions().timeZone
+  return local !== timezone ? local : ''
+}
+
+export function scheduleTimes({ next_run, timezone }, locale) {
+  const date = new Date(next_run)
+  const format = (timeZone) =>
+    date.toLocaleString(locale.replace('_', '-'), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone
+    }) +
+    ' ' +
+    timeZone
+  const local = localZoneFor(timezone)
+  return { planned: format(timezone), local: local && format(local) }
+}
+
 export function scheduleText(schedule, t) {
   if (!schedule.is_periodic && !schedule.schedule_paused_reason) return t('ManualExecution')
-  const daily = schedule.crontab?.match(/^(\d{1,2})\s+(\d{1,2})\s+\*\s+\*\s+\*$/)
+  const { crontab, interval, schedule_timezone: zone } = schedule
+  if (!crontab) return interval ? interval + ' ' + t('Hour') : '-'
+  const daily = crontab.match(/^(\d{1,2})\s+(\d{1,2})\s+\*\s+\*\s+\*$/)
+  let period = crontab
   if (daily) {
     const [, minute, hour] = daily
-    return t('ReportMail.DailyAt', { time: hour.padStart(2, '0') + ':' + minute.padStart(2, '0') })
+    period = t('ReportMail.DailyAt', {
+      time: hour.padStart(2, '0') + ':' + minute.padStart(2, '0')
+    })
   }
-  return schedule.crontab || (schedule.interval ? schedule.interval + ' ' + t('Hour') : '-')
+  return localZoneFor(zone) ? period + ' (' + zone + ')' : period
 }
 
 export function revisionScheduleText(schedule, t, owner) {

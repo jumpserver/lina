@@ -142,8 +142,11 @@ test('restore code checks the saved job seen when the confirmation opened', asyn
   assert.equal(warning, 'OpsJobConsole.RevertConflict')
 })
 
-test('job lists keep one run button and only edit, schedule and delete in More', async () => {
+test('job lists keep one run button and only edit, schedule and delete in More', async t => {
+  t.mock.method(Intl.DateTimeFormat.prototype, 'resolvedOptions', () => ({ timeZone: 'UTC' }))
   const { default: view } = await load('Job/index.vue', {
+    './schedule': schedule,
+    '@/composables/useDateTime': { toSafeLocalDateStr: () => '2026-12-31 19:17:00' },
     '@/views/ops/Execution/columns': await load('Execution/columns.js', { vue: Vue }),
     '@/components/Table/AutoDataTable/utils': { getTextDisplayWidth: label => label.length * 7 },
     vue: Vue, './sections': sections, '@/utils/jms/opsWorkspace': workspace,
@@ -168,6 +171,13 @@ test('job lists keep one run button and only edit, schedule and delete in More',
     assert.equal(config.tableConfig.columnsShow.default.includes('next_run'), scheduled)
     assert.equal(config.tableConfig.columnsShow.default.includes('run_as'), scheduled)
     const { columns, columnsShow, columnsMeta } = config.tableConfig
+    if (scheduled) {
+      const job = { is_periodic: true, crontab: '17 3 * * *', schedule_timezone: 'Asia/Shanghai', next_run: '2026-12-31T19:17:00Z' }
+      assert.match(await renderToString(columnsMeta.periodic_display.formatter(job)), /Asia\/Shanghai/)
+      assert.equal(columnsMeta.next_run.formatter(job), '2026-12-31 19:17:00 UTC')
+      assert.equal(columnsMeta.next_run.formatter({ ...job, schedule_timezone: 'UTC' }), '2026-12-31 19:17:00')
+      assert.equal(columnsMeta.next_run.formatter({ ...job, next_run: null }), '-')
+    }
     for (const fields of [columns, columnsShow.default]) {
       assert.ok(fields.includes('code_source'))
       assert.ok(!fields.includes('latest_revision'))
@@ -355,6 +365,7 @@ test('legacy job history displays schedules instead of a raw JSON diff', async (
 })
 
 test('preview follows the active schedule and ignores a superseded response', async (t) => {
+  t.mock.method(Intl.DateTimeFormat.prototype, 'resolvedOptions', () => ({ timeZone: 'UTC' }))
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const data = Vue.reactive({ is_periodic: true, ...schedule.scheduleFields({ interval: 12 }) })
   const requests = []
@@ -372,7 +383,8 @@ test('preview follows the active schedule and ignores a superseded response', as
   })
   const scope = Vue.effectScope()
   t.after(() => scope.stop())
-  const vm = scope.run(() => component.setup({ job: 'a' }, { expose() {} }))
+  const props = Vue.reactive({ job: 'a' })
+  const vm = scope.run(() => component.setup(props, { expose() {} }))
   await Vue.nextTick()
   await Vue.nextTick()
   t.mock.timers.tick(350)
@@ -388,5 +400,14 @@ test('preview follows the active schedule and ignores a superseded response', as
   requests[0].resolve({ next_run: 'old' })
   await Vue.nextTick()
   assert.deepEqual(vm.preview.value, result)
-  assert.match(vm.display.value, /00:00/)
+  assert.match(vm.display.value.planned, /00:00 Asia\/Shanghai/)
+  assert.match(vm.display.value.local, /16:00 UTC/)
+  props.job = 'b'
+  await Vue.nextTick()
+  assert.equal(vm.preview.value, null)
+  t.mock.timers.tick(350)
+  assert.equal(requests[2].body.job, 'b')
+  requests[2].resolve({ next_run: '2026-12-30T00:00:00Z', timezone: 'UTC' })
+  await Vue.nextTick()
+  assert.equal(vm.display.value.local, '')
 })

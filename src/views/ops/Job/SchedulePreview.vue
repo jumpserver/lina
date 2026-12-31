@@ -2,8 +2,10 @@
   <div class="schedule-preview" aria-live="polite">
     <span v-if="error" class="text-danger">{{ error }}</span>
     <template v-else-if="preview">
-      <time :datetime="preview.next_run">{{ display }}</time>
-      <span class="zone">{{ preview.timezone }}</span>
+      <time :datetime="preview.next_run">{{ display.planned }}</time>
+      <span v-if="display.local" class="zone"
+        >{{ t('OpsJobConsole.LocalTime') }} {{ display.local }}</span
+      >
     </template>
     <el-icon v-else-if="loading" class="is-loading"><Loading /></el-icon>
     <span v-else>—</span>
@@ -18,7 +20,7 @@ import { useI18n } from 'vue-i18n'
 import { FORM_RENDERER_KEY } from '@/components/Form/DataForm/components/el-form-renderer/context'
 import { responseErrorText } from '@/views/ops/Binding/messages'
 import request from '@/utils/request'
-import { schedulePayload } from './schedule'
+import { schedulePayload, scheduleTimes } from './schedule'
 
 const props = defineProps({ job: String })
 const { t, locale } = useI18n()
@@ -26,13 +28,7 @@ const form = inject(FORM_RENDERER_KEY)
 const preview = ref(null)
 const error = ref('')
 const loading = ref(false)
-const display = computed(() =>
-  new Date(preview.value.next_run).toLocaleString(locale.value.replace('_', '-'), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: preview.value.timezone
-  })
-)
+const display = computed(() => scheduleTimes(preview.value, locale.value))
 
 // The renderer initializes its context after child components mount.
 const ready = ref(false)
@@ -46,7 +42,7 @@ const pinsLatest = computed(() => {
 })
 onMounted(() => nextTick(() => (ready.value = true)))
 watch(
-  () => ready.value && JSON.stringify(schedulePayload(form.getFormValue())),
+  () => ready.value && JSON.stringify({ ...schedulePayload(form.getFormValue()), job: props.job }),
   (key, _, onCleanup) => {
     const schedule = JSON.parse(key)
     preview.value = null
@@ -57,11 +53,10 @@ watch(
     const { signal } = controller
     const timer = setTimeout(async () => {
       try {
-        const data = await request.post(
-          '/api/v1/ops/job-templates/preview-schedule/',
-          { ...schedule, job: props.job },
-          { signal, disableFlashErrorMsg: true }
-        )
+        const data = await request.post('/api/v1/ops/job-templates/preview-schedule/', schedule, {
+          signal,
+          disableFlashErrorMsg: true
+        })
         if (!signal.aborted) preview.value = data
       } catch (err) {
         if (!signal.aborted) error.value = responseErrorText(err.response?.data) || t('LoadFailed')

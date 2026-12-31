@@ -6279,7 +6279,8 @@
     "SchedulePinHelp": "As tarefas agendadas usam uma versão fixa. Ao escolher “Última publicada”, a versão publicada mais recente no momento de salvar será fixada.",
     "ConfirmScheduleChange": "O agendamento mudará de “{before}” para “{after}”. Salvar alterações?",
     "LastNormal": "Última execução padrão",
-    "LastDryRun": "Última simulação"
+    "LastDryRun": "Última simulação",
+    "LocalTime": "Horário local"
   },
   "FileTransferResults": "Resultados da transferência"
 }

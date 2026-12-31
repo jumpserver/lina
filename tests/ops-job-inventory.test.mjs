@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
-import { nextTick, ref } from 'vue'
+import { h, nextTick, ref } from 'vue'
+import { Clock } from '@element-plus/icons-vue'
+import { renderToString } from 'vue/server-renderer'
 import * as recent from '../src/views/ops/QuickRun/recent.js'
 import { watchAccounts } from '../src/views/ops/ExecutionTargets/accountCheck.js'
 import * as Targets from '../src/utils/jms/targets.js'
@@ -58,6 +60,7 @@ function targetSelection(excludeIds = []) {
 }
 
 const job = await component('Job/JobUpdateCreate', {
+  h, Clock,
   ...asyncComponents,
   Targets,
   ...jobSource,
@@ -587,6 +590,65 @@ test('pause and resume target only the confirmed, saved plan in its workspace', 
     await vm.onSaveConflict({ code: 'schedule_conflict' })
     assert.equal(button.hidden(), true)
   }
+})
+
+test('resuming a Shanghai cron in UTC confirms the saved occurrence on both dates', async t => {
+  t.mock.method(Intl.DateTimeFormat.prototype, 'resolvedOptions', () => ({ timeZone: 'UTC' }))
+  const vm = editor(undefined, { overlay: { action: 'update', schedule: '1' }, perms: { edit: true } })
+  vm.$i18n = { locale: 'zh' }
+  vm.$t = (key, args) => args?.time ?? key
+  const form = vm.afterGetFormValue({
+    id: 'job', name: 'Backup', workspace_id: 'team', is_periodic: false, crontab: '17 3 * * *',
+    schedule_paused_reason: 'paused', schedule_hash: 'saved', schedule_timezone: 'Asia/Shanghai'
+  })
+  vm.$axios.patch = async () => {}
+  vm.$confirm = () => assert.fail('an unchanged timezone should not trigger a change warning')
+  await vm.saveJob(vm.cleanFormValue(form))
+  form.crontab = '0 8 * * *'
+  const requests = []
+  vm.$axios.post = async (...args) => {
+    requests.push(args)
+    return { next_run: '2026-12-31T19:17:00Z', timezone: 'Asia/Shanghai' }
+  }
+  vm.$confirm = async (message, title, options) => {
+    assert.equal(requests.length, 1)
+    assert.equal(options.confirmButtonText, 'Resume')
+    const html = await renderToString(message)
+    assert.match(html, /Backup.*03:17.*NextExecution/)
+    assert.equal(html.split('Asia/Shanghai').length - 1, 1)
+    assert.match(html, /2027年1月1日 03:17 Asia\/Shanghai/)
+    assert.match(html, /2026年12月31日 19:17 UTC/)
+  }
+  await vm.saveJob({ toggle_schedule: true })
+  assert.deepEqual(requests, [
+    [vm.url + 'preview-schedule/', { job: 'job', crontab: '17 3 * * *', interval: null }, rowRequest('team')],
+    [vm.url + 'job/resume-schedule/', { schedule_hash: 'saved' }, rowRequest('team')]
+  ])
+})
+
+test('same-zone resume shows one occurrence and keeps the team identity on cancel', async t => {
+  t.mock.method(Intl.DateTimeFormat.prototype, 'resolvedOptions', () => ({ timeZone: 'UTC' }))
+  const vm = editor(undefined, {
+    overlay: { action: 'update', schedule: '1' }, perms: { edit: true, isTeam: true }
+  })
+  vm.$i18n = { locale: 'zh' }
+  vm.afterGetFormValue({
+    id: 'job', name: 'Backup', workspace_id: 'team', crontab: '17 3 * * 1-5',
+    schedule_paused_reason: 'paused', schedule_timezone: 'UTC',
+    run_as: { value: 'owner' }, owner: { id: 'bob', name: 'Bob' }
+  })
+  vm.$axios.post = async url => {
+    assert.equal(url, vm.url + 'preview-schedule/')
+    return { next_run: '2027-01-01T03:17:00Z', timezone: 'UTC' }
+  }
+  vm.$confirm = async message => {
+    const html = await renderToString(message)
+    assert.match(html, /Backup.*17 3 \* \* 1-5 · OpsWorkspace.JobOwner · Bob/)
+    assert.match(html, /03:17 UTC/)
+    assert.doesNotMatch(html, /OpsJobConsole.LocalTime/)
+    throw new Error('cancel')
+  }
+  await assert.rejects(vm.saveJob({ toggle_schedule: true }), /cancel/)
 })
 
 test('a manual plan or a viewer cannot pause or resume a schedule', () => {

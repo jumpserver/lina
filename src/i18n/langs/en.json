@@ -6304,7 +6304,8 @@
     "SchedulePinHelp": "Scheduled jobs use a fixed version. If you select “Latest published”, the job will use the version that is latest when you save.",
     "ConfirmScheduleChange": "Change the schedule from “{before}” to “{after}” and save?",
     "LastNormal": "Last normal run",
-    "LastDryRun": "Last dry run"
+    "LastDryRun": "Last dry run",
+    "LocalTime": "Local time"
   },
   "FileTransferResults": "Transfer results"
 }

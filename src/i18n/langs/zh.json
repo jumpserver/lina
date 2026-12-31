@@ -6304,7 +6304,8 @@
     "SchedulePinHelp": "定时作业使用固定版本。选择最新发布时，将固定为保存时的最新发布版本。",
     "ConfirmScheduleChange": "定时计划将从「{before}」改为「{after}」。确认保存？",
     "LastNormal": "最近常规",
-    "LastDryRun": "最近模拟"
+    "LastDryRun": "最近模拟",
+    "LocalTime": "本地时间"
   },
   "FileTransferResults": "传输结果"
 }

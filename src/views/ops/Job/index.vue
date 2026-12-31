@@ -52,7 +52,8 @@ import {
   workspaceColumn
 } from '@/utils/jms/opsWorkspace'
 import { jobQuickFilters, jobSections } from './sections'
-import { scheduleText } from './schedule'
+import { localZoneFor, scheduleText } from './schedule'
+import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
@@ -228,14 +229,18 @@ export default {
           },
           next_run: {
             label: this.$t('NextExecution'),
-            formatter: DateFormatter,
+            formatter: (row) => {
+              if (!row.next_run) return '-'
+              const local = localZoneFor(row.schedule_timezone)
+              return [toSafeLocalDateStr(row.next_run), local].filter(Boolean).join(' ')
+            },
             sortable: false,
             minWidth: '164px'
           },
           periodic_display: {
             minWidth: scheduled ? '120px' : '140px',
             formatter: (row) => (
-              <span style="display: inline-flex; align-items: center; gap: 6px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; word-break: normal; overflow-wrap: anywhere">
                 <span>
                   {row.is_periodic || row.schedule_paused_reason ? scheduleText(row, this.$t) : '-'}
                 </span>
@@ -249,7 +254,7 @@ export default {
                     {this.$t('OpsWorkspace.SchedulePaused')}
                   </el-tag>
                 ) : null}
-              </span>
+              </div>
             )
           },
           owner: {

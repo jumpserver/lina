@@ -6281,7 +6281,8 @@
     "SchedulePinHelp": "예약 작업은 고정 버전을 사용합니다. “최신 게시 버전”을 선택하면 저장 시점의 최신 게시 버전으로 고정됩니다.",
     "ConfirmScheduleChange": "일정을 “{before}”에서 “{after}”(으)로 변경하고 저장할까요?",
     "LastNormal": "최근 일반 실행",
-    "LastDryRun": "최근 모의 실행"
+    "LastDryRun": "최근 모의 실행",
+    "LocalTime": "현지 시간"
   },
   "FileTransferResults": "전송 결과"
 }
