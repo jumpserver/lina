@@ -93,6 +93,18 @@ test('only older inline code can be restored, never a target or account edit', a
   assert.equal(restore(), false)
 })
 
+test('basic job details omit run statistics even when the API returns them', async () => {
+  const { default: view } = await load('Job/JobDetail/JobDetail.vue', { '@/utils/jms/jobSource': jobSource })
+  const { detailFields } = view.data.call({
+    object: { id: 'job', type: 'adhoc', average_time_cost: 2.52, date_last_run: '2026-12-31T11:01:22Z' },
+    $store: { getters: { 'opsWorkspace/perms': { edit: false } } },
+    $t: key => key
+  })
+  assert.deepEqual(detailFields.map(field => field.key || field), [
+    'name', 'Type', 'comment', 'date_updated', 'date_created'
+  ])
+})
+
 test('parameter editing blocks overlapping saves and keeps the conflicted values', async () => {
   const { default: view } = await load('Job/JobDetail/JobDetail.vue')
   const object = { edit_hash: 'old', variable: [] }

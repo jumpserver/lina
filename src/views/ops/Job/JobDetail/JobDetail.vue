@@ -117,11 +117,6 @@ export default {
           ? [{ key: this.$t('OpsWorkspace.RunIdentity'), value: this.object.run_as?.label || '-' }]
           : []),
         'comment',
-        {
-          key: this.$t('AverageTimeCost'),
-          value: this.object.average_time_cost.toFixed(2) + 's'
-        },
-        'date_last_run',
         'date_updated',
         'date_created'
       ]
