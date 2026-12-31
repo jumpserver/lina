@@ -4543,7 +4543,7 @@
   "CasSummary": "Single sign-on with a CAS server",
   "MFA": "MFA",
   "Preview": "Preview",
-  "NeverExpires": "Never",
+  "NeverExpires": "Never expires",
   "SSL": "SSL",
   "TLS": "TLS",
   "Template": "Template",
