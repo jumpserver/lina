@@ -166,7 +166,22 @@ export function quoteValue(text, keywordSchema) {
 
 // A pasted name and port can also be separated by a space, dash or colon.
 function protocolValue(value) {
-  return value.replace(/^(.+?)\s*(?:[-–—:：/]\s*|\s+)(\d+)$/u, '$1/$2')
+  // Prefer an explicit slash. Never reinterpret the minus in ssh:-2 as
+  // a separator and turn a negative port into a positive one.
+  const slash = value.indexOf('/')
+  if (slash !== -1) {
+    return value.slice(0, slash).trimEnd() + '/' + value.slice(slash + 1).trimStart()
+  }
+  const colon = Math.max(value.lastIndexOf(':'), value.lastIndexOf('：'))
+  if (colon !== -1) {
+    const port = value.slice(colon + 1).trim()
+    return /^\d+$/u.test(port) ? value.slice(0, colon).trimEnd() + '/' + port : value
+  }
+  const suffix = /([-–—\s])(\d+)$/u.exec(value)
+  if (!suffix) return value
+  let name = value.slice(0, suffix.index).trimEnd()
+  if (!suffix[1].trim()) name = name.replace(/[-–—]$/u, '').trimEnd()
+  return name ? name + '/' + suffix[2] : value
 }
 
 export function searchValue(field, text) {
@@ -513,7 +528,7 @@ function validateAlternatives(conditions, fields) {
 
 function invalidValueMessage(field) {
   if (field.ipProtocol) return 'SearchInvalidIP'
-  if (field.protocolPairs || field.positivePortProtocols) return 'SearchInvalidProtocol'
+  if (field.protocolPairs) return 'SearchInvalidProtocol'
   if (field.type === 'uuid') return 'SearchInvalidUUID'
   return 'SearchInvalidExpression'
 }
@@ -735,6 +750,18 @@ function conditionParts(condition, display, schema, single) {
   return parts
 }
 
+function groupFormat({ tags, outer, inner }, nested) {
+  if (!nested || inner === outer) return {}
+  if (tags.length > 1) return { wrap: true }
+  if (inner !== 'OR') return {}
+  const [tag] = tags
+  if (conditionValues(tag).length > 1) return { wrap: true }
+  // (name=b OR b) has one stored value after deduplication. Keep the OR
+  // when editing so it cannot become a second exact AND on the same field.
+  if (tag.logic?.block && !tag.multiMatch) return { wrap: true, foldedOr: true }
+  return {}
+}
+
 function groupParts(conditions, render, translate = (join) => join) {
   const parts = []
   const blocks = logicalBlocks(conditions)
@@ -747,17 +774,20 @@ function groupParts(conditions, render, translate = (join) => join) {
       ...(keywordJoin && { keywordJoin })
     })
   }
-  for (const [index, { tags, outer, inner }] of blocks.entries()) {
-    const wrap =
-      blocks.length > 1 &&
-      inner !== outer &&
-      (tags.length > 1 || tags.some((tag) => inner === 'OR' && conditionValues(tag).length > 1))
+  for (const [index, block] of blocks.entries()) {
+    const { tags, outer, inner } = block
+    const { wrap, foldedOr } = groupFormat(block, blocks.length > 1)
     if (index) join(outer, tags[0])
     if (wrap) parts.push({ type: 'operator', text: '(' })
     for (const [at, condition] of tags.entries()) {
       if (at) join(inner, condition)
       parts.push(...render(condition))
       previous = condition
+    }
+    if (foldedOr) {
+      const value = parts.at(-1)
+      join(inner, tags[0])
+      parts.push({ ...value })
     }
     if (wrap) parts.push({ type: 'operator', text: ')' })
   }

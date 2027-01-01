@@ -320,9 +320,7 @@ export function validSearchValue(field, value, operator = 'exact') {
   if (!text) return false
   const exact = operator === 'exact' || operator === 'in'
   if (field?.ipProtocol && exact) return isValidIPAddress(text, field.ipProtocol)
-  if (field?.protocolPairs || field?.positivePortProtocols) {
-    return validProtocol(text, exact, field.positivePortProtocols)
-  }
+  if (field?.protocolPairs) return validProtocol(text, exact)
   switch (field?.type) {
     case 'uuid':
       return /^(?:[a-f\d]{32}|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})$/i.test(text)
@@ -340,17 +338,15 @@ export function validSearchValue(field, value, operator = 'exact') {
   }
 }
 
-function validProtocol(text, exact, positivePorts) {
-  const [protocol, port] = text.split('/', 2).map((part) => part.trim())
-  if (text.includes(':') || text.includes('：') || text.indexOf('/') !== text.lastIndexOf('/')) {
-    return false
-  }
+function validProtocol(text, exact) {
+  // Colons may be part of a custom name. Only a numeric suffix denotes a port.
+  const pair = text.includes('/') ? text : text.replace(/[:：]\s*((?:[+-]\s*)?\d+)$/u, '/$1')
+  const [protocol, port] = pair.split('/', 2).map((part) => part.trim())
   if (port === undefined) return true
+  if (pair.indexOf('/') !== pair.lastIndexOf('/')) return false
   // A partial lookup such as /22 or ssh/0 can match part of an endpoint.
   if (!port) return !exact && !!protocol
-  if (!/^[0-9]{1,5}$/.test(port) || Number(port) > 65535) return false
-  if (!exact) return true
-  return !!protocol && (Number(port) !== 0 || !positivePorts?.includes(protocol.toLowerCase()))
+  return (!exact || !!protocol) && /^[0-9]{1,5}$/.test(port) && Number(port) <= 65535
 }
 
 export function displayOption(field, condition) {

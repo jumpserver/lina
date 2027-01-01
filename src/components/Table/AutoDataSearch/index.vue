@@ -259,7 +259,7 @@ export default {
           custom: field.custom === true,
           exactParam: field.exact_param,
           ipProtocol: field.ip_protocol,
-          positivePortProtocols: field.positive_port_protocols,
+          protocolPairs: field.protocol_pairs === true,
           conjoined: field.conjoined === true,
           exclude: field.exclude,
           allowOr: this.localData || field.allow_or === true,
