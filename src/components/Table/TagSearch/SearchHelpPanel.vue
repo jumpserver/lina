@@ -93,11 +93,16 @@
                   <span>{{ field.label }}</span>
                 </dt>
                 <dd>
-                  <div class="reference-modes">
-                    <span v-for="mode in field.modes" :key="mode.icon">
-                      {{ mode.label }}
-                      <svg-icon :icon-class="mode.icon" aria-hidden="true" />
-                    </span>
+                  <div class="reference-comparisons">
+                    <template v-for="group in field.modeGroups" :key="group.label">
+                      <span v-if="group.label" class="case-label">{{ group.label }}</span>
+                      <div class="reference-modes">
+                        <span v-for="mode in group.modes" :key="mode.icon">
+                          {{ mode.label }}
+                          <svg-icon :icon-class="mode.icon" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </template>
                   </div>
                   <div v-if="field.lookup" class="reference-lookup">{{ field.lookup }}</div>
                   <div
@@ -213,9 +218,7 @@ const helpTitle = computed(() =>
     ? i18n.t('ListSearchTips.ResourceHelpTitle', { resource: props.tip.resourceTitle })
     : i18n.t('ListSearchTips.HelpTitle')
 )
-const collapsed = ref(
-  new Set(props.pinned?.collapsed ?? props.tip.sections.slice(1).map(({ id }) => id))
-)
+const collapsed = ref(new Set(props.pinned?.collapsed ?? props.tip.sections.map(({ id }) => id)))
 const singleOnly = computed(
   () => !collapsed.value.has('single') && collapsed.value.size === props.tip.sections.length - 1
 )
@@ -753,6 +756,17 @@ if (props.pinned) {
     dd {
       margin: 0;
       font-size: 11px;
+    }
+    .reference-comparisons:has(.case-label) {
+      display: grid;
+      grid-template-columns: fit-content(35%) minmax(0, 1fr);
+      gap: 2px 8px;
+      .reference-modes {
+        grid-column: 2;
+      }
+    }
+    .case-label {
+      color: var(--guide-label);
     }
     .reference-modes {
       display: flex;

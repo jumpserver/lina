@@ -5908,7 +5908,7 @@
     "SeparateSearches": "複数回の検索",
     "SeparateRule": "別々に確定した条件は AND で結ばれます。OR を使う場合は一度に検索してください。",
     "FindField": "項目の検索",
-    "FilterFields": "属性名やパラメーター名で検索できます。:、^、=、- を入力すると、対応する属性に絞り込めます。",
+    "FilterFields": "属性名やパラメーター名で検索できます。:、^、=、-、IN、ALL、ANY を入力すると、対応する属性に絞り込めます。",
     "ExcludeFields": "項目で除外",
     "ExcludeHelp": "項目を選んで条件を設定すると、一致する結果が除外されます",
     "NodeHelp": "名前でノードを絞り込めます。ノードにカーソルを合わせるとフルパスを確認できます",
@@ -5920,7 +5920,6 @@
     "FieldSearch": "項目で絞り込み",
     "ChooseField": "属性と一致方法を選び、キーワードを入力するか値を選んで Enter を押します",
     "LogicalOperators": "論理演算子",
-    "FieldMatching": "フィールドの照合",
     "PinHelp": "ヒントを固定",
     "UnpinHelp": "固定を解除して閉じる",
     "MoveHelp": "ヒントを移動",
@@ -5936,7 +5935,7 @@
     "EnterContains": "あいまい一致のキーワードを入力",
     "EnterEquals": "完全一致のキーワードを入力",
     "EnterExcludeEquals": "完全一致で除外するキーワードを入力",
-    "AddConditionTitle": "条件を追加する論理演算子を選択",
+    "AddConditionTitle": "条件を追加する演算子を選択",
     "SpaceAfterJoin": "スペースキーで次の条件を追加",
     "LiteralShortcut": "{shortcut} で入力内容全体をそのまま検索",
     "SingleCondition": "単一条件の検索",
@@ -5965,7 +5964,24 @@
     "ViewHelpHint": "検索欄に {command} と入力しても開けます",
     "QuickCommands": "クイックコマンド",
     "SelectCommand": "実行するクイックコマンドを選択",
-    "ListCommands": "クイックコマンドを一覧表示"
+    "ListCommands": "クイックコマンドを一覧表示",
+    "EnterListValues": "値をカンマで区切って入力",
+    "PickListValues": "値を入力または選択し、カンマで区切ります",
+    "MoreListValues": "カンマで次の値を追加するか、Enter で検索",
+    "CompleteList": "括弧内に値をカンマで区切って入力してください",
+    "ResizeField": "検索欄の幅を調整",
+    "CaseSensitive": "大文字と小文字を区別する",
+    "CaseInsensitive": "大文字と小文字を区別しない",
+    "ContainsAnyDescription": "属性値にいずれかのキーワードが含まれます",
+    "ContainsAllDescription": "属性値にすべてのキーワードが含まれます。順序は問いません",
+    "EqualsAnyDescription": "属性値がいずれかのキーワードと完全に一致します",
+    "SecondExampleValue": "テスト",
+    "ContainsAnyExample": "名称に{first}または{second}を含む項目が該当します。例：{first}部、{second}部、{first}{second}チーム。",
+    "ContainsAllExample": "名称に{first}と{second}の両方を含む項目が該当します。例：{first}{second}チーム。",
+    "EqualsAnyExample": "名称が{first}または{second}の項目だけが該当します。",
+    "ContinueList": "次の値を追加するか、Enter で検索",
+    "FieldHintWithAppend": "{hint}、またはスペースキーで条件を追加",
+    "AddConditionOrListTitle": "条件を追加する演算子、または複数の値の一致方法を選択"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",
@@ -5979,5 +5995,10 @@
   "ServiceAccount": "サービスアカウント",
   "SshKeyRules": {
     "ChangeWarning": "アルゴリズムまたは鍵長を変更すると、新しい鍵ペアが生成され、このテンプレートに追従するアカウントにすぐに適用されます。接続を維持するため、新しい公開鍵を資産に配布してください。"
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "複数値",
+  "SearchOperatorContainsAny": "いずれかに部分一致",
+  "SearchOperatorContainsAll": "すべてに部分一致",
+  "SearchOperatorEqualsAny": "いずれかに完全一致",
+  "SearchOperatorSingleValueGroup": "単一値"
 }

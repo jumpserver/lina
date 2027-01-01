@@ -5,8 +5,10 @@ import {
   displayOption,
   fieldSymbol,
   isChoice,
+  listOperators,
   modeFor,
   multi,
+  multiValueModes,
   operators,
   validSearchValue
 } from './fields.js'
@@ -50,6 +52,10 @@ export function matchSymbol(char) {
   return fullWidthSymbols.get(char) ?? char
 }
 
+// A function call belongs to a known field. Accept the editor's existing
+// separators on paste as well as the unambiguous "name in(...)" spelling.
+const listSuffix = /(?:\s+|[:：=＝]\s*)(any|all|in)[(（]/iy
+
 // The editor, highlighter and submit path share offsets in the original text.
 function fieldAt(text, start, schema) {
   const first = matchSymbol(text[start])
@@ -58,9 +64,23 @@ function fieldAt(text, start, schema) {
   for (const length of schema.keyLengths) {
     const end = keyStart + length
     const separator = matchSymbol(text[end])
-    if (!separator || !':=^'.includes(separator)) continue
+    if (!separator || !/[:=^\s]/u.test(separator)) continue
     const field = schema.names.get(text.slice(keyStart, end).toLowerCase())
     if (!field) continue
+    listSuffix.lastIndex = end
+    const list = listSuffix.exec(text)
+    if (list) {
+      const symbol = list[1].toUpperCase()
+      return {
+        field,
+        symbol,
+        keyStart,
+        end,
+        valueStart: listSuffix.lastIndex,
+        invalid: !!modifier || !multiValueModes(field).some((item) => item.symbol === symbol)
+      }
+    }
+    if (!':=^'.includes(separator)) continue
     const negative =
       modifier === '-' &&
       !field.exclude &&
@@ -74,6 +94,7 @@ function fieldAt(text, start, schema) {
       symbol: modifier === '^' ? '^' : separator,
       keyStart,
       end,
+      valueStart: end + 1,
       invalid
     }
   }
@@ -81,6 +102,7 @@ function fieldAt(text, start, schema) {
 
 // Negation is independent of the comparison selected for the reverse filter.
 export function fieldSyntax(symbol, excluded = false) {
+  if (Object.hasOwn(listOperators, symbol)) return { prefix: '', separator: ' ' + symbol + '(' }
   return {
     prefix: excluded ? '-' : symbol === '^' ? '^' : '',
     separator: symbol === '=' ? '=' : ':'
@@ -143,6 +165,13 @@ export function choiceFor(field, text) {
   return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
 }
 
+// A previous exact search may have cached a label and its API value.
+// Neither can replace a keyword in ANY or ALL, including when reopening a chip.
+export function matchChoiceNames(field, operator, multiMatch) {
+  if (multiMatch && operator !== 'in' && field.catalogue) return
+  return field.choiceNames
+}
+
 // A lone quote belongs to the search text, including any surrounding syntax.
 // An apostrophe inside a name such as O'Connor is part of the field value.
 export function hasOpenKeywordQuote(text) {
@@ -189,7 +218,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
     clauses.push(current)
   }
   function finish(end) {
-    if (!current || current.closeAt != null) return
+    if (!current || current.closeAt != null || current.listEnd != null) return
     current.end = end
     const term = current.terms.at(-1)
     term.end = end
@@ -201,6 +230,33 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
       highlights.push({ start, end: start + term.text.length, type: 'value' })
     }
   }
+  function nextTerm(pos) {
+    finish(pos)
+    highlights.push({ start: pos, end: pos + 1, type: current.list ? 'operator' : 'join' })
+    current.terms.push({ start: pos + 1 })
+  }
+  // List parentheses are local to the comparison. They never consume a
+  // logical group, and AND/OR within an item are ordinary value text.
+  function readList(pos) {
+    current.list = true
+    for (; pos < text.length; pos++) {
+      const char = text[pos]
+      if (char === ')' || char === '）') {
+        finish(pos)
+        current.listEnd = pos
+        current.end = pos + 1
+        highlights.push({ start: pos, end: pos + 1, type: 'operator' })
+        return pos + 1
+      }
+      if (char === ',' || char === '，') nextTerm(pos)
+      else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
+        pos = quoteEnd(text, pos)
+        if (pos < 0) break
+      }
+    }
+    error ||= 'SearchInvalidExpression'
+    return text.length
+  }
   function addJoin(start, end, value) {
     joins.push({ start, end, value, block, implicit: start === end })
     if (start !== end) highlights.push({ start, end, type: 'join' })
@@ -208,7 +264,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
   function separate(pos) {
     if (!current) return
     const term = current.terms.at(-1)
-    if (current.closeAt == null && !text.slice(term.start, pos).trim()) {
+    if (current.closeAt == null && !current.list && !text.slice(term.start, pos).trim()) {
       if (current.terms.length > 1) {
         if (!term.or) error ||= 'SearchUnsupportedOr'
         current.terms.pop()
@@ -250,10 +306,10 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
         if (key.invalid) error ||= 'SearchInvalidExpression'
         if (key.keyStart > pos) highlights.push({ start: pos, end: key.keyStart, type: 'operator' })
         highlights.push({ start: key.keyStart, end: key.end, type: 'key' })
-        highlights.push({ start: key.end, end: key.end + 1, type: 'operator' })
-        begin(pos, key.field, key.symbol, key.end + 1)
+        highlights.push({ start: key.end, end: key.valueStart, type: 'operator' })
+        begin(pos, key.field, key.symbol, key.valueStart)
         if (openAt != null) current.openAt = openAt
-        pos = key.end + 1
+        pos = Object.hasOwn(listOperators, key.symbol) ? readList(key.valueStart) : key.valueStart
         continue
       }
       if (opening) {
@@ -306,7 +362,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
           previous.field.allowOr &&
           (quotedInput(previous.terms.at(-1).text) != null ||
             quotePairs[text.slice(end).trimStart()[0]])
-        if (value === 'OR' && previous.closeAt == null && !phrase) {
+        if (value === 'OR' && !previous.list && previous.closeAt == null && !phrase) {
           previous.terms.push({ start: end, or: true })
         } else if (value === 'OR' && canOr(previous.field, previous.mode)) {
           begin(end, previous.field, previous.symbol)
@@ -317,6 +373,11 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
         continue
       }
     }
+    if (current?.listEnd != null) {
+      if (!/\s/u.test(char)) error ||= 'SearchInvalidExpression'
+      pos++
+      continue
+    }
     if (current?.closeAt != null && !/\s/u.test(char)) error ||= 'SearchInvalidExpression'
     if (block && opening) {
       error = 'SearchNestedGroup'
@@ -325,9 +386,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
     if (block && closing) literalDepth--
     if (!current) begin(pos)
     if (char === ',' || char === '，') {
-      finish(pos)
-      highlights.push({ start: pos, end: pos + 1, type: 'join' })
-      current.terms.push({ start: pos + 1 })
+      nextTerm(pos)
     } else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
       const end = quoteEnd(text, pos)
       if (end < 0) {
@@ -425,18 +484,19 @@ export function parseExpression(text, schema) {
   const { logic, error } = expressionLogic(tokens)
   if (error) return { error }
   const conditions = []
-  for (const [index, { field, terms, mode, symbol }] of tokens.clauses.entries()) {
+  for (const [index, { field, terms, mode, symbol, list }] of tokens.clauses.entries()) {
     const key = field.value
     if (key === 'search' && !operators(field).length) return { error: 'SearchUnknownField' }
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
     const phrase = key === 'search' && terms.length === 1 && quotedInput(terms[0].text) != null
+    const choices = matchChoiceNames(field, mode, list)
     const values = []
     for (const term of terms) {
       const raw = searchValue(field, term.text)
       if (!raw.trim() || (key === 'search' && ['-', '^'].includes(matchSymbol(term.text)))) {
         return { error: 'SearchInvalidExpression', field }
       }
-      const choice = choiceFor(field, term.text)
+      const choice = choices?.names.get(raw.toLowerCase())
       if (isChoice(field) && !choice) {
         return { error: 'SearchInvalidChoice', field, value: term.text }
       }
@@ -453,10 +513,12 @@ export function parseExpression(text, schema) {
       if (!phrase && /[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
       if (!values.includes(value)) values.push(value)
     }
-    if (values.length > 1 && !canOr(field, mode)) return { error: 'SearchUnsupportedOr', field }
+    if (!list && values.length > 1 && !canOr(field, mode)) {
+      return { error: 'SearchUnsupportedOr', field }
+    }
     const supported = operators(field)
     const operator =
-      values.length > 1 || !supported.includes(mode)
+      !list && (values.length > 1 || !supported.includes(mode))
         ? mode === 'icontains' && !supported.includes('icontains_any')
           ? 'icontains_all'
           : multi[mode]
@@ -472,7 +534,7 @@ export function parseExpression(text, schema) {
           item.logic?.inner !== 'OR' &&
           (logic[index].outer !== 'OR' || item.logic?.block === logic[index].block) &&
           !canRepeat(field, mode) &&
-          !canRepeat(field, item.operator === 'in' ? 'exact' : item.operator)
+          !canRepeat(field, item.operator)
       )
     ) {
       return { error: 'SearchUnsupportedAnd', field }
@@ -481,6 +543,7 @@ export function parseExpression(text, schema) {
       key,
       value: values.join(','),
       operator,
+      ...(list && { multiMatch: true }),
       ...(phrase && { literal: true }),
       ...(field.exclude && schema.pairs.has(key) && { excluded: true }),
       ...((tokens.blocks || (logic[index].inner === 'OR' && tokens.clauses.length > 1)) && {
@@ -515,6 +578,9 @@ export const matchIcons = {
   icontains: 'search-contains',
   startswith: 'search-prefix',
   exact: 'search-exact',
+  icontains_any: 'search-any',
+  icontains_all: 'search-all',
+  in: 'search-in',
   exclude: 'action-remove',
   excludeExact: 'search-exclude-exact',
   excludeContains: 'search-exclude-contains'
@@ -558,7 +624,14 @@ function conditionParts(condition, display, schema, single) {
   const labels = valueLabels(valueLabel)
   const negative =
     (display && excluded) || (schema?.pairs.has(key) && schema.byKey.get(key)?.exclude)
-  if (display && !negative && choice && labels.length === 1 && labels[0] === name) {
+  if (
+    display &&
+    !negative &&
+    !condition.multiMatch &&
+    choice &&
+    labels.length === 1 &&
+    labels[0] === name
+  ) {
     return [{ type: 'value', text: name }]
   }
   const { prefix, separator: tail } = fieldSyntax(fieldSymbol(key, operator), negative)
@@ -571,7 +644,23 @@ function conditionParts(condition, display, schema, single) {
         : 'icontains'
   const repeat = operator === 'icontains_all'
   const values = display ? displayValues(condition) : String(value).split(',')
-  const choiceLabels = (variant || schema?.names.get(key.toLowerCase()))?.choiceNames?.labels
+  const choiceField = variant || schema?.names.get(key.toLowerCase())
+  const choiceLabels =
+    choiceField && matchChoiceNames(choiceField, operator, condition.multiMatch)?.labels
+  const list =
+    condition.multiMatch && Object.keys(listOperators).find((op) => listOperators[op] === operator)
+  if (list) {
+    parts.push({ type: 'key', text: name }, { type: 'operator', text: fieldSyntax(list).separator })
+    for (const [index, item] of values.entries()) {
+      if (index) parts.push({ type: 'operator', text: display ? ', ' : ',' })
+      parts.push({
+        type: 'value',
+        text: display ? item : quoteValue(choiceLabels?.get(item) ?? item)
+      })
+    }
+    parts.push({ type: 'operator', text: ')' })
+    return parts
+  }
   const comma = !single && condition.logic?.inner !== 'OR'
   const join = repeat ? ' AND ' : comma ? ',' : ' OR '
   for (const [index, item] of values.entries()) {

@@ -5904,7 +5904,7 @@
     "SeparateSearches": "여러 번 검색",
     "SeparateRule": "따로 제출한 조건은 AND로 연결됩니다. OR를 사용하려면 조건을 한 번에 제출하세요.",
     "FindField": "필드 찾기",
-    "FilterFields": "속성 이름이나 매개변수 이름을 입력하거나 :, ^, =, - 중 하나를 입력해 해당 방식이 지원되는 속성을 찾으세요",
+    "FilterFields": "속성 이름이나 매개변수 이름을 입력하거나 :, ^, =, -, IN, ALL, ANY 중 하나를 입력해 해당 방식이 지원되는 속성을 찾으세요",
     "ExcludeFields": "필드로 제외",
     "ExcludeHelp": "필드를 선택하고 조건을 설정하면 일치하는 결과가 제외됩니다",
     "NodeHelp": "이름으로 노드를 필터링하고 노드에 마우스를 올려 전체 경로를 확인하세요",
@@ -5916,7 +5916,6 @@
     "FieldSearch": "필드로 필터링",
     "ChooseField": "속성과 일치 방식을 선택한 다음 키워드를 입력하거나 값을 선택하고 Enter를 누르세요",
     "LogicalOperators": "논리 연산자",
-    "FieldMatching": "필드 일치",
     "PinHelp": "도움말 고정",
     "UnpinHelp": "고정 해제 후 닫기",
     "MoveHelp": "도움말 이동",
@@ -5932,7 +5931,7 @@
     "EnterContains": "유사 항목을 찾을 키워드 입력",
     "EnterEquals": "정확히 일치하는 키워드 입력",
     "EnterExcludeEquals": "정확히 일치하는 항목을 제외할 키워드를 입력하세요",
-    "AddConditionTitle": "조건을 추가할 논리 연산자 선택",
+    "AddConditionTitle": "조건을 추가할 연산자 선택",
     "SpaceAfterJoin": "스페이스 키를 눌러 다음 조건을 추가하세요",
     "LiteralShortcut": "{shortcut}로 입력한 내용 전체를 그대로 검색하세요",
     "SingleCondition": "단일 조건 검색",
@@ -5961,7 +5960,24 @@
     "ViewHelpHint": "검색창에 {command}를 입력해도 열 수 있습니다",
     "QuickCommands": "빠른 명령",
     "SelectCommand": "실행할 빠른 명령 선택",
-    "ListCommands": "빠른 명령 목록 보기"
+    "ListCommands": "빠른 명령 목록 보기",
+    "EnterListValues": "쉼표로 구분하여 값을 입력하세요",
+    "PickListValues": "값을 입력하거나 선택하고 쉼표로 구분하세요",
+    "MoreListValues": "쉼표로 값을 추가하거나 Enter 키로 검색하세요",
+    "CompleteList": "괄호 안에 값을 쉼표로 구분하여 입력하세요",
+    "ResizeField": "검색창 너비 조절",
+    "CaseSensitive": "대소문자 구분",
+    "CaseInsensitive": "대소문자 구분 안 함",
+    "ContainsAnyDescription": "속성 값에 키워드가 하나 이상 포함됩니다",
+    "ContainsAllDescription": "순서에 관계없이 속성 값에 모든 키워드가 포함됩니다",
+    "EqualsAnyDescription": "속성 값 전체가 키워드 중 하나와 정확히 일치합니다",
+    "SecondExampleValue": "테스트",
+    "ContainsAnyExample": "이름에 {first} 또는 {second}가 포함된 항목을 찾습니다. 예: {first}팀, {second}팀, {first}{second}팀.",
+    "ContainsAllExample": "이름에 {first} 및 {second}가 모두 포함된 항목을 찾습니다. 예: {first}{second}팀.",
+    "EqualsAnyExample": "이름이 {first} 또는 {second}인 항목만 찾습니다.",
+    "ContinueList": "값을 더 추가하거나 Enter 키로 검색하세요",
+    "FieldHintWithAppend": "{hint}. 또는 스페이스바를 눌러 조건을 추가하세요",
+    "AddConditionOrListTitle": "조건을 추가할 연산자 또는 여러 값의 일치 방식을 선택하세요"
   },
   "SearchOperatorExcludeEquals": "같지 않음",
   "SearchOperatorExcludeContains": "포함하지 않음",
@@ -5975,5 +5991,10 @@
   "ServiceAccount": "서비스 계정",
   "SshKeyRules": {
     "ChangeWarning": "알고리즘이나 키 길이를 변경하면 새 키 쌍이 생성되고 이 템플릿을 따르는 계정에 즉시 적용됩니다. 연결이 끊기지 않도록 새 공개 키를 자산에 배포하세요."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "여러 값",
+  "SearchOperatorContainsAny": "하나 이상 부분 일치",
+  "SearchOperatorContainsAll": "모두 부분 일치",
+  "SearchOperatorEqualsAny": "하나와 정확히 일치",
+  "SearchOperatorSingleValueGroup": "단일 값"
 }

@@ -44,7 +44,30 @@
             v-if="hasSearch || hasFilterMenu"
             ref="searchGroup"
             :class="hasSearch ? 'right-side-item action-search search-primary' : 'search-filter'"
+            :style="hasSearch ? searchSize.style : undefined"
           >
+            <span
+              v-if="hasSearch && searchSize.max > searchSize.min"
+              class="search-resize"
+              :class="{
+                'at-left': searchSize.left,
+                'can-grow': searchSize.width < searchSize.max
+              }"
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              :aria-label="$t('ListSearchTips.ResizeField')"
+              :aria-valuemin="searchSize.min"
+              :aria-valuemax="searchSize.max"
+              :aria-valuenow="searchSize.width"
+              @pointerdown="searchSize.start"
+              @pointermove="searchSize.move"
+              @pointerup="searchSize.stop"
+              @pointercancel="searchSize.stop"
+              @lostpointercapture="searchSize.stop"
+              @dblclick.prevent="searchSize.toggleWidth"
+              @keydown="searchSize.nudge"
+            />
             <AutoDataSearch
               v-bind="iSearchTableConfig"
               v-if="hasSearch"
@@ -199,6 +222,7 @@ import ConditionBar from './ConditionBar.vue'
 import FilterMenu from './FilterMenu.vue'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
+import { useSearchSize } from './useSearchSize.js'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
 import DatetimeRangePicker from '@/components/Form/FormFields/DatetimeRangePicker.vue'
 import { getRecentDateRange } from '@/utils/common/time'
@@ -311,6 +335,7 @@ export default {
   setup(props) {
     const standalone = !props.pageSearch && usePageSearch(() => props.tableUrl)
     return {
+      searchSize: useSearchSize(),
       searchPage: computed(() => props.pageSearch || standalone.value),
       pinnedSnapshot: shallowRef(null)
     }
@@ -721,6 +746,7 @@ export default {
       const left = toolbarChildren.find((child) => child.classList.contains('left-side'))
       this.iHasLeftActions = !!left?.offsetWidth
       const style = getComputedStyle(toolbar)
+      if (input) this.searchSize.measure(toolbar, search, input, style)
       const gap = parseFloat(style.getPropertyValue('--data-actions-gap'))
       const toolSize = parseFloat(style.getPropertyValue('--table-tool-size'))
       const width = toolbar.getBoundingClientRect().width
@@ -1364,6 +1390,7 @@ export default {
     // 搜索框与前后的图标按钮保持清晰间距。
     .right-side-item.action-search {
       --list-search-icon-size: 15px;
+      position: relative;
       display: inline-flex;
       align-items: center;
       flex: 0 1 var(--table-search-width);
@@ -1376,9 +1403,12 @@ export default {
       font-size: 13px;
       background: var(--panel-background-color, #fff);
       border-radius: var(--list-corner-radius, 4px);
-      overflow: hidden;
       outline: none;
       box-shadow: none;
+
+      &:not(:has(> .search-resize)) {
+        overflow: hidden;
+      }
 
       &:not(:has(.is-folded)) {
         border: 1px solid var(--table-control-border-color);
@@ -1400,6 +1430,32 @@ export default {
       .auto-data-search {
         flex: 1;
         min-width: 0;
+      }
+      .search-resize {
+        position: absolute;
+        // Include the border in the hit area even when the grip is hidden.
+        inset: 0 -1px 0 auto;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 8px;
+        cursor: col-resize;
+        touch-action: none;
+        user-select: none;
+        &.at-left {
+          inset-inline: -1px auto;
+        }
+        @media (pointer: coarse) {
+          width: 10px;
+          margin-inline: -1px;
+        }
+      }
+      &:has(.search-input.is-overflowing) .search-resize.can-grow::after {
+        content: '';
+        width: 2px;
+        height: 14px;
+        border-radius: 1px;
+        background: var(--el-text-color-secondary);
       }
       .quick-filter-toggle.el-button {
         position: relative;

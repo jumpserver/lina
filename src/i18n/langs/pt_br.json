@@ -5902,7 +5902,7 @@
     "SeparateSearches": "Pesquisas separadas",
     "SeparateRule": "As condições enviadas separadamente são combinadas com AND. Para usar OR, envie todas juntas.",
     "FindField": "Encontrar um campo",
-    "FilterFields": "Digite o nome do campo ou parâmetro, ou use :, ^, = ou - para listar os campos compatíveis",
+    "FilterFields": "Digite o nome do campo ou parâmetro, ou use :, ^, =, -, IN, ALL ou ANY para listar os campos compatíveis",
     "ExcludeFields": "Excluir por campo",
     "ExcludeHelp": "Escolha um campo e defina uma condição para excluir os resultados correspondentes",
     "NodeHelp": "Digite um nome para filtrar os nós. Passe o cursor sobre um nó para ver o caminho completo",
@@ -5914,7 +5914,6 @@
     "FieldSearch": "Filtrar por campo",
     "ChooseField": "Escolha um campo e o tipo de correspondência. Digite ou selecione um valor e pressione Enter.",
     "LogicalOperators": "Operadores lógicos",
-    "FieldMatching": "Correspondência de campos",
     "PinHelp": "Fixar dicas",
     "UnpinHelp": "Desafixar e fechar",
     "MoveHelp": "Mover dicas",
@@ -5930,7 +5929,7 @@
     "EnterContains": "Digite uma palavra-chave para buscar correspondências aproximadas",
     "EnterEquals": "Digite uma palavra-chave para buscar correspondências exatas",
     "EnterExcludeEquals": "Digite uma palavra-chave para excluir correspondências exatas",
-    "AddConditionTitle": "Escolha um operador lógico para adicionar uma condição",
+    "AddConditionTitle": "Escolha um operador para adicionar uma condição",
     "SpaceAfterJoin": "Pressione Espaço para adicionar outra condição",
     "LiteralShortcut": "Pressione {shortcut} para pesquisar todo o texto como foi digitado",
     "SingleCondition": "Uma condição",
@@ -5959,7 +5958,24 @@
     "ViewHelpHint": "Você também pode digitar {command} no campo de pesquisa",
     "QuickCommands": "Comandos rápidos",
     "SelectCommand": "Selecione o comando rápido a executar",
-    "ListCommands": "Listar comandos rápidos"
+    "ListCommands": "Listar comandos rápidos",
+    "EnterListValues": "Insira valores separados por vírgulas",
+    "PickListValues": "Digite ou selecione valores separados por vírgulas",
+    "MoreListValues": "Digite uma vírgula para adicionar outro valor ou pressione Enter para pesquisar",
+    "CompleteList": "Complete a lista entre parênteses e separe os valores com vírgulas",
+    "ResizeField": "Ajustar a largura do campo de pesquisa",
+    "CaseSensitive": "Diferencia maiúsculas de minúsculas",
+    "CaseInsensitive": "Não diferencia maiúsculas de minúsculas",
+    "ContainsAnyDescription": "O campo contém pelo menos uma palavra-chave",
+    "ContainsAllDescription": "O campo contém todas as palavras-chave, em qualquer ordem",
+    "EqualsAnyDescription": "O valor completo do campo corresponde a uma das palavras-chave",
+    "SecondExampleValue": "teste",
+    "ContainsAnyExample": "Encontra nomes que contêm {first} ou {second}, como {first}-01, {second}-01 e {first}-{second}.",
+    "ContainsAllExample": "Encontra nomes que contêm tanto {first} quanto {second}, como {first}-{second}.",
+    "EqualsAnyExample": "Aceita apenas os nomes {first} ou {second}.",
+    "ContinueList": "Adicione outro valor ou pressione Enter para pesquisar",
+    "FieldHintWithAppend": "{hint}, ou pressione Espaço para adicionar uma condição",
+    "AddConditionOrListTitle": "Escolha um operador para adicionar uma condição ou selecione como comparar vários valores"
   },
   "SearchOperatorExcludeEquals": "É diferente de",
   "SearchOperatorExcludeContains": "Não contém",
@@ -5973,5 +5989,10 @@
   "ServiceAccount": "Conta de serviço",
   "SshKeyRules": {
     "ChangeWarning": "Alterar o algoritmo ou o tamanho da chave gera um novo par de chaves. As contas que seguem este modelo o usarão imediatamente. Envie a nova chave pública aos ativos para manter o acesso."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "Vários valores",
+  "SearchOperatorContainsAny": "Contém pelo menos um termo",
+  "SearchOperatorContainsAll": "Contém todos os termos",
+  "SearchOperatorEqualsAny": "Corresponde exatamente a um termo",
+  "SearchOperatorSingleValueGroup": "Valor único"
 }

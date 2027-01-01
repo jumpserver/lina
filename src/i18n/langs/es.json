@@ -5902,7 +5902,7 @@
     "SeparateSearches": "Búsquedas separadas",
     "SeparateRule": "Las condiciones enviadas por separado se unen con AND. Para usar OR, envíalas juntas.",
     "FindField": "Buscar un campo",
-    "FilterFields": "Busca por nombre de campo o parámetro. Escribe :, ^, = o - para ver los campos compatibles.",
+    "FilterFields": "Busca por nombre de campo o parámetro. Escribe :, ^, =, -, IN, ALL o ANY para ver los campos compatibles.",
     "ExcludeFields": "Excluir por campo",
     "ExcludeHelp": "Elige un campo y define una condición para excluir los resultados que coincidan",
     "NodeHelp": "Escribe un nombre para filtrar los nodos. Pasa el cursor por un nodo para ver su ruta completa",
@@ -5914,7 +5914,6 @@
     "FieldSearch": "Filtrar por campo",
     "ChooseField": "Elige un campo y un tipo de coincidencia. Escribe o selecciona un valor y pulsa Intro.",
     "LogicalOperators": "Operadores lógicos",
-    "FieldMatching": "Coincidencia de campos",
     "PinHelp": "Fijar consejos",
     "UnpinHelp": "Desfijar y cerrar",
     "MoveHelp": "Mover consejos",
@@ -5930,7 +5929,7 @@
     "EnterContains": "Escribe una palabra clave para buscar coincidencias aproximadas",
     "EnterEquals": "Escribe una palabra clave para buscar coincidencias exactas",
     "EnterExcludeEquals": "Introduce una palabra clave para excluir las coincidencias exactas",
-    "AddConditionTitle": "Elige un operador lógico para añadir una condición",
+    "AddConditionTitle": "Elige un operador para añadir una condición",
     "SpaceAfterJoin": "Pulsa Espacio para añadir otra condición",
     "LiteralShortcut": "Pulsa {shortcut} para buscar todo el texto tal como lo escribiste",
     "SingleCondition": "Una condición",
@@ -5959,7 +5958,24 @@
     "ViewHelpHint": "También puedes escribir {command} en el buscador",
     "QuickCommands": "Comandos rápidos",
     "SelectCommand": "Selecciona el comando rápido que quieres ejecutar",
-    "ListCommands": "Ver comandos rápidos"
+    "ListCommands": "Ver comandos rápidos",
+    "EnterListValues": "Escriba valores separados por comas",
+    "PickListValues": "Escriba o seleccione valores separados por comas",
+    "MoreListValues": "Escriba una coma para añadir otro valor o pulse Intro para buscar",
+    "CompleteList": "Complete la lista entre paréntesis y separe los valores con comas",
+    "ResizeField": "Ajustar el ancho del campo de búsqueda",
+    "CaseSensitive": "Distingue mayúsculas y minúsculas",
+    "CaseInsensitive": "No distingue mayúsculas y minúsculas",
+    "ContainsAnyDescription": "El campo contiene al menos una palabra clave",
+    "ContainsAllDescription": "El campo contiene todas las palabras clave en cualquier orden",
+    "EqualsAnyDescription": "El valor completo del campo coincide con una de las palabras clave",
+    "SecondExampleValue": "prueba",
+    "ContainsAnyExample": "Busca nombres que contengan {first} o {second}, como {first}-01, {second}-01 y {first}-{second}.",
+    "ContainsAllExample": "Busca nombres que contengan tanto {first} como {second}, por ejemplo, {first}-{second}.",
+    "EqualsAnyExample": "Solo admite los nombres {first} o {second}.",
+    "ContinueList": "Añada otro valor o pulse Intro para buscar",
+    "FieldHintWithAppend": "{hint}, o pulsa la barra espaciadora para añadir una condición",
+    "AddConditionOrListTitle": "Elige un operador para añadir una condición o selecciona cómo comparar varios valores"
   },
   "SearchOperatorExcludeEquals": "No es igual a",
   "SearchOperatorExcludeContains": "No contiene",
@@ -5973,5 +5989,10 @@
   "ServiceAccount": "Cuenta de servicio",
   "SshKeyRules": {
     "ChangeWarning": "Al cambiar el algoritmo o la longitud de la clave se genera un nuevo par de claves. Las cuentas que siguen esta plantilla lo usarán de inmediato. Distribuya la nueva clave pública a los activos para mantener el acceso."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "Varios valores",
+  "SearchOperatorContainsAny": "Contiene al menos un término",
+  "SearchOperatorContainsAll": "Contiene todos los términos",
+  "SearchOperatorEqualsAny": "Coincide exactamente con uno",
+  "SearchOperatorSingleValueGroup": "Un valor"
 }

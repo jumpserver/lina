@@ -22,6 +22,7 @@ import { fieldKey, lookupOperator, operators } from './fields'
 import {
   displayOption,
   keywordBatches,
+  matchChoiceNames,
   quotedKeyword,
   searchFields,
   validSearchConditions,
@@ -482,7 +483,8 @@ export default {
             (item) => item.value === key && item.displayName === display.name
           )
         : editorField
-      const choices = choiceField?.choiceNames?.labels
+      const choices =
+        choiceField && matchChoiceNames(choiceField, operator, condition.multiMatch)?.labels
       const labels = values.map((item) =>
         choices?.get(this.isBooleanOption(field) ? item.toLowerCase() : item)
       )
@@ -495,6 +497,7 @@ export default {
         choice,
         ...(field?.scope && condition.scopeValue != null && { scopeValue: condition.scopeValue }),
         ...(literal && { literal: true }),
+        ...(condition.multiMatch && { multiMatch: true }),
         ...(condition.repeatField && { repeatField: true }),
         ...(condition.orGroup && { orGroup: condition.orGroup }),
         ...(condition.logic && { logic: condition.logic }),

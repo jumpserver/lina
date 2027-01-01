@@ -258,6 +258,7 @@ export default {
           label: this.fieldLabels[name] || field.label,
           multiple: field.multiple !== false && !this.singleChoiceFields.includes(name),
           operators: field.operators,
+          caseSensitive: this.localData ? undefined : field.case_sensitive,
           type: field.type,
           value: name
         }

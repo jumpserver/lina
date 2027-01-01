@@ -5904,7 +5904,7 @@
     "SeparateSearches": "Tìm nhiều lần",
     "SeparateRule": "Các điều kiện gửi riêng được nối bằng AND. Để dùng OR, hãy gửi các điều kiện cùng lúc.",
     "FindField": "Tìm trường",
-    "FilterFields": "Nhập tên thuộc tính hoặc tham số, hoặc gõ :, ^, = hay - để lọc các thuộc tính hỗ trợ kiểu khớp đó",
+    "FilterFields": "Nhập tên thuộc tính hoặc tham số, hoặc gõ :, ^, =, -, IN, ALL hay ANY để lọc các thuộc tính hỗ trợ kiểu khớp đó",
     "ExcludeFields": "Loại trừ theo trường",
     "ExcludeHelp": "Chọn trường và đặt điều kiện để loại trừ các kết quả phù hợp",
     "NodeHelp": "Nhập tên để lọc các nút. Di chuột qua một nút để xem đường dẫn đầy đủ",
@@ -5916,7 +5916,6 @@
     "FieldSearch": "Lọc theo trường",
     "ChooseField": "Chọn thuộc tính và kiểu khớp, nhập hoặc chọn giá trị rồi nhấn Enter",
     "LogicalOperators": "Toán tử logic",
-    "FieldMatching": "Đối sánh theo trường",
     "PinHelp": "Ghim gợi ý",
     "UnpinHelp": "Bỏ ghim và đóng",
     "MoveHelp": "Di chuyển gợi ý",
@@ -5932,7 +5931,7 @@
     "EnterContains": "Nhập từ khóa để tìm kết quả gần đúng",
     "EnterEquals": "Nhập từ khóa để tìm kết quả khớp chính xác",
     "EnterExcludeEquals": "Nhập từ khóa để loại trừ kết quả khớp chính xác",
-    "AddConditionTitle": "Chọn toán tử logic để thêm điều kiện",
+    "AddConditionTitle": "Chọn toán tử để thêm điều kiện",
     "SpaceAfterJoin": "Nhấn phím cách để thêm điều kiện tiếp theo",
     "LiteralShortcut": "Nhấn {shortcut} để tìm nguyên văn toàn bộ nội dung đã nhập",
     "SingleCondition": "Một điều kiện",
@@ -5961,7 +5960,24 @@
     "ViewHelpHint": "Bạn cũng có thể nhập {command} vào ô tìm kiếm",
     "QuickCommands": "Lệnh nhanh",
     "SelectCommand": "Chọn lệnh nhanh để thực hiện",
-    "ListCommands": "Liệt kê các lệnh nhanh"
+    "ListCommands": "Liệt kê các lệnh nhanh",
+    "EnterListValues": "Nhập các giá trị cách nhau bằng dấu phẩy",
+    "PickListValues": "Nhập hoặc chọn các giá trị cách nhau bằng dấu phẩy",
+    "MoreListValues": "Nhập dấu phẩy để thêm giá trị hoặc nhấn Enter để tìm kiếm",
+    "CompleteList": "Điền đủ giá trị trong ngoặc và phân cách bằng dấu phẩy",
+    "ResizeField": "Điều chỉnh độ rộng ô tìm kiếm",
+    "CaseSensitive": "Phân biệt chữ hoa và chữ thường",
+    "CaseInsensitive": "Không phân biệt chữ hoa và chữ thường",
+    "ContainsAnyDescription": "Giá trị thuộc tính chứa ít nhất một từ khóa",
+    "ContainsAllDescription": "Giá trị thuộc tính chứa tất cả từ khóa, không phân biệt thứ tự",
+    "EqualsAnyDescription": "Toàn bộ giá trị thuộc tính trùng với một trong các từ khóa",
+    "SecondExampleValue": "thử nghiệm",
+    "ContainsAnyExample": "Tìm tên chứa {first} hoặc {second}, ví dụ như {first}-01, {second}-01 và {first}-{second}.",
+    "ContainsAllExample": "Tìm tên chứa cả {first} và {second}, ví dụ như {first}-{second}.",
+    "EqualsAnyExample": "Chỉ tìm tên trùng với {first} hoặc {second}.",
+    "ContinueList": "Thêm giá trị khác hoặc nhấn Enter để tìm kiếm",
+    "FieldHintWithAppend": "{hint}, hoặc nhấn phím cách để thêm điều kiện",
+    "AddConditionOrListTitle": "Chọn toán tử để thêm điều kiện hoặc chọn cách so khớp nhiều giá trị"
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",
@@ -5975,5 +5991,10 @@
   "ServiceAccount": "Tài khoản dịch vụ",
   "SshKeyRules": {
     "ChangeWarning": "Thay đổi thuật toán hoặc độ dài khóa sẽ tạo một cặp khóa mới. Các tài khoản theo mẫu này sẽ sử dụng cặp khóa mới ngay lập tức. Hãy đẩy khóa công khai mới đến tài sản để duy trì quyền truy cập."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "Khớp nhiều giá trị",
+  "SearchOperatorContainsAny": "Chứa ít nhất một từ khóa",
+  "SearchOperatorContainsAll": "Chứa tất cả từ khóa",
+  "SearchOperatorEqualsAny": "Khớp chính xác một từ khóa",
+  "SearchOperatorSingleValueGroup": "Khớp một giá trị"
 }

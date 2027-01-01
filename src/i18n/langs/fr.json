@@ -5995,7 +5995,7 @@
     "SeparateSearches": "Recherches successives",
     "SeparateRule": "Les conditions envoyées séparément sont reliées par AND. Pour utiliser OR, envoyez-les ensemble.",
     "FindField": "Rechercher un champ",
-    "FilterFields": "Saisissez un nom de champ ou de paramètre, ou tapez :, ^, = ou - pour voir les champs compatibles.",
+    "FilterFields": "Saisissez un nom de champ ou de paramètre, ou tapez :, ^, =, -, IN, ALL ou ANY pour voir les champs compatibles.",
     "ExcludeFields": "Exclure par champ",
     "ExcludeHelp": "Choisissez un champ et définissez une condition pour exclure les résultats correspondants",
     "NodeHelp": "Saisissez un nom pour filtrer les nœuds. Survolez un nœud pour afficher son chemin complet",
@@ -6007,7 +6007,6 @@
     "FieldSearch": "Filtrer par champ",
     "ChooseField": "Choisissez un champ et un mode de comparaison. Saisissez ou sélectionnez une valeur, puis appuyez sur Entrée.",
     "LogicalOperators": "Opérateurs logiques",
-    "FieldMatching": "Correspondance des champs",
     "PinHelp": "Épingler les astuces",
     "UnpinHelp": "Détacher et fermer",
     "MoveHelp": "Déplacer les astuces",
@@ -6023,7 +6022,7 @@
     "EnterContains": "Saisissez un mot-clé pour une recherche approximative",
     "EnterEquals": "Saisissez un mot-clé pour une correspondance exacte",
     "EnterExcludeEquals": "Saisissez un mot-clé pour exclure les correspondances exactes",
-    "AddConditionTitle": "Choisissez un opérateur logique pour ajouter un critère",
+    "AddConditionTitle": "Choisissez un opérateur pour ajouter un critère",
     "SpaceAfterJoin": "Appuyez sur Espace pour ajouter une condition",
     "LiteralShortcut": "Appuyez sur {shortcut} pour rechercher toute la saisie telle quelle",
     "SingleCondition": "Une condition",
@@ -6052,7 +6051,24 @@
     "ViewHelpHint": "Vous pouvez aussi saisir {command} dans le champ de recherche",
     "QuickCommands": "Commandes rapides",
     "SelectCommand": "Choisissez la commande rapide à exécuter",
-    "ListCommands": "Afficher les commandes rapides"
+    "ListCommands": "Afficher les commandes rapides",
+    "EnterListValues": "Saisissez les valeurs séparées par des virgules",
+    "PickListValues": "Saisissez ou sélectionnez des valeurs séparées par des virgules",
+    "MoreListValues": "Tapez une virgule pour ajouter une valeur ou Entrée pour rechercher",
+    "CompleteList": "Complétez les valeurs entre parenthèses en les séparant par des virgules",
+    "ResizeField": "Ajuster la largeur du champ de recherche",
+    "CaseSensitive": "Sensible à la casse",
+    "CaseInsensitive": "Insensible à la casse",
+    "ContainsAnyDescription": "Le champ contient au moins un des mots-clés",
+    "ContainsAllDescription": "Le champ contient tous les mots-clés, dans n’importe quel ordre",
+    "EqualsAnyDescription": "La valeur entière du champ correspond à l’un des mots-clés",
+    "SecondExampleValue": "essai",
+    "ContainsAnyExample": "Trouve les noms contenant {first} ou {second}, comme {first}-01, {second}-01 et {first}-{second}.",
+    "ContainsAllExample": "Trouve les noms contenant à la fois {first} et {second}, comme {first}-{second}.",
+    "EqualsAnyExample": "Accepte uniquement les noms {first} ou {second}.",
+    "ContinueList": "Ajoutez une valeur ou appuyez sur Entrée pour rechercher",
+    "FieldHintWithAppend": "{hint}, ou appuyez sur Espace pour ajouter un critère",
+    "AddConditionOrListTitle": "Choisissez un opérateur pour ajouter un critère ou un mode de comparaison pour plusieurs valeurs"
   },
   "SearchOperatorExcludeEquals": "N’est pas égal à",
   "SearchOperatorExcludeContains": "Ne contient pas",
@@ -6066,5 +6082,10 @@
   "ServiceAccount": "Compte de service",
   "SshKeyRules": {
     "ChangeWarning": "Modifier l’algorithme ou la taille de la clé génère une nouvelle paire de clés. Les comptes qui suivent ce modèle l’utiliseront immédiatement. Déployez la nouvelle clé publique sur les actifs pour conserver l’accès."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "Valeurs multiples",
+  "SearchOperatorContainsAny": "Contient au moins un terme",
+  "SearchOperatorContainsAll": "Contient tous les termes",
+  "SearchOperatorEqualsAny": "Correspond exactement à un terme",
+  "SearchOperatorSingleValueGroup": "Valeur unique"
 }

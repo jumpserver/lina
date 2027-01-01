@@ -5902,7 +5902,7 @@
     "SeparateSearches": "Separate searches",
     "SeparateRule": "Conditions submitted separately are joined with AND. To use OR, submit them together.",
     "FindField": "Find a field",
-    "FilterFields": "Type a field or parameter name, or enter :, ^, = or - to list fields that support that match type",
+    "FilterFields": "Type a field or parameter name, or enter :, ^, =, -, IN, ALL or ANY to list fields that support that match type",
     "ExcludeFields": "Exclude by field",
     "ExcludeHelp": "Choose a field and set a condition to exclude matching results",
     "NodeHelp": "Type a name to filter nodes. Hover over a node to see its full path",
@@ -5914,7 +5914,6 @@
     "FieldSearch": "Filter by field",
     "ChooseField": "Choose a field and match type, then type or select a value and press Enter",
     "LogicalOperators": "Logical operators",
-    "FieldMatching": "Field matching",
     "PinHelp": "Pin tips",
     "UnpinHelp": "Unpin and close",
     "MoveHelp": "Move tips",
@@ -5930,7 +5929,7 @@
     "EnterContains": "Enter a keyword for a fuzzy match",
     "EnterEquals": "Enter a keyword for an exact match",
     "EnterExcludeEquals": "Enter a keyword to exclude exact matches",
-    "AddConditionTitle": "Choose a logical operator to add a condition",
+    "AddConditionTitle": "Choose an operator to add a condition",
     "SpaceAfterJoin": "Press Space to add the next condition",
     "LiteralShortcut": "Press {shortcut} to search the entire input as literal text",
     "SingleCondition": "Single condition",
@@ -5959,7 +5958,24 @@
     "ViewHelpHint": "You can also type {command} in the search box",
     "QuickCommands": "Quick commands",
     "SelectCommand": "Choose a command to run",
-    "ListCommands": "List quick commands"
+    "ListCommands": "List quick commands",
+    "EnterListValues": "Enter values separated by commas",
+    "PickListValues": "Type or select values, separated by commas",
+    "MoreListValues": "Type a comma to add another value or press Enter to search",
+    "CompleteList": "Complete the list in parentheses and separate values with commas",
+    "ResizeField": "Resize search field",
+    "CaseSensitive": "Case-sensitive",
+    "CaseInsensitive": "Case-insensitive",
+    "ContainsAnyDescription": "The field contains at least one keyword",
+    "ContainsAllDescription": "The field contains every keyword, in any order",
+    "EqualsAnyDescription": "The entire field matches one of the keywords",
+    "SecondExampleValue": "test",
+    "ContainsAnyExample": "Matches names containing {first} or {second}, such as {first}-team, {second}-team and {first}-{second}.",
+    "ContainsAllExample": "Matches names containing both {first} and {second}, such as {first}-{second}.",
+    "EqualsAnyExample": "Matches only the names {first} and {second}.",
+    "ContinueList": "Add another value or press Enter to search",
+    "FieldHintWithAppend": "{hint}, or press Space to add a condition",
+    "AddConditionOrListTitle": "Choose an operator to add a condition or select a multi-value match"
   },
   "SearchOperatorExcludeEquals": "Does not equal",
   "SearchOperatorExcludeContains": "Does not contain",
@@ -5972,5 +5988,10 @@
   "ServiceAccount": "Service account",
   "SshKeyRules": {
     "ChangeWarning": "Changing the algorithm or key size generates a new key pair. Accounts following this template will use it immediately. Push the new public key to the assets to keep access working."
-  }
+  },
+  "SearchOperatorMultipleValueGroup": "Multiple values",
+  "SearchOperatorContainsAny": "Fuzzy match any",
+  "SearchOperatorContainsAll": "Fuzzy match all",
+  "SearchOperatorEqualsAny": "Exact match any",
+  "SearchOperatorSingleValueGroup": "Single value"
 }
