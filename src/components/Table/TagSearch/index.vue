@@ -28,6 +28,7 @@ import {
 } from './fields'
 import {
   displayOption,
+  isSearchExpression,
   keywordBatches,
   matchChoiceNames,
   quotedKeyword,
@@ -523,6 +524,10 @@ export default {
         choice,
         ...(field?.scope && condition.scopeValue != null && { scopeValue: condition.scopeValue }),
         ...(literal && { literal: true }),
+        ...(condition.expressionText &&
+          isSearchExpression(condition.expressionText) && {
+            expressionText: condition.expressionText
+          }),
         ...(condition.multiMatch && { multiMatch: true }),
         ...(condition.repeatField && { repeatField: true }),
         ...(condition.orGroup && { orGroup: condition.orGroup }),
@@ -645,14 +650,21 @@ export default {
         incoming.filter((tag) => !this.isSearchKey(tag.key)).map((tag) => baseKey(tag.key))
       )
       const compound = compoundGroups(previous)
-      // Re-submitting a keyword should neither refresh the list nor add history.
+      // A keyword and a backtick expression can yield the same value.
+      // Keep one chip and let the most recent submission decide how it edits.
       if (
         incoming.length === 1 &&
         standaloneKeyword(incoming[0], compoundGroups(incoming)) &&
-        !previous.some((tag) => tag.groupId === group) &&
-        previous.some((tag) => standaloneKeyword(tag, compound) && tag.value === incoming[0].value)
+        !previous.some((tag) => tag.groupId === group)
       ) {
-        return
+        const existing = previous.find(
+          (tag) => standaloneKeyword(tag, compound) && tag.value === incoming[0].value
+        )
+        if (existing) {
+          if (existing.expressionText === incoming[0].expressionText) return
+          group = existing.groupId
+          incoming[0].groupId = group
+        }
       }
       const removed = []
       const updated = []
