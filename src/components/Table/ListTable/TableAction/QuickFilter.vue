@@ -17,7 +17,7 @@
           v-button-tooltip="option.help || option.label"
           class="item"
           type="button"
-          :aria-pressed="appliedFilters.has(option)"
+          :aria-pressed="option.active"
           :aria-description="$tooltipText(option.help)"
           @click="handleFilterClick(option)"
         >
@@ -29,13 +29,13 @@
           <span class="item-label">{{ option.label }}</span>
           <span v-if="option.hasCount" class="item-count">{{ option.count ?? '–' }}</span>
           <span class="item-check filter-option-icon" aria-hidden="true">
-            <svg-icon v-if="appliedFilters.has(option)" icon-class="tree-check" />
+            <svg-icon v-if="option.active" icon-class="tree-check" />
           </span>
         </button>
       </div>
     </div>
-    <div v-if="appliedFilters.size" class="quick-filter-footer">
-      <span>{{ $t('Selected') }} {{ appliedFilters.size }}</span>
+    <div v-if="activeFilters.length" class="quick-filter-footer">
+      <span>{{ $t('Selected') }} {{ activeFilters.length }}</span>
       <el-button link size="small" class="clear-filters" @click="clearFilters">{{
         $t('Clear')
       }}</el-button>
@@ -51,7 +51,6 @@ import { quickFilterIcon } from '../../TagSearch/fieldIcon'
 export default {
   name: 'QuickFilter',
   props: {
-    currentQuery: { type: Object, default: () => ({}) },
     filters: {
       type: Array,
       default: () => []
@@ -76,7 +75,7 @@ export default {
       activeFilters: []
     }
   },
-  emits: ['filter', 'active-change', 'remove-matching'],
+  emits: ['filter', 'active-change'],
   computed: {
     groups() {
       const groups = this.iFilters.filter((category) => category.options.length)
@@ -84,10 +83,6 @@ export default {
         groups.push({ key: 'summary', label: this.$t('QuickFilter'), options: this.iSummary })
       }
       return groups
-    },
-    // A checked option can also come from a header or a submitted search.
-    appliedFilters() {
-      return new Set(this.groups.flatMap(({ options }) => options.filter(this.isApplied)))
     }
   },
   watch: {
@@ -205,8 +200,7 @@ export default {
       })
     },
     clearFilters() {
-      const fields = [...this.appliedFilters].flatMap((option) => Object.keys(option.filter))
-      this.$emit('remove-matching', fields)
+      this.$emit('filter', this.restoreFilters())
     },
     getActiveQuery() {
       return Object.assign({}, ...this.activeFilters.map((item) => item.filter))
@@ -231,26 +225,11 @@ export default {
       this.filtered = this.getActiveQuery()
       return this.filtered
     },
-    isApplied(option) {
-      if (option.active) return true
-      const entries = Object.entries(option.filter)
-      return (
-        entries.length > 0 &&
-        entries.every(
-          ([key, value]) =>
-            value !== '' &&
-            value != null &&
-            String(this.currentQuery?.[key]).toLowerCase() === String(value).toLowerCase()
-        )
-      )
-    },
-    removeConflicts(query, fields = Object.keys(query)) {
+    removeMatching(matches) {
       const remaining = this.activeFilters.filter((item) => {
-        const conflict =
-          Object.keys(item.filter).some((key) => fields.includes(key)) ||
-          this.conflictingKeys(query, [item]).length > 0
-        if (conflict) item.active = false
-        return !conflict
+        if (!matches(item)) return true
+        item.active = false
+        return false
       })
       if (remaining.length === this.activeFilters.length) return
       this.activeFilters = remaining
@@ -269,12 +248,14 @@ export default {
       if (next && !next.active) this.handleFilterClick(next)
     },
     handleFilterClick(option) {
-      if (!option.active && this.isApplied(option)) {
-        this.$emit('remove-matching', Object.keys(option.filter))
-        return
-      }
       if (!option.active) {
-        this.removeConflicts(option.filter)
+        // A shortcut with the same keys edits this quick selection only.
+        this.removeMatching(
+          (item) =>
+            Object.keys(item.filter).some((key) => Object.hasOwn(option.filter, key)) ||
+            this.conflictingKeys(option.filter, [item]).length ||
+            this.conflictingKeys(item.filter, [option]).length
+        )
         this.activeFilters.push(option)
       } else {
         this.activeFilters = this.activeFilters.filter((item) => {
@@ -283,7 +264,7 @@ export default {
       }
       option.active = !option.active
       this.filtered = this.getActiveQuery()
-      this.$emit('filter', this.filtered)
+      this.$emit('filter', this.filtered, option.active ? option.filter : undefined)
     }
   }
 }

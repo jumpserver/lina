@@ -115,7 +115,6 @@ import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
 import { loadPlatformIcon } from '@/utils/jms/index'
 import { orderPlatformOptions } from '@/utils/jms/platformOrder'
 import {
-  checkedFirst,
   focusDropdownSearch,
   keepDropdownFocus,
   moveDropdownFocus
@@ -180,20 +179,18 @@ const choices = computed(() => {
       }
     }
   }
-  return rows
-    .map(({ text, value, logo }) => ({
-      text,
-      value,
-      platform: platform.value,
-      icon: protocols.value ? undefined : choiceIcon(field, value),
-      logo: platform.value
-        ? logo || loadPlatformIcon(text, text.toLowerCase())
-        : protocols.value
-          ? undefined
-          : choiceLogo(field, value),
-      checked: selection.value.has(value)
-    }))
-    .sort(checkedFirst)
+  return rows.map(({ text, value, logo }) => ({
+    text,
+    value,
+    platform: platform.value,
+    icon: protocols.value ? undefined : choiceIcon(field, value),
+    logo: platform.value
+      ? logo || loadPlatformIcon(text, text.toLowerCase())
+      : protocols.value
+        ? undefined
+        : choiceLogo(field, value),
+    checked: selection.value.has(value)
+  }))
 })
 const matches = computed(() => {
   const term = keyword.value.toLowerCase()
@@ -204,7 +201,7 @@ const matches = computed(() => {
 })
 const options = computed(() => {
   if (loading.value) return []
-  // "All" clears the filter. Keep it first, outside the sortable search results.
+  // "All" clears the filter. Keep it first, outside the search results.
   return [
     {
       text: translateElement('el.table.clearFilter'),

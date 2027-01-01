@@ -17,7 +17,8 @@
 <script>
 import { isEqual } from 'lodash-es'
 import SearchExpression from './SearchExpression.vue'
-import { compileAlternatives } from './logic'
+import { compileAlternatives, groupSubmissions } from './logic'
+import { conflictsWith } from './conflicts'
 import {
   acceptsComma,
   fieldKey,
@@ -28,6 +29,7 @@ import {
 } from './fields'
 import {
   displayOption,
+  formatExplicitExpression,
   isSearchExpression,
   keywordBatches,
   matchChoiceNames,
@@ -58,6 +60,25 @@ function compoundGroups(tags) {
   return compound
 }
 
+function sameSubmission(batch, incoming) {
+  return (
+    batch.length === incoming.length &&
+    batch.every((tag, index) => {
+      const next = incoming[index]
+      return (
+        tag.key === next.key &&
+        tag.operator === next.operator &&
+        tag.value === next.value &&
+        tag.displayName === next.displayName &&
+        tag.scopeValue === next.scopeValue &&
+        tag.orGroup === next.orGroup &&
+        isEqual(tag.logic, next.logic) &&
+        (tag.literal === next.literal || !/[\s,，|"]/.test(tag.value))
+      )
+    })
+  )
+}
+
 function standaloneKeyword(tag, compound) {
   return tag.key === 'search' && !compound.has(tag.groupId)
 }
@@ -65,7 +86,10 @@ function standaloneKeyword(tag, compound) {
 export default {
   name: 'TagSearch',
   components: { SearchExpression },
-  inject: { columnOrTermCount: { default: null } },
+  inject: {
+    columnOrTermCount: { default: null },
+    filterConflictRules: { default: null }
+  },
   emits: ['blur', 'conditions-change', 'interaction-change', 'tag-search', 'commit', 'edit'],
   props: {
     nodeField: { type: Object, default: null },
@@ -248,7 +272,8 @@ export default {
           } else if (
             !field?.custom &&
             !scalarKeys.has(key) &&
-            ['icontains', 'icontains_all'].includes(operator)
+            ['icontains', 'icontains_all'].includes(operator) &&
+            this.getSupportedOperators(key).includes('icontains_all')
           ) {
             appendContainsValue(queryKey, value, operator === 'icontains_all')
           } else {
@@ -640,40 +665,37 @@ export default {
         const current = previous.find((item) => this.conditionScope(item)?.key === scope.key)
         if (current?.scopeValue != null) tag.scopeValue = current.scopeValue
       }
-      const baseKey = (key) => {
-        const name = this.getOptionByKey(key)?.exclude
-          ? this.editorSchema.pairs.get(key) || key
-          : key
-        return name.replace(/__(?:exact|icontains|startswith|in|icontains_any|icontains_all)$/, '')
-      }
-      const keys = new Set(
-        incoming.filter((tag) => !this.isSearchKey(tag.key)).map((tag) => baseKey(tag.key))
+      const first = incoming[0]
+      const duplicate = previous.find(
+        (tag) =>
+          tag.groupId !== group &&
+          tag.key === first.key &&
+          tag.value === first.value &&
+          sameSubmission(
+            previous.filter((item) => item.groupId === tag.groupId),
+            incoming
+          )
       )
-      const compound = compoundGroups(previous)
-      // A keyword and a backtick expression can yield the same value.
-      // Keep one chip and let the most recent submission decide how it edits.
-      if (
-        incoming.length === 1 &&
-        standaloneKeyword(incoming[0], compoundGroups(incoming)) &&
-        !previous.some((tag) => tag.groupId === group)
-      ) {
-        const existing = previous.find(
-          (tag) => standaloneKeyword(tag, compound) && tag.value === incoming[0].value
-        )
-        if (existing) {
-          if (existing.expressionText === incoming[0].expressionText) return
-          group = existing.groupId
-          incoming[0].groupId = group
-        }
+      const editing = previous.some((tag) => tag.groupId === group)
+      if (duplicate && !editing) {
+        // A pasted expression can produce the same query as a menu choice.
+        // Keep one chip and preserve the last spelling when it is reopened.
+        if (duplicate.expressionText === first.expressionText) return
+        group = duplicate.groupId
+        for (const tag of incoming) tag.groupId = group
       }
+      const conflicts =
+        this.editorSchema &&
+        conflictsWith(incoming, this.editorSchema.byKey, this.filterConflictRules?.())
+      const compound = compoundGroups(previous)
       const removed = []
       const updated = []
-      let inserted = false
+      let inserted = !!duplicate && editing
       for (const tag of previous) {
         if (tag.groupId === group) {
           if (!inserted) updated.push(...incoming)
           inserted = true
-        } else if (compound.has(tag.groupId) || !keys.has(baseKey(tag.key))) {
+        } else if (compound.has(tag.groupId) || !conflicts?.(tag)) {
           updated.push(tag)
           continue
         }
@@ -681,7 +703,7 @@ export default {
       }
       if (!inserted) updated.push(...incoming)
       if (updated.some((tag) => tag.logic || tag.orGroup)) {
-        const { error } = compileAlternatives(updated, this.columnOrTermCount?.(keys))
+        const { error } = compileAlternatives(updated, this.columnOrTermCount?.(conflicts))
         if (error) return error
       }
       this.removeRouteKeys(removed)
@@ -701,6 +723,20 @@ export default {
       }))
       this.applyConditions([...kept, ...incoming])
     },
+    // Changing the tree can remove just the node from a submitted expression.
+    // Rebuild its editable/copyable text without bringing the old node back.
+    refreshPartialExpressions(next) {
+      for (const group of groupSubmissions(this.conditionItems).values()) {
+        if (!group[0].expressionText) continue
+        const kept = group.filter((tag) => next[tag.conditionKey])
+        if (!kept.length || kept.length === group.length) continue
+        const id = kept[0].conditionKey
+        next[id] = {
+          ...next[id],
+          expressionText: formatExplicitExpression(kept, this.editorSchema)
+        }
+      }
+    },
     removeConditions(conditionKeys) {
       const next = { ...this.filterTags }
       const removed = []
@@ -710,6 +746,9 @@ export default {
         delete next[id]
       }
       if (!removed.length) return false
+      if (conditionKeys.some((id) => this.filterTags[id]?.node)) {
+        this.refreshPartialExpressions(next)
+      }
       this.filterTags = next
       for (const key of [...removed]) {
         const scope = this.getOptionByKey(key)?.scope

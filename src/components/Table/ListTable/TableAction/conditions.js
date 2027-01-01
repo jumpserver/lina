@@ -34,8 +34,7 @@ export function globalSearchItem({ q, filters }, t) {
   }
 }
 
-// A header, a quick filter and a submitted expression can replace one another.
-// Use the API key for these replacements, not a translated display label.
+// An incompatible selection takes the previous position in the bar.
 function singleField(item) {
   if (item.source === 'label') return 'label:' + item.key
   if (item.source === 'column') return fieldKey(item.key)
@@ -53,6 +52,47 @@ function singleField(item) {
     const keys = Object.keys(item.option.filter).filter((key) => key !== item.scopeKey)
     if (keys.length === 1) return fieldKey(keys[0])
   }
+}
+
+// Keep the controls independent, but render an identical exact filter only
+// once. Never merge parts of a group, scoped filters or compound shortcuts.
+function exactSelection(item, fields) {
+  if (item.scopeKey || item.alternatives) return
+  const key = singleField(item)
+  if (!key) return
+  let value
+  if (item.source === 'column') value = item.value
+  if (item.source === 'quick') value = item.option.filter[key]
+  if (item.source === 'tag') {
+    const [tag] = item.conditions
+    if (tag.operator !== 'exact' || tag.excluded || tag.node || tag.displayName) return
+    value = tag.value
+  }
+  if (value == null || value === '') return
+  const field = fields?.get(key)
+  const flag = field?.type === 'boolean' || field?.isBooleanChoice
+  return JSON.stringify([key, flag ? String(value).toLowerCase() : String(value)])
+}
+
+export function distinctConditions(items, fields) {
+  const visible = []
+  const seen = new Map()
+  for (const item of items) {
+    const key = exactSelection(item, fields)
+    if (!key) {
+      visible.push(item)
+      continue
+    }
+    const first = seen.get(key)
+    if (first) {
+      first.duplicates.push(item)
+    } else {
+      const entry = { ...item, duplicates: [] }
+      seen.set(key, entry)
+      visible.push(entry)
+    }
+  }
+  return visible
 }
 
 export function conditionScope(conditions, fields, tree) {

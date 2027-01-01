@@ -246,10 +246,6 @@ export default {
       if (!this.visible) return
       focusDropdownSearch(this.$refs.searchInput)
       await this.fetchLabels()
-      if (!this.visible || this.binding || this.query) return
-      this.$refs.list
-        ?.querySelector('.label-filter__option.is-checked')
-        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     },
     cancelSearch() {
       clearTimeout(this.searchTimer)

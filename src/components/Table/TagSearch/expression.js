@@ -946,6 +946,10 @@ export function editableExpression(conditions, schema) {
   return { text, spans, caret }
 }
 
+export function formatExplicitExpression(conditions, schema) {
+  return backtick + formatExpression(conditions, false, schema) + backtick
+}
+
 // Only complete filters are portable expressions. Leave partial selections
 // and ordinary text to the browser's native copy handling.
 export function copyExpression(event, conditions, schema) {
@@ -961,8 +965,7 @@ export function copyExpression(event, conditions, schema) {
   ) {
     return
   }
-  const content =
-    first.expressionText || backtick + formatExpression(conditions, false, schema) + backtick
+  const content = first.expressionText || formatExplicitExpression(conditions, schema)
   event.clipboardData.setData('text/plain', content)
   event.preventDefault()
 }

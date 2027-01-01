@@ -93,6 +93,7 @@ export default {
             {
               label: this.$t('Disabled'),
               help: this.$t('QuickFilterHelp.UserDisabled'),
+              conflicts: { is_valid: true },
               filter: {
                 is_active: false
               }
@@ -100,6 +101,7 @@ export default {
             {
               label: this.$t('DetailHeading.Expired'),
               help: this.$t('QuickFilterHelp.UserExpired'),
+              conflicts: { is_valid: true },
               filter: {
                 is_expired: true
               }

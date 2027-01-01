@@ -1,8 +1,5 @@
 import { nextTick } from 'vue'
 
-// A stable sort keeps the catalogue order within both groups.
-export const checkedFirst = (a, b) => Number(b.checked) - Number(a.checked)
-
 // Reordering a keyed list can detach its focused button. Keep keyboard users
 // on the same option without moving focus back from another control.
 export async function keepDropdownFocus(list) {

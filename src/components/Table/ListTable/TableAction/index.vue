@@ -56,7 +56,7 @@
               @focusin="filterMenuVisible = false"
               @fields-change="handleSearchFields"
               @commit="rememberSearch"
-              @edit="editingGroup = $event"
+              @edit="setEditingGroup"
               @conditions-change="handleTagConditionsChange"
               @ready="handleSearchReady"
               @tag-search="handleTagSearch"
@@ -186,7 +186,7 @@
 
     <ConditionBar
       v-if="activeSearchConditions.length"
-      :conditions="activeSearchConditions"
+      :conditions="visibleConditions"
       :preset="matchedPreset"
       :pinned="pinned"
       :aria-busy="searchBusy"
@@ -231,7 +231,13 @@ import { searchScope } from '../../searchScope'
 import { filterPopperOptions } from '../../actionMenu'
 import { usePageSearch } from '../../usePageSearch'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
-import { conditionScope, globalSearchItem, orderConditions, tagItems } from './conditions'
+import {
+  conditionScope,
+  distinctConditions,
+  globalSearchItem,
+  orderConditions,
+  tagItems
+} from './conditions'
 import {
   loadPinnedSearch,
   loadPresets,
@@ -378,6 +384,7 @@ export default {
       searchFields: null,
       dateSelection: null,
       editingGroup: null,
+      editingColumn: null,
       initializationDone: false
     }
   },
@@ -385,8 +392,11 @@ export default {
     filterInOverflow() {
       return this.overflowTools.includes('quickFilter')
     },
+    visibleConditions() {
+      return distinctConditions(this.activeSearchConditions, this.searchFields)
+    },
     filterCount() {
-      return this.activeSearchConditions.length
+      return this.visibleConditions.length
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0
@@ -886,8 +896,18 @@ export default {
     setSearchValues(values) {
       this.$refs.autoDataSearch?.setValues(values)
     },
-    editColumn(key, value) {
-      this.$refs.autoDataSearch?.editGroup([{ key, value, choice: true }], null)
+    setEditingGroup(group) {
+      this.editingGroup = group
+      this.editingColumn = null
+    },
+    async editColumn(key, value) {
+      // A hidden column has no header menu. Retain its selection until the
+      // replacement in the text editor has actually passed validation.
+      await this.$refs.autoDataSearch?.editGroup(
+        [{ key, value, choice: true, operator: 'exact' }],
+        null
+      )
+      this.editingColumn = key
     },
     closeNodeSearch() {
       return this.$refs.nodeSearch?.closePopover()
@@ -975,12 +995,14 @@ export default {
       }
       this.$refs.autoDataSearch?.submitGroup(item.conditions)
     },
-    removeConflictingSearchConditions(fields, except) {
+    removeConflictingSearchConditions(fields, except, conflicts) {
       const keys = new Set(conflictKeys(fields, this.searchFields?.values()))
       const tags =
         except === 'tag'
           ? []
-          : this.tagConditions.filter((tag) => !tag.compound && keys.has(fieldKey(tag.key)))
+          : this.tagConditions.filter(
+              (tag) => !tag.compound && (conflicts ? conflicts(tag) : keys.has(fieldKey(tag.key)))
+            )
       const clearNode =
         except !== 'node' && fieldKeys(this.nodeSearchQuery).some((key) => keys.has(key))
       const clearLabel = except !== 'label' && keys.has('labels') && this.labelSelection.length
@@ -1046,7 +1068,8 @@ export default {
       this.searchTable(
         { ...this.tagSearchQuery, ...extra },
         { ...this.controlTagQuery, ...extra },
-        submitted
+        submitted,
+        this.editingColumn
       )
     },
     handleActionsDone(actions) {
@@ -1074,14 +1097,17 @@ export default {
       else if (condition.source === 'tree') this.$emit('edit-tree-filter', condition.scope)
     },
     removeSearchCondition(condition) {
-      const [last] = this.activeSearchConditions
+      const [last] = this.visibleConditions
       if (
         this.temporaryGlobal &&
-        this.activeSearchConditions.length === 1 &&
+        this.visibleConditions.length === 1 &&
         (last.alternatives?.length ?? 1) === 1
       ) {
         return this.clearAllSearchConditions()
       }
+      // Closing the shared chip removes every copy. Clearing a particular
+      // menu still only clears that control.
+      for (const copy of condition.duplicates || []) this.removeSearchCondition(copy)
       switch (condition.source) {
         case 'global':
           this.globalSearch = null
