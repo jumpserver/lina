@@ -55,17 +55,6 @@
         />
       </div>
       <div class="column-settings__select">
-        <span class="column-settings__reset-wrap" v-button-tooltip:left="$t('RestoreDefault')">
-          <button
-            class="column-settings__reset"
-            type="button"
-            :aria-label="$t('RestoreButton')"
-            :disabled="!canRestore"
-            @click="restoreDefault"
-          >
-            <svg-icon icon-class="column-reset" aria-hidden="true" />
-          </button>
-        </span>
         <el-checkbox
           class="column-settings__all"
           :model-value="allChecked"
@@ -155,6 +144,11 @@
           {{ $t('ColumnPreferences.NoMatches') }}
         </div>
       </div>
+      <footer v-if="canRestore" class="column-settings__footer">
+        <button class="column-settings__reset" type="button" @click="restoreDefault">
+          {{ $t('RestoreButton') }}
+        </button>
+      </footer>
     </section>
   </el-popover>
 </template>
@@ -617,32 +611,28 @@ $secondary-size: 11px;
   }
 
   &__select {
-    display: grid;
     flex: none;
-    grid-template-columns: $grip-width minmax(0, 1fr);
-    align-items: center;
-    column-gap: $row-gap;
     margin-inline: var(--dropdown-inset);
-    padding-inline-start: $row-inset;
+    padding-inline-start: $row-inset + $grip-width + $row-gap;
   }
 
-  &__reset-wrap {
+  &__footer {
     display: flex;
+    flex: none;
+    justify-content: flex-end;
+    margin-inline: var(--dropdown-inset);
+    padding-block: 6px;
+    border-top: 1px solid var(--el-border-color-lighter);
   }
 
   &__reset {
-    width: $grip-width;
-    height: $grip-width;
-    font-size: 16px;
-    color: var(--el-text-color-placeholder);
+    min-height: 28px;
+    padding-inline: 8px;
+    font-size: $content-size;
 
-    &:enabled:is(:hover, :focus-visible) {
-      color: var(--el-color-primary);
+    &:is(:hover, :focus-visible) {
+      color: var(--el-text-color-primary);
       background: var(--dropdown-item-bg);
-    }
-
-    &:disabled {
-      cursor: not-allowed;
     }
   }
 

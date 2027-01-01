@@ -3,7 +3,12 @@
   <div class="search-tip" :class="{ 'error-heading': error }" @touchend.self.prevent>
     <svg-icon class="tip-info" icon-class="page-info" aria-hidden="true" />
     <span :id="labelId" class="tip-label">
-      <svg-icon v-if="tip.icon" :icon-class="tip.icon" aria-hidden="true" />{{ tip.label }}
+      <svg-icon v-if="tip.icon" :icon-class="tip.icon" aria-hidden="true" />
+      <span v-if="tip.alternateLabel" class="tip-variants">
+        <span>{{ tip.label }}</span>
+        <span aria-hidden="true">{{ tip.alternateLabel }}</span>
+      </span>
+      <template v-else>{{ tip.label }}</template>
     </span>
     <button
       v-if="!error"
@@ -73,6 +78,15 @@ const emit = defineEmits(['toggleHelp'])
   .tip-label {
     flex: auto;
     min-width: 0;
+    .tip-variants {
+      display: grid;
+      > span {
+        grid-area: 1 / 1;
+      }
+      [aria-hidden] {
+        visibility: hidden;
+      }
+    }
     .svg-icon {
       margin-inline-end: 6px;
       font-size: 12px;

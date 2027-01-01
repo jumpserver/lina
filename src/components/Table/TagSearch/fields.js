@@ -4,6 +4,8 @@ const lookup = /__(exact|in|icontains|icontains_any|icontains_all|startswith)$/
 const symbols = { icontains: ':', exact: '=', startswith: '^' }
 const modes = { ':': 'icontains', '=': 'exact', '^': 'startswith' }
 export const multi = { icontains: 'icontains_any', exact: 'in' }
+// Shared display order for the editor, field shortcuts and search help.
+export const listOperators = { IN: 'in', ALL: 'icontains_all', ANY: 'icontains_any' }
 
 export const lookupOperator = (key) => key.match(lookup)?.[1]
 export const fieldKey = (key) => key.replace(lookup, '')
@@ -76,14 +78,26 @@ export function matchingModes(field) {
     .map((operator) => ({ operator, symbol: symbols[operator] }))
 }
 
+// Never infer a multi-value lookup from its single-value counterpart. In
+// particular, multiple IDs, choices and custom filters are opt-in per field.
+export function multiValueModes(field) {
+  if (field.multiple === false || field.tree || field.exclude || field.value === 'search') return []
+  const supported = operators(field)
+  return Object.entries(listOperators)
+    .filter(([, operator]) => supported.includes(operator))
+    .map(([symbol, operator]) => ({ symbol, operator }))
+}
+
 export function modeFor(field, symbol) {
   if (field.value === 'search') return 'icontains'
+  if (Object.hasOwn(listOperators, symbol)) return listOperators[symbol]
   if (symbol !== ':') return modes[symbol]
   return matchingModes(field)[0]?.operator || 'icontains'
 }
 
 export function canRepeat(field, mode) {
   if (field.value === 'search') return operators(field).includes('icontains_all')
+  if (mode === 'in') mode = 'exact'
   if (field.conjoined && mode === 'exact') return true
   if (field.custom || isChoice(field) || mode === 'exact' || lookup.test(field.value)) return false
   return mode === 'startswith' || operators(field).includes('icontains_all')
@@ -91,6 +105,11 @@ export function canRepeat(field, mode) {
 
 export function canOr(field, mode) {
   return field.multiple !== false && operators(field).includes(multi[mode])
+}
+
+export function valueLimit(field) {
+  if (field?.multiple === false) return 1
+  return field?.maxValues ?? Infinity
 }
 
 export function fieldSymbol(key, operator) {

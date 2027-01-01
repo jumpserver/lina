@@ -44,6 +44,7 @@ export async function loadSuggestions(meta, url, keyword = '', signal) {
 // to the expression parser when the next OR term replaces the ten visible rows.
 export function catalogue(meta, url) {
   let controller
+  let firstPage
   const source = shallowReactive({
     namesOnly: !meta.label || meta.label === meta.value,
     items: [],
@@ -55,7 +56,8 @@ export function catalogue(meta, url) {
     denied: false,
     keyword: null,
     pending: null,
-    cancel() {
+    cancel({ keepFirstPage = false } = {}) {
+      if (!keepFirstPage) firstPage = undefined
       controller?.abort()
       source.pending = null
       source.keyword = null
@@ -64,13 +66,20 @@ export function catalogue(meta, url) {
     load(keyword = '') {
       if (source.denied) return
       if (source.keyword === keyword) return source.pending
-      source.cancel()
+      source.cancel({ keepFirstPage: true })
+      source.keyword = keyword
+      // IN returns to the unfiltered suggestions after each selection.
+      if (!keyword && firstPage) {
+        source.items = firstPage
+        return
+      }
       controller = new AbortController()
       const { signal } = controller
-      source.keyword = keyword
       source.pending = loadSuggestions(meta, url, keyword, signal)
         .then((items) => {
-          if (!signal.aborted) source.items = items
+          if (signal.aborted) return
+          source.items = items
+          if (!keyword) firstPage = items
         })
         .catch((error) => {
           if (signal.aborted) return

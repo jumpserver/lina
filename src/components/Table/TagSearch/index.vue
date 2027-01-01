@@ -18,10 +18,11 @@
 import { isEqual } from 'lodash-es'
 import SearchExpression from './SearchExpression.vue'
 import { compileAlternatives } from './logic'
-import { fieldKey, lookupOperator, operators } from './fields'
+import { fieldKey, lookupOperator, operators, valueLimit } from './fields'
 import {
   displayOption,
   keywordBatches,
+  matchChoiceNames,
   quotedKeyword,
   searchFields,
   validSearchConditions,
@@ -462,7 +463,7 @@ export default {
         : this.normalizeConditionValues(
             field?.tree && condition.node ? condition.node.id : condition.value
           )
-      if (!values.length || (values.length > 1 && field?.multiple === false)) return
+      if (!values.length) return
       const editorField = this.editorSchema?.names.get(key.toLowerCase())
       const display = editorField?.displayOptions && displayOption(editorField, condition)
       if (editorField && !values.every((item) => validSearchValue(display || editorField, item))) {
@@ -473,7 +474,10 @@ export default {
       const fallback = display?.operators?.[0] || this.getDefaultOperator(key, value)
       const operator = supported.includes(condition.operator) ? condition.operator : fallback
       if (!supported.includes(operator)) return
-      if (values.length > 1 && !['in', 'icontains_all', 'icontains_any'].includes(operator)) return
+      if (values.length > 1) {
+        if (values.length > valueLimit(field)) return
+        if (!['in', 'icontains_all', 'icontains_any'].includes(operator)) return
+      }
       const choice = this.isFixedChoiceOption(field)
       const node = field?.tree && field.children.find((child) => child.value === value)
       if (condition.node && condition.node.id !== node?.id) return
@@ -482,7 +486,8 @@ export default {
             (item) => item.value === key && item.displayName === display.name
           )
         : editorField
-      const choices = choiceField?.choiceNames?.labels
+      const choices =
+        choiceField && matchChoiceNames(choiceField, operator, condition.multiMatch)?.labels
       const labels = values.map((item) =>
         choices?.get(this.isBooleanOption(field) ? item.toLowerCase() : item)
       )
@@ -495,6 +500,7 @@ export default {
         choice,
         ...(field?.scope && condition.scopeValue != null && { scopeValue: condition.scopeValue }),
         ...(literal && { literal: true }),
+        ...(condition.multiMatch && { multiMatch: true }),
         ...(condition.repeatField && { repeatField: true }),
         ...(condition.orGroup && { orGroup: condition.orGroup }),
         ...(condition.logic && { logic: condition.logic }),
