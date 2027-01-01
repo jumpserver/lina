@@ -17,7 +17,7 @@
       <tr
         v-for="item of items"
         v-show="item.has || item.has === undefined"
-        :key="item.label"
+        :key="item.key"
         class="text"
       >
         <td class="title">{{ item.label }}:</td>
@@ -89,20 +89,24 @@ export default {
     items() {
       return [
         {
+          key: 'product',
           label: this.$t('Product'),
           value: this.versionType
         },
         {
+          key: 'version',
           label: this.$t('Version'),
           value: this.iVersion
         },
         {
+          key: 'company',
           label: this.$t('PermissionCompany'),
           value: this.corporation,
           has: this.hasXPack
         },
         {
-          label: 'Copyright',
+          key: 'copyright',
+          label: this.$t('Copyright'),
           value: this.copyright,
           has: !this.hasXPack
         }
@@ -114,7 +118,7 @@ export default {
       })
     },
     corporation() {
-      return this.publicSettings.XPACK_LICENSE_INFO.corporation
+      return this.publicSettings.XPACK_LICENSE_INFO?.corporation
     },
     copyright() {
       if (this.corporation?.indexOf('FIT2CLOUD 飞致云') > -1) {
