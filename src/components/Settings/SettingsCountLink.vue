@@ -1,5 +1,5 @@
 <template>
-  <I18nT :keypath="messageKey" tag="span" scope="global">
+  <I18nT :keypath="messageKey" :plural="hasCount ? count : 2" tag="span" scope="global">
     <template #count>
       <button
         v-if="hasCount"

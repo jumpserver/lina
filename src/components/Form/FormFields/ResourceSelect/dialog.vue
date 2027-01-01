@@ -852,17 +852,29 @@ export default {
         let message
         if (pendingAdditions.length > 0 && pendingRemovals.length > 0) {
           message = this.$t('ResourceSelectPendingChangesConfirm', {
-            addCount: pendingAdditions.length,
-            removeCount: pendingRemovals.length
+            add: this.$t(
+              'ResourceSelectCheckedItems',
+              { count: pendingAdditions.length },
+              pendingAdditions.length
+            ),
+            remove: this.$t(
+              'ResourceSelectCheckedItems',
+              { count: pendingRemovals.length },
+              pendingRemovals.length
+            )
           })
         } else if (pendingAdditions.length > 0) {
-          message = this.$t('ResourceSelectPendingAddConfirm', {
-            count: pendingAdditions.length
-          })
+          message = this.$t(
+            'ResourceSelectPendingAddConfirm',
+            { count: pendingAdditions.length },
+            pendingAdditions.length
+          )
         } else {
-          message = this.$t('ResourceSelectPendingRemoveConfirm', {
-            count: pendingRemovals.length
-          })
+          message = this.$t(
+            'ResourceSelectPendingRemoveConfirm',
+            { count: pendingRemovals.length },
+            pendingRemovals.length
+          )
         }
 
         try {

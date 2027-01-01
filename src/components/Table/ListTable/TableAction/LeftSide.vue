@@ -210,7 +210,11 @@ export default {
         icon: this.compactActions ? 'action-more' : '',
         ariaLabel: title,
         dropdownTitle: this.hasSelectedRows
-          ? this.$t('BatchProcessing', { number: this.selectedRows.length })
+          ? this.$t(
+              'BatchProcessing',
+              { number: this.selectedRows.length },
+              this.selectedRows.length
+            )
           : '',
         prepareDropdown: prepareActionMenu,
         dropdown: cleanActions(actions, true, {
@@ -249,8 +253,11 @@ export default {
       }
     },
     defaultBulkDeleteCallback({ selectedRows, reloadTable }) {
-      const msg =
-        this.$t('DeleteWarningMsg') + ' ' + selectedRows.length + ' ' + this.$t('Rows') + ' ?'
+      const msg = this.$t(
+        'BulkDeleteConfirmMsg',
+        { count: selectedRows.length },
+        selectedRows.length
+      )
       const title = this.$tc('Info')
       const performDelete = this.performBulkDelete || this.defaultPerformBulkDelete
       this.$alert(msg, title, {

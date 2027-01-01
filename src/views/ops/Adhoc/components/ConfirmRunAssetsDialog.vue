@@ -55,7 +55,7 @@
         />
       </div>
     </div>
-    <div>{{ selected.size }}{{ $t('AssetsSelected') }}</div>
+    <div>{{ $t('AssetSelectSelectedCount', { count: selected.size }, selected.size) }}</div>
   </Dialog>
 </template>
 

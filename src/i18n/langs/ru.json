@@ -599,7 +599,6 @@
   "Assets": "Активы",
   "AssetsAmount": "Количество активов",
   "AssetsOfNumber": "Активы",
-  "AssetsSelected": " активов выбрано",
   "AssetsTotal": "Всего активов",
   "AssignedInfo": "Информация о согласовании",
   "Assignee": "Ответственный исполнитель",
@@ -1821,9 +1820,9 @@
   "ResourceSelectDialogTitle": "Выбрать {resource}",
   "ResourceSelectDraftHint": "Форма обновится только после подтверждения",
   "ResourceSelectEmpty": "Выберите {resource}",
-  "ResourceSelectPendingAddConfirm": "Добавить {count} выбранных элементов и продолжить?",
-  "ResourceSelectPendingChangesConfirm": "Добавить {addCount} выбранных элементов, удалить {removeCount} выбранных элементов и продолжить?",
-  "ResourceSelectPendingRemoveConfirm": "Удалить {count} выбранных элементов и продолжить?",
+  "ResourceSelectPendingAddConfirm": "Добавить {count} выбранный элемент и продолжить? | Добавить {count} выбранных элемента и продолжить? | Добавить {count} выбранных элементов и продолжить?",
+  "ResourceSelectPendingChangesConfirm": "Добавить {add}, удалить {remove} и продолжить?",
+  "ResourceSelectPendingRemoveConfirm": "Удалить {count} выбранный элемент и продолжить? | Удалить {count} выбранных элемента и продолжить? | Удалить {count} выбранных элементов и продолжить?",
   "ResourceSelectRemoveAll": "Удалить все",
   "ResourceSelectRemoveSelected": "Удалить выбранные элементы ({count})",
   "ResourceSelectSelected": "Выбрано",
@@ -1864,7 +1863,6 @@
   "RoleUpdate": "Обновить роль",
   "RoleUsers": "Пользователи с ролью",
   "RowNumber": "Порядковый номер",
-  "Rows": "строк",
   "Rule": "Условие",
   "RuleCount": "Количество условий",
   "RuleDetail": "Подробности правила",
@@ -2791,8 +2789,8 @@
   "FavoriteFolderDefaultName": "Новая папка",
   "LastUpdatedBy": "Кем обновлено",
   "TerminateSelected": "Завершить выбранные",
-  "TerminateSessionConfirmMsg": "Завершить выбранные сеансы ({count})? Их соединения будут закрыты.",
-  "TerminateTaskSendPartialMsg": "Задачи завершения отправлены для {count} из {total} сеансов. Остальные сеансы могли уже завершиться или быть недоступны. Обновите страницу для проверки.",
+  "TerminateSessionConfirmMsg": "Завершить выбранный сеанс ({count})? Его соединение будет закрыто. | Завершить выбранные сеансы ({count})? Их соединения будут закрыты.",
+  "TerminateTaskSendPartialMsg": "Не удалось отправить задачу завершения для выбранного сеанса. Возможно, он уже завершился или недоступен. Обновите страницу для проверки. | Задачи завершения отправлены для {count} из {total} сеансов. Остальные сеансы могли уже завершиться или быть недоступны. Обновите страницу для проверки.",
   "ChatAIOperationList": "Просмотреть: {resource}",
   "ChatAIOperationRetrieve": "Просмотреть сведения: {resource}",
   "ChatAIOperationCreate": "Создать: {resource}",
@@ -5972,5 +5970,8 @@
   "ServiceAccount": "Сервисная учётная запись",
   "SshKeyRules": {
     "ChangeWarning": "При изменении алгоритма или длины ключа создаётся новая пара ключей. Связанные с шаблоном учётные записи сразу начнут её использовать. Чтобы сохранить доступ, отправьте новый открытый ключ на активы."
-  }
+  },
+  "BulkDeleteConfirmMsg": "Вы уверены, что хотите удалить {count} выбранный элемент? | Вы уверены, что хотите удалить {count} выбранных элемента? | Вы уверены, что хотите удалить {count} выбранных элементов?",
+  "BulkRemoveConfirmMsg": "Вы уверены, что хотите убрать {count} выбранный элемент? | Вы уверены, что хотите убрать {count} выбранных элемента? | Вы уверены, что хотите убрать {count} выбранных элементов?",
+  "ResourceSelectCheckedItems": "{count} выбранный элемент | {count} выбранных элемента | {count} выбранных элементов"
 }

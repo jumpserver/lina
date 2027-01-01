@@ -82,7 +82,7 @@ export default {
             width: '100px'
           },
           'resource_statistics.asset_perms_amount': {
-            label: this.$tc('AssetPermission', 2),
+            label: this.$t('AssetPermission'),
             width: '200px'
           },
           actions: {

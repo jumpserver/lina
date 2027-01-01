@@ -259,7 +259,6 @@
   "Assets": "Quản lý tài sản",
   "AssetsAmount": "Số lượng tài sản",
   "AssetsOfNumber": "Số lượng tài sản",
-  "AssetsSelected": "Tài sản đã chọn",
   "AssetsTotal": "Tổng tài sản",
   "AssignedInfo": "Thông tin phê duyệt",
   "Assignee": "Xử lý người dùng",
@@ -1755,7 +1754,7 @@
   "ResourceSelectDraftHint": "Biểu mẫu chỉ được cập nhật sau khi xác nhận",
   "ResourceSelectEmpty": "Vui lòng chọn {resource}",
   "ResourceSelectPendingAddConfirm": "Thêm {count} mục đã chọn và tiếp tục?",
-  "ResourceSelectPendingChangesConfirm": "Thêm {addCount} mục đã chọn, xóa {removeCount} mục đã chọn và tiếp tục?",
+  "ResourceSelectPendingChangesConfirm": "Thêm {add}, xóa {remove} và tiếp tục?",
   "ResourceSelectPendingRemoveConfirm": "Xóa {count} mục đã chọn và tiếp tục?",
   "ResourceSelectRemoveAll": "Gỡ bỏ tất cả",
   "ResourceSelectRemoveSelected": "Xóa các mục đã chọn ({count})",
@@ -1797,7 +1796,6 @@
   "RoleUpdate": "Cập nhật vai trò",
   "RoleUsers": "Người dùng được cấp phép",
   "RowNumber": "Số thứ tự",
-  "Rows": "Hành động",
   "Rule": "Điều kiện",
   "RuleCount": "Số lượng điều kiện",
   "RuleDetail": "Chi tiết quy tắc",
@@ -5975,5 +5973,8 @@
   "ServiceAccount": "Tài khoản dịch vụ",
   "SshKeyRules": {
     "ChangeWarning": "Thay đổi thuật toán hoặc độ dài khóa sẽ tạo một cặp khóa mới. Các tài khoản theo mẫu này sẽ sử dụng cặp khóa mới ngay lập tức. Hãy đẩy khóa công khai mới đến tài sản để duy trì quyền truy cập."
-  }
+  },
+  "BulkDeleteConfirmMsg": "Bạn có chắc chắn muốn xóa {count} mục đã chọn không?",
+  "BulkRemoveConfirmMsg": "Bạn có chắc chắn muốn gỡ {count} mục đã chọn không?",
+  "ResourceSelectCheckedItems": "{count} mục đã chọn"
 }

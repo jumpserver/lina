@@ -105,7 +105,13 @@
         </el-button>
         <template v-else>
           <span v-if="bulkLoading" class="batch-progress" role="status">
-            {{ $t('TicketBatchProgress', { done: bulkCompleted, total: ticketData.length }) }}
+            {{
+              $t(
+                'TicketBatchProgress',
+                { done: bulkCompleted, total: ticketData.length },
+                ticketData.length
+              )
+            }}
           </span>
           <el-button
             type="danger"
@@ -204,7 +210,8 @@ export default {
           : this.bulkAction === 'approve'
             ? 'TicketBatchApproved'
             : 'TicketBatchRejected',
-        { count, remaining }
+        { count, remaining },
+        remaining || count
       )
     },
     url() {

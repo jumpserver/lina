@@ -96,6 +96,7 @@ function syncNotices() {
                         : displayed.expiry < 60
                           ? 'ScreenLock.ExpiryWarningCountdownSeconds'
                           : 'ScreenLock.ExpiryWarningCountdown',
+                    plural: kind === 'idle' ? displayed.idle : undefined,
                     scope: 'global',
                     tag: 'p',
                     class: 'session-warning-countdown',

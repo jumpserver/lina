@@ -44,7 +44,7 @@
         >
           <div class="asset-selected-items">
             <div class="asset-selected-items__header">
-              {{ $t('AssetSelectSelectedCount', { count: selectedCount }) }}
+              {{ $t('AssetSelectSelectedCount', { count: selectedCount }, selectedCount) }}
             </div>
             <el-scrollbar
               :key="selectedPage"

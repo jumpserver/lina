@@ -261,7 +261,6 @@
   "Assets": "アセット",
   "AssetsAmount": "資産数",
   "AssetsOfNumber": "アセット数",
-  "AssetsSelected": "選択したアセット数",
   "AssetsTotal": "総資産数",
   "AssignedInfo": "承認情報",
   "Assignee": "処理者",
@@ -1690,7 +1689,7 @@
   "ResourceSelectDraftHint": "確認後にフォームが更新されます",
   "ResourceSelectEmpty": "{resource}を選択してください",
   "ResourceSelectPendingAddConfirm": "チェックした {count} 項目を追加して続行しますか？",
-  "ResourceSelectPendingChangesConfirm": "チェックした {addCount} 項目を追加し、{removeCount} 項目を削除して続行しますか？",
+  "ResourceSelectPendingChangesConfirm": "{add}を追加し、{remove}を削除して続行しますか？",
   "ResourceSelectPendingRemoveConfirm": "チェックした {count} 項目を削除して続行しますか？",
   "ResourceSelectRemoveAll": "すべて削除",
   "ResourceSelectRemoveSelected": "一括削除 ({count})",
@@ -1732,7 +1731,6 @@
   "RoleUpdate": "ロールの更新",
   "RoleUsers": "権限ユーザー",
   "RowNumber": "番号",
-  "Rows": "行",
   "Rule": "条件",
   "RuleCount": "条件の数",
   "RuleDetail": "ルール詳細",
@@ -5979,5 +5977,8 @@
   "ServiceAccount": "サービスアカウント",
   "SshKeyRules": {
     "ChangeWarning": "アルゴリズムまたは鍵長を変更すると、新しい鍵ペアが生成され、このテンプレートに追従するアカウントにすぐに適用されます。接続を維持するため、新しい公開鍵を資産に配布してください。"
-  }
+  },
+  "BulkDeleteConfirmMsg": "選択した {count} 件を削除してもよろしいですか？",
+  "BulkRemoveConfirmMsg": "選択した {count} 件を除外してもよろしいですか？",
+  "ResourceSelectCheckedItems": "チェックした {count} 項目"
 }

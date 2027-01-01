@@ -146,10 +146,14 @@ export default {
       const account = this.object.id
       if (!ids.length || !this.canDeleteAssets || this.deletingSelectedAssets) return
       this.$alert(
-        this.$t('DeleteSelectedCloudAssetsConfirm', {
-          account: this.object.name || '-',
-          count: ids.length
-        }),
+        this.$t(
+          'DeleteSelectedCloudAssetsConfirm',
+          {
+            account: this.object.name || '-',
+            count: ids.length
+          },
+          ids.length
+        ),
         this.$t('DeleteSelected'),
         {
           type: 'warning',

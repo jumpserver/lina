@@ -95,7 +95,10 @@ import {
   X_TREE_SEARCH_PLACEMENTS
 } from '@/components/Tree/XTree/config'
 import ResourceSelectSummary from '../ResourceSelectSummary.vue'
-import resourceSelectSummary, { normalizeResourceValue } from '../resourceSelectSummary'
+import resourceSelectSummary, {
+  formatResourceSelectedCount,
+  normalizeResourceValue
+} from '../resourceSelectSummary'
 
 function hasValue(value) {
   return value !== undefined && value !== null && value !== ''
@@ -170,10 +173,15 @@ export default {
       return this.$t('ResourceSelectDialogTitle', { resource: this.displayResourceName })
     },
     draftSelectionText() {
-      return this.$t('ResourceSelectSelectedCount', {
-        count: this.draftValue.length,
-        resource: this.displayResourceName
-      })
+      const locale = this.$i18n?.locale
+      const activeLocale = typeof locale === 'string' ? locale : locale?.value
+      return formatResourceSelectedCount(
+        this.$t.bind(this),
+        this.$tc?.bind(this),
+        activeLocale,
+        this.draftValue.length,
+        this.displayResourceName
+      )
     },
     draftValueKeys() {
       return new Set(this.draftValue.map((item) => String(item)))
