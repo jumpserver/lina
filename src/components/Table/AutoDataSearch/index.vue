@@ -33,11 +33,21 @@
 import { getActionMeta, getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
 import { keywordField, operators } from '@/components/Table/TagSearch/expression'
+import { maxOrTerms } from '@/components/Table/TagSearch/logic'
 import i18n from '@/i18n/i18n'
 import { searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import * as _ from 'lodash-es'
 import { listResourceKey } from '../globalSearch.js'
 import { withNameOptions } from './nameOptions'
+
+// Older Core versions enforce the same limit on these CSV filters without
+// advertising it. Other fields, including zone__exact, have no such limit.
+function filterValueLimit(field) {
+  if (field.max_values != null) return field.max_values
+  if (['extra_addresses__exact', 'protocols__exact'].includes(field.exact_param)) {
+    return maxOrTerms
+  }
+}
 
 // A custom lookup can still be a simple field. Only explain filters that
 // combine several predicates behind one option, using their API names.
@@ -257,6 +267,7 @@ export default {
           helpText: filterHelpText(data, name, field),
           label: this.fieldLabels[name] || field.label,
           multiple: field.multiple !== false && !this.singleChoiceFields.includes(name),
+          maxValues: this.localData ? undefined : filterValueLimit(field),
           operators: field.operators,
           caseSensitive: this.localData ? undefined : field.case_sensitive,
           type: field.type,

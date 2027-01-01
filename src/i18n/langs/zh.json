@@ -5974,8 +5974,9 @@
     "ContainsAllExample": "匹配名称中同时包含{first}和{second}的结果，如{first}{second}组。",
     "EqualsAnyExample": "仅匹配名称为{first}或{second}的结果。",
     "ContinueList": "继续添加下一项，或按回车搜索",
-    "FieldHintWithAppend": "{hint}，或按空格追加条件",
-    "AddConditionOrListTitle": "选择运算符追加条件，或选择多值匹配方式"
+    "FieldHintWithAppend": "按属性筛选，或按空格追加条件，按回车搜索",
+    "AddConditionOrListTitle": "选择运算符追加条件，或选择多值匹配方式",
+    "TooManyValues": "{field}最多支持 {limit} 个值"
   },
   "SearchOperatorExcludeEquals": "排除等于",
   "SearchOperatorExcludeContains": "排除包含",

@@ -5974,8 +5974,9 @@
     "ContainsAllExample": "Busca nombres que contengan tanto {first} como {second}, por ejemplo, {first}-{second}.",
     "EqualsAnyExample": "Solo admite los nombres {first} o {second}.",
     "ContinueList": "Añada otro valor o pulse Intro para buscar",
-    "FieldHintWithAppend": "{hint}, o pulsa la barra espaciadora para añadir una condición",
-    "AddConditionOrListTitle": "Elige un operador para añadir una condición o selecciona cómo comparar varios valores"
+    "FieldHintWithAppend": "Filtra por campo o pulsa Espacio para añadir una condición. Pulsa Intro para buscar",
+    "AddConditionOrListTitle": "Elige un operador para añadir una condición o selecciona cómo comparar varios valores",
+    "TooManyValues": "{field} admite hasta {limit} valores"
   },
   "SearchOperatorExcludeEquals": "No es igual a",
   "SearchOperatorExcludeContains": "No contiene",

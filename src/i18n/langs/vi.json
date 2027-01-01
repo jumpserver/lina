@@ -5976,8 +5976,9 @@
     "ContainsAllExample": "Tìm tên chứa cả {first} và {second}, ví dụ như {first}-{second}.",
     "EqualsAnyExample": "Chỉ tìm tên trùng với {first} hoặc {second}.",
     "ContinueList": "Thêm giá trị khác hoặc nhấn Enter để tìm kiếm",
-    "FieldHintWithAppend": "{hint}, hoặc nhấn phím cách để thêm điều kiện",
-    "AddConditionOrListTitle": "Chọn toán tử để thêm điều kiện hoặc chọn cách so khớp nhiều giá trị"
+    "FieldHintWithAppend": "Lọc theo thuộc tính hoặc nhấn phím cách để thêm điều kiện. Nhấn Enter để tìm kiếm",
+    "AddConditionOrListTitle": "Chọn toán tử để thêm điều kiện hoặc chọn cách so khớp nhiều giá trị",
+    "TooManyValues": "{field} chấp nhận tối đa {limit} giá trị"
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",

@@ -256,7 +256,7 @@ import LiteralSearchShortcut from './LiteralSearchShortcut.vue'
 import SearchMenuHeading from './SearchMenuHeading.vue'
 import SearchHelpPanel from './SearchHelpPanel.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
-import { listOperators, matchesOption, modeFor, multiValueModes } from './fields'
+import { listOperators, matchesOption, modeFor, multiValueModes, valueLimit } from './fields'
 import { expressionLogic, groupDraft, joinAtCaret } from './logic'
 import { confirmedSyntax, replaceSyntax, trackInput } from './searchAction'
 import {
@@ -646,67 +646,77 @@ function availableListModes(field, modes) {
   )
 }
 
-function fieldItems(word, afterOr = false, currentList) {
+function fieldFilter(text, currentList) {
   // Chinese IMEs can emit a pair of dashes or ellipses in one keystroke.
-  const list = currentList || listShortcut(word)
-  const shortcutLength = currentList ? 0 : (list?.length ?? (/^(?:——|……)/u.test(word) ? 2 : 1))
-  const first = matchSymbol(word.slice(0, shortcutLength))
+  const list = currentList || listShortcut(text)
+  const symbolLength = /^(?:——|……)/u.test(text) ? 2 : 1
+  const shortcutLength = currentList ? 0 : (list?.length ?? symbolLength)
+  const first = matchSymbol(text.slice(0, shortcutLength))
   const negative = first === '-'
   const requestedSymbol = list ?? (modeOrder.includes(first) ? first : undefined)
-  let available = props.schema.fields
-  if (afterOr) {
-    const { field } = context.value
-    available = field.allowOr ? available.filter((item) => item.allowOr) : [field]
-  }
-  if (negative || requestedSymbol) word = word.slice(shortcutLength).trimStart()
+  const word = negative || requestedSymbol ? text.slice(shortcutLength).trimStart() : text
+  return { word, list, shortcutLength, negative, requestedSymbol }
+}
 
-  const items = []
+function selectableFields(afterOr) {
+  const { fields } = props.schema
+  if (!afterOr) return fields
+  const { field } = context.value
+  return field.allowOr ? fields.filter((item) => item.allowOr) : [field]
+}
+
+function fieldShortcuts(candidates) {
   const modes = new Map()
   const listModes = new Map()
-  let exclude = false
-  for (const field of available) {
-    const label = displayLabel(field)
-    const reverse = props.schema.pairs.get(field.value)
-    if (!matchesOption(word, label, field.value, negative ? reverse : undefined)) continue
-    const canNegate =
-      excludable(field) &&
-      (!afterOr || (context.value.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
-    if (negative && !canNegate) continue
-    if (!negative) {
-      const supported = availableModes(field)
-      if (!supported.length) continue
-      if (requestedSymbol) {
-        const matches = list ? availableListModes(field, supported) : supported
-        if (!matches.some((mode) => mode.symbol === requestedSymbol)) continue
-      } else {
-        // Offer only shortcuts that would keep at least one of the matching fields.
-        for (const mode of supported) modes.set(mode.symbol, mode)
-        for (const mode of availableListModes(field, supported)) listModes.set(mode.symbol, mode)
-        if (canNegate) exclude = true
-      }
-    }
-    items.push({
-      kind: 'field',
-      label,
-      value: negative ? reverse : field.value,
-      icon: fieldIcon(field),
-      description: field.helpText,
-      symbol: negative ? undefined : (requestedSymbol ?? field.defaultSymbol),
-      list,
-      explicitMode: !!requestedSymbol,
-      shortcutLength,
-      excluded: negative,
-      afterOr
-    })
+  for (const { field, supported } of candidates) {
+    for (const mode of supported) modes.set(mode.symbol, mode)
+    for (const mode of availableListModes(field, supported)) listModes.set(mode.symbol, mode)
   }
-  if (!modes.size && !exclude) return items
   const filters = modeOptions([...modes.values()])
-  if (exclude) filters.push({ ...excludeMatch.value, value: '-' })
-  const at = context.value.pos - word.length
-  return items.concat(
-    filters.map((item) => ({ ...item, kind: 'field-mode', at })),
-    modeOptions([...listModes.values()]).map((item) => ({ ...item, kind: 'field-multi-mode', at }))
-  )
+  if (candidates.some((item) => item.canNegate)) filters.push({ ...excludeMatch.value, value: '-' })
+  return [
+    ...filters.map((item) => ({ ...item, kind: 'field-mode' })),
+    ...modeOptions([...listModes.values()]).map((item) => ({ ...item, kind: 'field-multi-mode' }))
+  ]
+}
+
+function fieldCandidate(field, { word, negative, requestedSymbol, list }, afterOr) {
+  const label = displayLabel(field)
+  const reverse = props.schema.pairs.get(field.value)
+  if (!matchesOption(word, label, field.value, negative ? reverse : undefined)) return
+  const canNegate =
+    excludable(field) &&
+    (!afterOr || (context.value.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
+  const supported = availableModes(field)
+  if (negative ? !canNegate : !supported.length) return
+  if (requestedSymbol) {
+    const matches = list ? availableListModes(field, supported) : supported
+    if (!matches.some((mode) => mode.symbol === requestedSymbol)) return
+  }
+  return { field, label, reverse, supported, canNegate }
+}
+
+function fieldItems(text, { afterOr = false, currentList } = {}) {
+  const filter = fieldFilter(text, currentList)
+  const { list, shortcutLength, negative, requestedSymbol } = filter
+  const candidates = selectableFields(afterOr)
+    .map((field) => fieldCandidate(field, filter, afterOr))
+    .filter(Boolean)
+  const items = candidates.map(({ field, label, reverse }) => ({
+    kind: 'field',
+    label,
+    value: negative ? reverse : field.value,
+    icon: fieldIcon(field),
+    description: field.helpText,
+    symbol: negative ? undefined : (requestedSymbol ?? field.defaultSymbol),
+    list,
+    explicitMode: !!requestedSymbol,
+    shortcutLength,
+    excluded: negative,
+    afterOr
+  }))
+  // Shortcuts start a field search. Once filtering, only list matching fields.
+  return text || currentList ? items : items.concat(fieldShortcuts(candidates))
 }
 
 const joinIcons = { AND: 'search-and', OR: 'search-or' }
@@ -900,11 +910,8 @@ const suggestions = computed(() => {
   if (pos < valueStart) {
     if (!list) return fieldItems(draft.value.slice(start, pos))
     // Changing the field of a list must keep its comparison and all values.
-    const { symbol } = context.value
-    const name = draft.value
-      .slice(start, valueStart - symbol.length - 1)
-      .replace(/[:：=＝\s]+$/u, '')
-    return fieldItems(name.slice(0, pos - start), false, symbol)
+    const { symbol, fieldEnd } = context.value
+    return fieldItems(draft.value.slice(start, Math.min(pos, fieldEnd)), { currentList: symbol })
   }
   if (invalidJoin.value || awaitingJoinSpace.value) return []
   const startingField = keyword && (terms.length === 1 || (term === terms[0] && !raw))
@@ -943,7 +950,7 @@ const suggestions = computed(() => {
     acceptedPrefix.value?.end !== term.start &&
     (field.allowOr || (!keyword && canOr(field, mode)))
   ) {
-    const candidates = fieldItems(raw, true)
+    const candidates = fieldItems(raw, { afterOr: true })
     if (!raw || (candidates.length && !choiceFor(field, raw))) {
       if ((!isChoice(field) && !field.catalogue) || !canOr(field, mode)) return candidates
       alternatives = candidates
@@ -1196,16 +1203,16 @@ function describeField(field) {
 
 const fieldReference = computed(() => props.schema.fields.map(describeField))
 
+function searchGuideLabel(hasFields, fuzzy) {
+  if (!hasFields) return i18n.t('ListSearchTips.Fuzzy')
+  return fuzzy ? i18n.t('ListSearchTips.FilterOrSearch') : i18n.t('ListSearchTips.FilterByField')
+}
+
 const searchGuide = computed(() => {
   const fuzzy = supportsLiteral.value
   const hasFields = props.schema.fields.length > 0
   if (!hasFields && !fuzzy) return
-  const label =
-    hasFields && fuzzy
-      ? i18n.t('ListSearchTips.FilterOrSearch')
-      : hasFields
-        ? i18n.t('ListSearchTips.FilterByField')
-        : i18n.t('ListSearchTips.Fuzzy')
+  const label = searchGuideLabel(hasFields, fuzzy)
   const single = []
   if (fuzzy) {
     const fields = searchFieldList(keywordFields.value)
@@ -1481,9 +1488,10 @@ function sectionTip({ kind, rows }) {
   if (kind === 'command') return { label: i18n.t('ListSearchTips.SelectCommand') }
   if (kind === 'mode') return matchMenuTip(rows)
   if (kind === 'join') return joinMenuTip(rows)
-  if (rows[0].list) {
-    const symbol = rows[0].list
-    return { label: symbol + ' · ' + modeLabels.value[listOperators[symbol]] }
+  if (rows[0].explicitMode) {
+    const { symbol, value } = rows[0]
+    const operator = modeFor(props.schema.byKey.get(value), symbol)
+    return { label: symbol + ' · ' + modeLabels.value[operator] }
   }
   if (rows[0].excluded) {
     return {
@@ -1493,11 +1501,12 @@ function sectionTip({ kind, rows }) {
   }
   const { field, raw, pos, closeAt } = context.value
   if (!raw || field.value !== 'search' || draftIssue.value) return searchGuide.value
-  const hint = i18n.t('ListSearchTips.FilterOrPressEnter')
   const canAppend = (pos === draft.value.length || pos === closeAt) && availableJoins.value.length
   return {
     ...searchGuide.value,
-    label: canAppend ? i18n.t('ListSearchTips.FieldHintWithAppend', { hint }) : hint
+    label: canAppend
+      ? i18n.t('ListSearchTips.FieldHintWithAppend')
+      : i18n.t('ListSearchTips.FilterOrPressEnter')
   }
 }
 
@@ -1644,11 +1653,11 @@ function onCompositionEnd() {
   onInput()
 }
 function undoEmptyMatch(value, pos) {
-  const { start, valueStart, term, listEnd, field, symbol } = context.value
+  const { start, valueStart, term, listEnd, field, fieldEnd } = context.value
   if (pos !== valueStart || term.text) return false
   const shortcut = acceptedPrefix.value?.match.shortcut
   if (listEnd === pos) {
-    const label = value.slice(start, valueStart - symbol.length - 1).replace(/[:：=＝\s]+$/u, '')
+    const label = value.slice(start, fieldEnd)
     replace(start, pos + 1, shortcut || fieldPrefix(field.value, undefined, label))
     return true
   }
@@ -1661,39 +1670,26 @@ function undoEmptyMatch(value, pos) {
   replace(start, valueStart, value.slice(start + 1, valueStart))
   return true
 }
+// Typing a separator already inserted by a list choice should not duplicate it.
+function skipListDelimiter(event) {
+  const { selectionStart: pos, selectionEnd } = event.target
+  if (event.inputType !== 'insertText' || !event.cancelable || pos !== selectionEnd) return false
+  if (pendingComma.value != null && pos === pendingComma.value + 1 && /^[,，]$/u.test(event.data)) {
+    return true
+  }
+  if (pos !== context.value.listEnd) return false
+  if (/[)）]/u.test(event.data)) {
+    input.value.setSelectionRange(pos + 1, pos + 1)
+    updateCaret(true)
+    return true
+  }
+  return pos === context.value.valueStart && /[(（]/u.test(event.data)
+}
 function onBeforeInput(event) {
   const { value, selectionStart, selectionEnd } = event.target
   inputSelection = { start: selectionStart, end: selectionEnd }
   if (event.isComposing || composing.value) return
-  if (
-    pendingComma.value != null &&
-    selectionStart === selectionEnd &&
-    selectionStart === pendingComma.value + 1 &&
-    event.inputType === 'insertText' &&
-    /^[,，]$/u.test(event.data)
-  ) {
-    event.preventDefault()
-    return
-  }
-  if (
-    event.inputType === 'insertText' &&
-    event.cancelable &&
-    selectionStart === selectionEnd &&
-    selectionStart === context.value.listEnd &&
-    /[()（）]/u.test(event.data)
-  ) {
-    // Typing both parentheses by habit must not duplicate the inserted pair.
-    if (/[)）]/u.test(event.data)) {
-      event.preventDefault()
-      input.value.setSelectionRange(selectionStart + 1, selectionStart + 1)
-      updateCaret(true)
-      return
-    }
-    if (selectionStart === context.value.valueStart) {
-      event.preventDefault()
-      return
-    }
-  }
+  if (skipListDelimiter(event)) return event.preventDefault()
   if (
     event.inputType === 'deleteContentBackward' &&
     event.cancelable &&
@@ -1857,16 +1853,16 @@ function choose(item) {
   }
   const { start, valueStart, term, pos } = context.value
   if (isFieldMode(item.kind)) {
-    // Prefix only the current field filter. Keep the rest of the expression intact.
     const prefix = item.kind === 'field-multi-mode' ? item.value + ' ' : item.value
-    return replace(item.at, Math.max(pos, valueStart), prefix + draft.value.slice(item.at, pos))
+    return replace(pos, Math.max(pos, valueStart), prefix)
   }
   if (item.kind === 'field') {
     const prefix = fieldPrefix(item.value, item.symbol, item.label, item.excluded)
     // Complete only the typed prefix. Preserve both the value to the right
     // of the caret and the rest of the surrounding expression.
     const from = item.afterOr ? term.start : start
-    const to = item.afterOr ? pos : start === valueStart ? Math.max(start, pos) : valueStart
+    const fieldEnd = start === valueStart ? Math.max(start, pos) : valueStart
+    const to = item.afterOr ? pos : fieldEnd
     const needsGap = item.afterOr
       ? context.value.openAt !== term.start - 1
       : start === valueStart && start > 0 && context.value.openAt == null
@@ -2104,6 +2100,13 @@ async function submit(text = draft.value) {
       return
     }
     const label = field && field.value !== 'search' && displayLabel(field)
+    if (result.error === 'SearchTooManyValues') {
+      error.value = i18n.t('ListSearchTips.TooManyValues', {
+        field: label,
+        limit: valueLimit(field)
+      })
+      return
+    }
     if (result.error === 'SearchInvalidChoice') {
       error.value = i18n.t('SearchInvalidFieldChoice', { field: label })
       return

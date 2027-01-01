@@ -6067,8 +6067,9 @@
     "ContainsAllExample": "Trouve les noms contenant à la fois {first} et {second}, comme {first}-{second}.",
     "EqualsAnyExample": "Accepte uniquement les noms {first} ou {second}.",
     "ContinueList": "Ajoutez une valeur ou appuyez sur Entrée pour rechercher",
-    "FieldHintWithAppend": "{hint}, ou appuyez sur Espace pour ajouter un critère",
-    "AddConditionOrListTitle": "Choisissez un opérateur pour ajouter un critère ou un mode de comparaison pour plusieurs valeurs"
+    "FieldHintWithAppend": "Filtrez par champ ou appuyez sur Espace pour ajouter un critère. Appuyez sur Entrée pour rechercher",
+    "AddConditionOrListTitle": "Choisissez un opérateur pour ajouter un critère ou un mode de comparaison pour plusieurs valeurs",
+    "TooManyValues": "{field} accepte au maximum {limit} valeurs"
   },
   "SearchOperatorExcludeEquals": "N’est pas égal à",
   "SearchOperatorExcludeContains": "Ne contient pas",

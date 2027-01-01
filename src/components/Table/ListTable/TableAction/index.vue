@@ -46,28 +46,6 @@
             :class="hasSearch ? 'right-side-item action-search search-primary' : 'search-filter'"
             :style="hasSearch ? searchSize.style : undefined"
           >
-            <span
-              v-if="hasSearch && searchSize.max > searchSize.min"
-              class="search-resize"
-              :class="{
-                'at-left': searchSize.left,
-                'can-grow': searchSize.width < searchSize.max
-              }"
-              role="separator"
-              tabindex="0"
-              aria-orientation="vertical"
-              :aria-label="$t('ListSearchTips.ResizeField')"
-              :aria-valuemin="searchSize.min"
-              :aria-valuemax="searchSize.max"
-              :aria-valuenow="searchSize.width"
-              @pointerdown="searchSize.start"
-              @pointermove="searchSize.move"
-              @pointerup="searchSize.stop"
-              @pointercancel="searchSize.stop"
-              @lostpointercapture="searchSize.stop"
-              @dblclick.prevent="searchSize.toggleWidth"
-              @keydown="searchSize.nudge"
-            />
             <AutoDataSearch
               v-bind="iSearchTableConfig"
               v-if="hasSearch"
@@ -82,6 +60,27 @@
               @conditions-change="handleTagConditionsChange"
               @ready="handleSearchReady"
               @tag-search="handleTagSearch"
+            />
+            <button
+              v-if="hasSearch && searchSize.max > searchSize.min"
+              type="button"
+              class="search-resize"
+              :class="{
+                'at-left': searchSize.left,
+                'can-grow': searchSize.width < searchSize.max
+              }"
+              :aria-label="$t('ListSearchTips.ResizeField')"
+              :aria-description="`${searchSize.width} / ${searchSize.max} px`"
+              :aria-pressed="searchSize.width === searchSize.max"
+              aria-keyshortcuts="ArrowLeft ArrowRight Home End"
+              @pointerdown="searchSize.start"
+              @pointermove="searchSize.move"
+              @pointerup="searchSize.stop"
+              @pointercancel="searchSize.stop"
+              @lostpointercapture="searchSize.stop"
+              @dblclick.prevent="searchSize.toggleWidth"
+              @click="!$event.detail && searchSize.toggleWidth()"
+              @keydown="searchSize.nudge"
             />
             <el-popover
               v-if="hasFilterMenu"
@@ -1439,6 +1438,10 @@ export default {
         display: grid;
         place-items: center;
         width: 8px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        appearance: none;
         cursor: col-resize;
         touch-action: none;
         user-select: none;

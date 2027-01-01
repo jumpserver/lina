@@ -107,6 +107,11 @@ export function canOr(field, mode) {
   return field.multiple !== false && operators(field).includes(multi[mode])
 }
 
+export function valueLimit(field) {
+  if (field?.multiple === false) return 1
+  return field?.maxValues ?? Infinity
+}
+
 export function fieldSymbol(key, operator) {
   if (key === 'id' || operator === 'in') return '='
   return symbols[operator] || ':'

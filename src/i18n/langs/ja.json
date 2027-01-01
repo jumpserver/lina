@@ -5980,8 +5980,9 @@
     "ContainsAllExample": "名称に{first}と{second}の両方を含む項目が該当します。例：{first}{second}チーム。",
     "EqualsAnyExample": "名称が{first}または{second}の項目だけが該当します。",
     "ContinueList": "次の値を追加するか、Enter で検索",
-    "FieldHintWithAppend": "{hint}、またはスペースキーで条件を追加",
-    "AddConditionOrListTitle": "条件を追加する演算子、または複数の値の一致方法を選択"
+    "FieldHintWithAppend": "属性で絞り込むか、スペースキーで条件を追加し、Enter キーで検索",
+    "AddConditionOrListTitle": "条件を追加する演算子、または複数の値の一致方法を選択",
+    "TooManyValues": "{field}に指定できる値は最大 {limit} 個です"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

@@ -5973,8 +5973,9 @@
     "ContainsAllExample": "Находит имена, содержащие и «{first}», и «{second}», например «{first}-{second}».",
     "EqualsAnyExample": "Находит только имена «{first}» и «{second}».",
     "ContinueList": "Добавьте ещё одно значение или нажмите Enter для поиска",
-    "FieldHintWithAppend": "{hint}. Или нажмите пробел, чтобы добавить условие",
-    "AddConditionOrListTitle": "Выберите оператор для добавления условия или способ сопоставления нескольких значений"
+    "FieldHintWithAppend": "Выберите поле или нажмите пробел, чтобы добавить условие. Нажмите Enter для поиска",
+    "AddConditionOrListTitle": "Выберите оператор для добавления условия или способ сопоставления нескольких значений",
+    "TooManyValues": "Для поля «{field}» можно указать не более {limit} значений"
   },
   "SearchOperatorExcludeEquals": "Не равно",
   "SearchOperatorExcludeContains": "Не содержит",

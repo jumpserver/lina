@@ -5974,8 +5974,9 @@
     "ContainsAllExample": "Matches names containing both {first} and {second}, such as {first}-{second}.",
     "EqualsAnyExample": "Matches only the names {first} and {second}.",
     "ContinueList": "Add another value or press Enter to search",
-    "FieldHintWithAppend": "{hint}, or press Space to add a condition",
-    "AddConditionOrListTitle": "Choose an operator to add a condition or select a multi-value match"
+    "FieldHintWithAppend": "Filter by field or press Space to add a condition, then press Enter to search",
+    "AddConditionOrListTitle": "Choose an operator to add a condition or select a multi-value match",
+    "TooManyValues": "{field} accepts up to {limit} values"
   },
   "SearchOperatorExcludeEquals": "Does not equal",
   "SearchOperatorExcludeContains": "Does not contain",

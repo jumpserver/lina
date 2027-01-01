@@ -5976,8 +5976,9 @@
     "ContainsAllExample": "이름에 {first} 및 {second}가 모두 포함된 항목을 찾습니다. 예: {first}{second}팀.",
     "EqualsAnyExample": "이름이 {first} 또는 {second}인 항목만 찾습니다.",
     "ContinueList": "값을 더 추가하거나 Enter 키로 검색하세요",
-    "FieldHintWithAppend": "{hint}. 또는 스페이스바를 눌러 조건을 추가하세요",
-    "AddConditionOrListTitle": "조건을 추가할 연산자 또는 여러 값의 일치 방식을 선택하세요"
+    "FieldHintWithAppend": "속성으로 필터링하거나 스페이스바로 조건을 추가한 뒤 Enter 키를 눌러 검색하세요",
+    "AddConditionOrListTitle": "조건을 추가할 연산자 또는 여러 값의 일치 방식을 선택하세요",
+    "TooManyValues": "{field}에 값을 최대 {limit}개까지 입력할 수 있습니다"
   },
   "SearchOperatorExcludeEquals": "같지 않음",
   "SearchOperatorExcludeContains": "포함하지 않음",

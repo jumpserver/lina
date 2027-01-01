@@ -12,17 +12,22 @@ function availableWidth(toolbar, search, input, left) {
   if (!left && search.classList.contains('left')) {
     // The flexible spacer follows the date picker. Both controls can move
     // into that space without displacing the tools at the end of the row.
-    const spacer = parseFloat(getComputedStyle(search, '::before').width)
+    const spacer = Number.parseFloat(getComputedStyle(search, '::before').width)
     if (Number.isFinite(spacer)) return Math.floor(field.width + spacer)
     // On stacked toolbars the input's auto margin takes the spacer's place.
-    const margin = parseFloat(getComputedStyle(input).marginRight) || 0
+    const margin = Number.parseFloat(getComputedStyle(input).marginRight) || 0
     if (toolbar.classList.contains('has-search-row')) {
-      const gap = parseFloat(getComputedStyle(search).columnGap) || 0
+      const gap = Number.parseFloat(getComputedStyle(search).columnGap) || 0
       return Math.floor(field.width + margin - Math.max(0, resizeGap - gap))
     }
     edge = Math.min(edge, search.getBoundingClientRect().right - margin)
   }
-  for (const sibling of [...toolbar.children, ...search.children]) {
+  const siblings = [...toolbar.children, ...search.children]
+  return widthToNearestControl(siblings, search, input, field, left, edge)
+}
+
+function widthToNearestControl(siblings, search, input, field, left, edge) {
+  for (const sibling of siblings) {
     if (sibling === input || sibling === search) continue
     const box = sibling.getBoundingClientRect()
     if (!box.width || box.bottom <= field.top || box.top >= field.bottom) continue
@@ -42,7 +47,7 @@ export function useSearchSize() {
     stacked: false,
     width: 0,
     get style() {
-      if (size.width <= size.min) return
+      if (size.width <= size.min) return null
       // Keep the intrinsic width for toolbar wrapping. Only the flex item
       // grows, so shrinking the viewport gives the space back to the tools.
       const width = size.width + 'px'
@@ -55,7 +60,7 @@ export function useSearchSize() {
       }
     },
     measure(toolbar, search, input, style) {
-      size.min = parseFloat(style.getPropertyValue('--table-search-width'))
+      size.min = Number.parseFloat(style.getPropertyValue('--table-search-width'))
       size.stacked = toolbar.classList.contains('has-search-row')
       size.left =
         search.classList.contains('right') &&

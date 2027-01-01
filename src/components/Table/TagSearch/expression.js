@@ -10,7 +10,8 @@ import {
   multi,
   multiValueModes,
   operators,
-  validSearchValue
+  validSearchValue,
+  valueLimit
 } from './fields.js'
 import { unquoteValue } from './keywords.js'
 
@@ -52,9 +53,20 @@ export function matchSymbol(char) {
   return fullWidthSymbols.get(char) ?? char
 }
 
-// A function call belongs to a known field. Accept the editor's existing
-// separators on paste as well as the unambiguous "name in(...)" spelling.
-const listSuffix = /(?:\s+|[:：=＝]\s*)(any|all|in)[(（]/iy
+// Require whitespace so name=ANY(prod) and name:IN(test) keep their literal values.
+const listSuffix = /\s+(any|all|in)[(（]/iy
+
+function listAt(text, end, field, modifier) {
+  listSuffix.lastIndex = end
+  const list = listSuffix.exec(text)
+  if (!list) return
+  const symbol = list[1].toUpperCase()
+  return {
+    symbol,
+    valueStart: listSuffix.lastIndex,
+    invalid: !!modifier || !multiValueModes(field).some((item) => item.symbol === symbol)
+  }
+}
 
 // The editor, highlighter and submit path share offsets in the original text.
 function fieldAt(text, start, schema) {
@@ -67,19 +79,8 @@ function fieldAt(text, start, schema) {
     if (!separator || !/[:=^\s]/u.test(separator)) continue
     const field = schema.names.get(text.slice(keyStart, end).toLowerCase())
     if (!field) continue
-    listSuffix.lastIndex = end
-    const list = listSuffix.exec(text)
-    if (list) {
-      const symbol = list[1].toUpperCase()
-      return {
-        field,
-        symbol,
-        keyStart,
-        end,
-        valueStart: listSuffix.lastIndex,
-        invalid: !!modifier || !multiValueModes(field).some((item) => item.symbol === symbol)
-      }
-    }
+    const list = listAt(text, end, field, modifier)
+    if (list) return { field, keyStart, end, ...list }
     if (!':=^'.includes(separator)) continue
     const negative =
       modifier === '-' &&
@@ -237,9 +238,11 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
   }
   // List parentheses are local to the comparison. They never consume a
   // logical group, and AND/OR within an item are ordinary value text.
-  function readList(pos) {
+  function readList(key) {
     current.list = true
-    for (; pos < text.length; pos++) {
+    current.fieldEnd = key.end
+    let pos = key.valueStart
+    while (pos < text.length) {
       const char = text[pos]
       if (char === ')' || char === '）') {
         finish(pos)
@@ -253,6 +256,7 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
         pos = quoteEnd(text, pos)
         if (pos < 0) break
       }
+      pos++
     }
     error ||= 'SearchInvalidExpression'
     return text.length
@@ -305,11 +309,13 @@ export function tokenize(text, schema, { keywordOnly = false } = {}) {
         const openAt = separate(pos)
         if (key.invalid) error ||= 'SearchInvalidExpression'
         if (key.keyStart > pos) highlights.push({ start: pos, end: key.keyStart, type: 'operator' })
-        highlights.push({ start: key.keyStart, end: key.end, type: 'key' })
-        highlights.push({ start: key.end, end: key.valueStart, type: 'operator' })
+        highlights.push(
+          { start: key.keyStart, end: key.end, type: 'key' },
+          { start: key.end, end: key.valueStart, type: 'operator' }
+        )
         begin(pos, key.field, key.symbol, key.valueStart)
         if (openAt != null) current.openAt = openAt
-        pos = Object.hasOwn(listOperators, key.symbol) ? readList(key.valueStart) : key.valueStart
+        pos = Object.hasOwn(listOperators, key.symbol) ? readList(key) : key.valueStart
         continue
       }
       if (opening) {
@@ -446,7 +452,7 @@ export function validSearchConditions(conditions, fields) {
         return false
       }
       const values = typeof tag.value === 'string' ? tag.value.split(/[,，]/) : [tag.value]
-      if (field?.multiple === false && values.length > 1) return false
+      if (values.length > valueLimit(field)) return false
       return values.every(
         (value) =>
           validSearchValue(display || field, value) &&
@@ -516,6 +522,7 @@ export function parseExpression(text, schema) {
     if (!list && values.length > 1 && !canOr(field, mode)) {
       return { error: 'SearchUnsupportedOr', field }
     }
+    if (values.length > valueLimit(field)) return { error: 'SearchTooManyValues', field }
     const supported = operators(field)
     const operator =
       !list && (values.length > 1 || !supported.includes(mode))
@@ -563,6 +570,9 @@ export function parseExpression(text, schema) {
     tokens.clauses.every(({ field, mode }) => field === first.field && mode === first.mode)
   ) {
     const values = [...new Set(conditions.flatMap((tag) => tag.value.split(',')))]
+    if (values.length > valueLimit(first.field)) {
+      return { error: 'SearchTooManyValues', field: first.field }
+    }
     const combined = { ...conditions[0], value: values.join(','), operator: multi[first.mode] }
     if (tokens.clauses.slice(1).some((clause) => !clause.inherited)) combined.repeatField = true
     delete combined.logic

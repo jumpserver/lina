@@ -5978,8 +5978,9 @@
     "ContainsAllExample": "比對名稱中同時包含{first}和{second}的結果，例如{first}{second}組。",
     "EqualsAnyExample": "僅比對名稱為{first}或{second}的結果。",
     "ContinueList": "繼續新增下一項，或按 Enter 搜尋",
-    "FieldHintWithAppend": "{hint}，或按空白鍵新增條件",
-    "AddConditionOrListTitle": "選擇運算子新增條件，或選擇多值比對方式"
+    "FieldHintWithAppend": "依屬性篩選，或按空白鍵新增條件，按 Enter 搜尋",
+    "AddConditionOrListTitle": "選擇運算子新增條件，或選擇多值比對方式",
+    "TooManyValues": "{field}最多支援 {limit} 個值"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",

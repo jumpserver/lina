@@ -8753,15 +8753,15 @@ sources:
     zh: 8f58591b268ea
     zh_hant: 8f58591b268ea
   ListSearchTips.FieldHintWithAppend:
-    es: 9d581b5d8a1c6
-    fr: 9d581b5d8a1c6
-    ja: 9d581b5d8a1c6
-    ko: 9d581b5d8a1c6
-    pt_br: 9d581b5d8a1c6
-    ru: 9d581b5d8a1c6
-    vi: 9d581b5d8a1c6
-    zh: 9d581b5d8a1c6
-    zh_hant: 9d581b5d8a1c6
+    es: 1ed600f97dec4d
+    fr: 1ed600f97dec4d
+    ja: 1ed600f97dec4d
+    ko: 1ed600f97dec4d
+    pt_br: 1ed600f97dec4d
+    ru: 1ed600f97dec4d
+    vi: 1ed600f97dec4d
+    zh: 1ed600f97dec4d
+    zh_hant: 1ed600f97dec4d
   ListSearchTips.FieldReference:
     es: 1a49fa399eeda6
     fr: 1a49fa399eeda6
@@ -9288,6 +9288,16 @@ sources:
     vi: 1c5cc2a3d03818
     zh: 1c5cc2a3d03818
     zh_hant: 1c5cc2a3d03818
+  ListSearchTips.TooManyValues:
+    es: 158f81addadfbb
+    fr: 158f81addadfbb
+    ja: 158f81addadfbb
+    ko: 158f81addadfbb
+    pt_br: 158f81addadfbb
+    ru: 158f81addadfbb
+    vi: 158f81addadfbb
+    zh: 158f81addadfbb
+    zh_hant: 158f81addadfbb
   ListSearchTips.UnpinHelp:
     es: 16027fbe0050fd
     fr: 16027fbe0050fd
