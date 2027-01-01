@@ -91,6 +91,7 @@
                 <dt>
                   <svg-icon :icon-class="field.icon" aria-hidden="true" />
                   <span>{{ field.label }}</span>
+                  <code class="reference-key" dir="ltr">{{ field.value }}</code>
                 </dt>
                 <dd>
                   <div class="reference-comparisons">
@@ -604,6 +605,9 @@ if (props.pinned) {
     &.advanced {
       background-color: rgb(79 162 150 / 17%);
     }
+    &.variables {
+      background-color: rgb(92 158 187 / 17%);
+    }
     &.fields {
       background-color: rgb(115 143 178 / 18%);
     }
@@ -742,15 +746,30 @@ if (props.pinned) {
       }
     }
     dt {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr);
+      align-content: start;
+      column-gap: 6px;
       color: var(--guide-label);
       font-weight: 400;
       .svg-icon {
-        flex: none;
         font-size: 14px;
         margin-top: 2px;
+      }
+      .reference-key {
+        grid-column: 2;
+        justify-self: start;
+        background: none;
+        padding: 0;
+        color: #9db9d6;
+        font:
+          11px/16px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        user-select: all;
+        -webkit-user-select: all;
       }
     }
     dd {

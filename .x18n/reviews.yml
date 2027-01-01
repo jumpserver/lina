@@ -8460,8 +8460,8 @@ sources:
     pt_br: 1f3516406d53f0
     ru: 1f3516406d53f0
     vi: 1f3516406d53f0
-    zh: 1a76085caf30b7
-    zh_hant: 1a76085caf30b7
+    zh: 1f3516406d53f0
+    zh_hant: 1f3516406d53f0
   ListSearchTips.AddConditionTitle:
     es: 160111004441f2
     fr: 160111004441f2
@@ -8482,6 +8482,16 @@ sources:
     vi: 7f007c04c82f5
     zh: 7f007c04c82f5
     zh_hant: 7f007c04c82f5
+  ListSearchTips.BacktickCaret:
+    es: 1b4d9b3d877789
+    fr: 1b4d9b3d877789
+    ja: 1b4d9b3d877789
+    ko: 1b4d9b3d877789
+    pt_br: 1b4d9b3d877789
+    ru: 1b4d9b3d877789
+    vi: 1b4d9b3d877789
+    zh: 1b4d9b3d877789
+    zh_hant: 1b4d9b3d877789
   ListSearchTips.BetweenGroups:
     es: 16e2fd322ddb9e
     fr: 16e2fd322ddb9e
@@ -8519,15 +8529,15 @@ sources:
     ru: 12b6aa176c9e16
     vi: 12b6aa176c9e16
   ListSearchTips.ChooseField:
-    es: ecf81abe82617
-    fr: ecf81abe82617
-    ja: ecf81abe82617
-    ko: ecf81abe82617
-    pt_br: ecf81abe82617
-    ru: ecf81abe82617
-    vi: ecf81abe82617
-    zh: ecf81abe82617
-    zh_hant: ecf81abe82617
+    es: 5eda0d4c589da
+    fr: 5eda0d4c589da
+    ja: 5eda0d4c589da
+    ko: 5eda0d4c589da
+    pt_br: 5eda0d4c589da
+    ru: 5eda0d4c589da
+    vi: 5eda0d4c589da
+    zh: 5eda0d4c589da
+    zh_hant: 5eda0d4c589da
   ListSearchTips.ChooseSuggestion:
     es: 174d5d25205675
     fr: 174d5d25205675
@@ -8638,6 +8648,26 @@ sources:
     vi: 2cbe9afcd8fa2
     zh: 2cbe9afcd8fa2
     zh_hant: 2cbe9afcd8fa2
+  ListSearchTips.CopyRule:
+    es: 1b38a103d1949
+    fr: 1b38a103d1949
+    ja: 1b38a103d1949
+    ko: 1b38a103d1949
+    pt_br: 1b38a103d1949
+    ru: 1b38a103d1949
+    vi: 1b38a103d1949
+    zh: 1b38a103d1949
+    zh_hant: 1b38a103d1949
+  ListSearchTips.DirectText:
+    es: 5a4f436abf361
+    fr: 5a4f436abf361
+    ja: 5a4f436abf361
+    ko: 5a4f436abf361
+    pt_br: 5a4f436abf361
+    ru: 5a4f436abf361
+    vi: 5a4f436abf361
+    zh: 5a4f436abf361
+    zh_hant: 5a4f436abf361
   ListSearchTips.EnterContains:
     es: 98e4951b65d60
     fr: 98e4951b65d60
@@ -8766,6 +8796,16 @@ sources:
     vi: 8f58591b268ea
     zh: 8f58591b268ea
     zh_hant: 8f58591b268ea
+  ListSearchTips.Expression:
+    es: 143a0c061054e7
+    fr: 143a0c061054e7
+    ja: 143a0c061054e7
+    ko: 143a0c061054e7
+    pt_br: 143a0c061054e7
+    ru: 143a0c061054e7
+    vi: 143a0c061054e7
+    zh: 143a0c061054e7
+    zh_hant: 143a0c061054e7
   ListSearchTips.FieldHintWithAppend:
     es: a6109431c557b
     fr: a6109431c557b
@@ -8807,15 +8847,15 @@ sources:
     zh: 19cbd66ddeda5e
     zh_hant: 19cbd66ddeda5e
   ListSearchTips.FilterFields:
-    es: 136f74e880703d
-    fr: 136f74e880703d
-    ja: 136f74e880703d
-    ko: 136f74e880703d
-    pt_br: 136f74e880703d
-    ru: 136f74e880703d
-    vi: 136f74e880703d
-    zh: 136f74e880703d
-    zh_hant: 136f74e880703d
+    es: df6cf9867f3d0
+    fr: df6cf9867f3d0
+    ja: df6cf9867f3d0
+    ko: df6cf9867f3d0
+    pt_br: df6cf9867f3d0
+    ru: df6cf9867f3d0
+    vi: df6cf9867f3d0
+    zh: df6cf9867f3d0
+    zh_hant: df6cf9867f3d0
   ListSearchTips.FilterOrPressEnter:
     es: 110eaf1f5a836b
     fr: 110eaf1f5a836b
@@ -8927,15 +8967,15 @@ sources:
     zh: a41e4cd667dec
     zh_hant: a41e4cd667dec
   ListSearchTips.Literal:
-    es: 11d79cbfbacc57
-    fr: 11d79cbfbacc57
-    ja: 11d79cbfbacc57
-    ko: 11d79cbfbacc57
-    pt_br: 11d79cbfbacc57
-    ru: 11d79cbfbacc57
-    vi: 11d79cbfbacc57
-    zh: 11d79cbfbacc57
-    zh_hant: 11d79cbfbacc57
+    es: b1648ae507863
+    fr: b1648ae507863
+    ja: b1648ae507863
+    ko: b1648ae507863
+    pt_br: b1648ae507863
+    ru: b1648ae507863
+    vi: b1648ae507863
+    zh: b1648ae507863
+    zh_hant: b1648ae507863
   ListSearchTips.LiteralSearch:
     es: 1aed986dfb9098
     fr: 1aed986dfb9098
@@ -9045,15 +9085,15 @@ sources:
     zh: 1824bb71e8c0c5
     zh_hant: 1824bb71e8c0c5
   ListSearchTips.More:
-    es: 173ebaa4ff45d1
-    fr: 173ebaa4ff45d1
-    ja: 173ebaa4ff45d1
-    ko: 173ebaa4ff45d1
-    pt_br: 173ebaa4ff45d1
-    ru: 173ebaa4ff45d1
-    vi: 173ebaa4ff45d1
-    zh: 173ebaa4ff45d1
-    zh_hant: 173ebaa4ff45d1
+    es: ecd9b81998bc9
+    fr: ecd9b81998bc9
+    ja: ecd9b81998bc9
+    ko: ecd9b81998bc9
+    pt_br: ecd9b81998bc9
+    ru: ecd9b81998bc9
+    vi: ecd9b81998bc9
+    zh: ecd9b81998bc9
+    zh_hant: ecd9b81998bc9
   ListSearchTips.MoreListValues:
     es: 1044ab32698d
     fr: 1044ab32698d
@@ -9085,15 +9125,15 @@ sources:
     zh: 18546fae44d62c
     zh_hant: 18546fae44d62c
   ListSearchTips.MultiValue:
-    es: e02b9fa347928
-    fr: e02b9fa347928
-    ja: e02b9fa347928
-    ko: e02b9fa347928
-    pt_br: e02b9fa347928
-    ru: e02b9fa347928
-    vi: e02b9fa347928
-    zh: e02b9fa347928
-    zh_hant: e02b9fa347928
+    es: eade5dfb67207
+    fr: eade5dfb67207
+    ja: eade5dfb67207
+    ko: eade5dfb67207
+    pt_br: eade5dfb67207
+    ru: eade5dfb67207
+    vi: eade5dfb67207
+    zh: eade5dfb67207
+    zh_hant: eade5dfb67207
   ListSearchTips.MultipleConditions:
     es: ce06fe4bc4f93
     fr: ce06fe4bc4f93
@@ -9144,6 +9184,26 @@ sources:
     vi: d67cea405bac3
     zh: d67cea405bac3
     zh_hant: d67cea405bac3
+  ListSearchTips.OneBacktickPair:
+    es: 1c93fcf0dd3af0
+    fr: 1c93fcf0dd3af0
+    ja: 1c93fcf0dd3af0
+    ko: 1c93fcf0dd3af0
+    pt_br: 1c93fcf0dd3af0
+    ru: 1c93fcf0dd3af0
+    vi: 1c93fcf0dd3af0
+    zh: 1c93fcf0dd3af0
+    zh_hant: 1c93fcf0dd3af0
+  ListSearchTips.ParseRule:
+    es: 1c9237408735c6
+    fr: 1c9237408735c6
+    ja: 1c9237408735c6
+    ko: 1c9237408735c6
+    pt_br: 1c9237408735c6
+    ru: 1c9237408735c6
+    vi: 1c9237408735c6
+    zh: 1c9237408735c6
+    zh_hant: 1c9237408735c6
   ListSearchTips.PickListValues:
     es: 19c97ec34081db
     fr: 19c97ec34081db
@@ -9185,15 +9245,15 @@ sources:
     zh: 1b1158f3d78fe3
     zh_hant: 1b1158f3d78fe3
   ListSearchTips.PressEnterWithFields:
-    es: 1db88a51da6641
-    fr: 1db88a51da6641
-    ja: 1db88a51da6641
-    ko: 1db88a51da6641
-    pt_br: 1db88a51da6641
-    ru: 1db88a51da6641
-    vi: 1db88a51da6641
-    zh: 1db88a51da6641
-    zh_hant: 1db88a51da6641
+    es: fdab6a09df32d
+    fr: fdab6a09df32d
+    ja: fdab6a09df32d
+    ko: fdab6a09df32d
+    pt_br: fdab6a09df32d
+    ru: fdab6a09df32d
+    vi: fdab6a09df32d
+    zh: fdab6a09df32d
+    zh_hant: fdab6a09df32d
   ListSearchTips.QuickCommands:
     es: 1b909bafdd2d02
     fr: 1b909bafdd2d02
@@ -9282,6 +9342,16 @@ sources:
     vi: e9cecd3716fbb
     zh: f2831d296f4e0
     zh_hant: f2831d296f4e0
+  ListSearchTips.SelectVariable:
+    es: 15ccabecb08d
+    fr: 15ccabecb08d
+    ja: 15ccabecb08d
+    ko: 15ccabecb08d
+    pt_br: 15ccabecb08d
+    ru: 15ccabecb08d
+    vi: 15ccabecb08d
+    zh: 15ccabecb08d
+    zh_hant: 15ccabecb08d
   ListSearchTips.SeparateRule:
     es: 1cc0c66c2a46c8
     fr: 1cc0c66c2a46c8
@@ -9322,6 +9392,16 @@ sources:
     vi: 142c2d68431d70
     zh: 1afd5e0d0c2832
     zh_hant: 1afd5e0d0c2832
+  ListSearchTips.SubmitExpression:
+    es: 13a80d5cffca85
+    fr: 13a80d5cffca85
+    ja: 13a80d5cffca85
+    ko: 13a80d5cffca85
+    pt_br: 13a80d5cffca85
+    ru: 13a80d5cffca85
+    vi: 13a80d5cffca85
+    zh: 13a80d5cffca85
+    zh_hant: 13a80d5cffca85
   ListSearchTips.SubmitSearch:
     es: 1c5cc2a3d03818
     fr: 1c5cc2a3d03818
@@ -9352,6 +9432,16 @@ sources:
     vi: 16027fbe0050fd
     zh: 16027fbe0050fd
     zh_hant: 16027fbe0050fd
+  ListSearchTips.UserExamples:
+    es: 1f6a27d6d7e7de
+    fr: 1f6a27d6d7e7de
+    ja: 1f6a27d6d7e7de
+    ko: 1f6a27d6d7e7de
+    pt_br: 1f6a27d6d7e7de
+    ru: 1f6a27d6d7e7de
+    vi: 1f6a27d6d7e7de
+    zh: 1f6a27d6d7e7de
+    zh_hant: 1f6a27d6d7e7de
   ListSearchTips.Value:
     es: 1f2b3afbb5170d
     fr: 1f2b3afbb5170d
@@ -9362,6 +9452,26 @@ sources:
     vi: 1f2b3afbb5170d
     zh: 1f2b3afbb5170d
     zh_hant: 1f2b3afbb5170d
+  ListSearchTips.VariableRule:
+    es: a134e628f605d
+    fr: a134e628f605d
+    ja: a134e628f605d
+    ko: a134e628f605d
+    pt_br: a134e628f605d
+    ru: a134e628f605d
+    vi: a134e628f605d
+    zh: a134e628f605d
+    zh_hant: a134e628f605d
+  ListSearchTips.VariableSearch:
+    es: d9a0402528c41
+    fr: d9a0402528c41
+    ja: d9a0402528c41
+    ko: d9a0402528c41
+    pt_br: d9a0402528c41
+    ru: d9a0402528c41
+    vi: d9a0402528c41
+    zh: d9a0402528c41
+    zh_hant: d9a0402528c41
   ListSearchTips.ViewHelp:
     es: 7ad226773de2e
     fr: 7ad226773de2e

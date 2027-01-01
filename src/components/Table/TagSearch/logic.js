@@ -49,6 +49,11 @@ export function groupForJoin(text, tokens, pos, spans) {
   for (const [at, chars] of edits.reverse()) {
     text = text.slice(0, at) + chars + text.slice(at)
     spans = replaceSyntax(spans, at, at, chars.length)
+    spans.push({
+      kind: chars === 'AND ' ? 'join' : 'group',
+      start: at,
+      end: at + chars.trim().length
+    })
     if (pos > at || (pos === at && chars === '(')) pos += chars.length
   }
   return { text, pos, spans }

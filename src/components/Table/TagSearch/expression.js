@@ -159,7 +159,7 @@ export function quoteValue(text, keywordSchema) {
   return needsQuotes ||
     quotePairs[text[0]] ||
     hasOpenKeywordQuote(text) ||
-    /[,，()（）]|(?:^|\s)(?:AND|OR)(?:\s|$)/i.test(text)
+    /[\u0060"“＂,，()（）]|(?:^|\s)(?:AND|OR)(?:\s|$)/i.test(text)
     ? JSON.stringify(text)
     : text
 }
@@ -186,8 +186,8 @@ function protocolValue(value) {
   return name ? name + '/' + suffix[2] : value
 }
 
-export function searchValue(field, text) {
-  const value = quotedInput(text) ?? unquoteValue(text)
+export function searchValue(field, text, plain = false) {
+  const value = plain ? text : (quotedInput(text) ?? unquoteValue(text))
   return field.protocolPairs ? protocolValue(value) : value
 }
 
@@ -204,8 +204,8 @@ function submittedValue(field, mode, raw, choice) {
   return field.catalogue?.namesOnly && raw.toLowerCase() === value.toLowerCase() ? raw : value
 }
 
-export function choiceFor(field, text) {
-  return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
+export function choiceFor(field, text, plain = false) {
+  return field.choiceNames?.names.get(searchValue(field, text, plain).toLowerCase())
 }
 
 // A previous exact search may have cached a label and its API value.
@@ -234,9 +234,69 @@ function startsKeywordGroup(text, next) {
   )
 }
 
+const backtick = '`'
+const doubleQuote = (char) => char === '"' || char === '“' || char === '＂'
+
+// An expression is an explicit opt-in for the whole draft. Ignore backticks
+// inside quoted values. Keep the original offsets for highlighting and errors.
+function expressionBounds(text, quotes) {
+  if (typeof text !== 'string') return
+  const first = text.search(/\S/u)
+  if (text[first] !== backtick) return
+  const last = text.trimEnd().length - 1
+  if (last <= first || text[last] !== backtick) return
+  for (let i = first + 1; i < last; i++) {
+    if (text[i] === backtick) return
+    if (doubleQuote(text[i])) {
+      const end = quoteEnd(text, i)
+      quotes?.push({ start: i, end: end < 0 ? last : end })
+      if (end < 0) return
+      i = end
+    }
+  }
+  return { first, last }
+}
+
+export function isSearchExpression(text) {
+  return !!expressionBounds(text)
+}
+
+// The editor trusts menu completions and restored conditions, never the
+// spelling of a potential operator. The standalone parser still accepts the
+// full grammar for explicit expressions and examples in the search guide.
+export function draftExpression(text, spans = []) {
+  const quotes = []
+  const bounds = !spans.some((span) => span.kind === 'literal') && expressionBounds(text, quotes)
+  if (bounds) {
+    const { first, last } = bounds
+    // Keep native caret offsets, but end every editable range before the closing tick.
+    const source = ' '.repeat(first + 1) + text.slice(first + 1, last)
+    return { source, options: { expression: true }, first, last, quotes }
+  }
+  const syntax = new Map(spans.map((span) => [span.start, span]))
+  return { source: text, options: { syntax }, quotes }
+}
+
+// A quoted part can be adjacent to unquoted text, e.g. name:dev"A OR B".
+// Strip only the enclosing quotes, leaving any escaped punctuation intact.
+function expressionValue(text) {
+  if (quotedInput(text) != null) return text
+  let from = 0
+  let value = ''
+  for (let i = 0; i < text.length; i++) {
+    if (!doubleQuote(text[i])) continue
+    const end = quoteEnd(text, i)
+    if (end < 0) break
+    value += text.slice(from, i) + quotedInput(text.slice(i, end + 1))
+    from = end + 1
+    i = end
+  }
+  return from ? JSON.stringify(value + text.slice(from)) : text
+}
+
 // Whitespace only starts a new clause before a known field or an explicit AND.
 // In particular, commands, URLs, IPv6 addresses and spaces inside text are values.
-export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {}) {
+export function tokenize(text, schema, { syntax, expression, caret } = {}) {
   const clauses = []
   const highlights = []
   const joins = []
@@ -269,6 +329,8 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
     term.text = raw.trim()
     term.textStart = term.start + raw.length - raw.trimStart().length
     if (term.text) {
+      if (expression) term.input = expressionValue(term.text)
+      if (syntax && !current.list) term.plain = syntax.get(term.textStart)?.kind !== 'words'
       const start = term.textStart
       highlights.push({ start, end: start + term.text.length, type: 'value' })
     }
@@ -282,7 +344,6 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
   // logical group, and AND/OR within an item are ordinary value text.
   function readList(key) {
     current.list = true
-    current.fieldEnd = key.end
     let pos = key.valueStart
     while (pos < text.length) {
       const char = text[pos]
@@ -294,7 +355,10 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
         return pos + 1
       }
       if (char === ',' || char === '，') nextTerm(pos)
-      else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
+      else if (
+        (expression && doubleQuote(char)) ||
+        (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim())
+      ) {
         pos = quoteEnd(text, pos)
         if (pos < 0) break
       }
@@ -323,11 +387,13 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
   }
   const joinPattern = /(AND|OR|ALL)(?=\s|$|[)）])/iy
   const keywordAfterOr = /\s*(?:[(（]\s*)?search[:：]/iy
-  let pos = keywordOnly ? text.length : 0
+  let pos = syntax?.size === 0 ? text.length : 0
   while (pos < text.length) {
     const char = text[pos]
-    const opening = char === '(' || char === '（'
-    const closing = char === ')' || char === '）'
+    const token = syntax?.get(pos)
+    const group = !syntax || token?.kind === 'group'
+    const opening = group && (char === '(' || char === '（')
+    const closing = group && (char === ')' || char === '）')
     if (block && closing && !literalDepth) {
       finish(pos)
       current.closeAt = pos
@@ -340,15 +406,15 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
     if (boundary && !/\s/.test(char)) {
       joinPattern.lastIndex = pos
       // A colon is ordinary text unless this list advertises the field or its label.
-      const key = fieldAt(text, pos, schema)
-      let join = current && joinPattern.exec(text)
+      const key = (!syntax || token?.kind === 'field') && fieldAt(text, pos, schema)
+      let join = current && (!syntax || token?.kind === 'join') && joinPattern.exec(text)
       // "all" is a shorthand for OR only after a complete, repeatable
       // choice. It remains ordinary text in keywords and free-form values.
       if (join && join[1].toUpperCase() === 'ALL') {
         const value = text.slice(current.terms.at(-1).start, pos).trim()
         if (!canOr(current.field, current.mode) || !choiceFor(current.field, value)) join = null
       }
-      if (key) {
+      if (key && (!syntax || key.valueStart === token.end)) {
         const openAt = separate(pos)
         if (key.invalid) error ||= 'SearchInvalidExpression'
         if (key.keyStart > pos) highlights.push({ start: pos, end: key.keyStart, type: 'operator' })
@@ -357,6 +423,8 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
           { start: key.end, end: key.valueStart, type: 'operator' }
         )
         begin(pos, key.field, key.symbol, key.valueStart)
+        current.keyStart = key.keyStart
+        current.fieldEnd = key.end
         if (openAt != null) current.openAt = openAt
         pos = Object.hasOwn(listOperators, key.symbol) ? readList(key) : key.valueStart
         continue
@@ -365,8 +433,16 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
         const next = pos + 1 + text.slice(pos + 1).match(/^\s*/u)[0].length
         const pending = joins.at(-1)
         const afterJoin = pending && !text.slice(pending.end, pos).trim()
-        // A quoted value and a recognized field label can contain literal parentheses.
+        // While completing the first field, the group may contain only "(na".
+        // Submitting still recognizes groups from their actual fields and joins.
+        const editingGroup =
+          expression &&
+          caret > pos &&
+          !text.slice(0, pos).trim() &&
+          !/[)）]/u.test(text.slice(next, caret))
         if (
+          syntax ||
+          editingGroup ||
           afterJoin ||
           fieldAt(text, next, schema) ||
           (!text.slice(0, pos).trim() && startsKeywordGroup(text, next))
@@ -410,15 +486,17 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
         const phrase =
           previous.field.allowOr &&
           (previous.field === schema.keyword || canOr(previous.field, previous.mode)) &&
-          (quotedInput(previous.terms.at(-1).text) != null ||
-            quotePairs[text.slice(end).trimStart()[0]])
+          (syntax
+            ? previous.field === schema.keyword
+            : quotedInput(previous.terms.at(-1).text) != null ||
+              quotePairs[text.slice(end).trimStart()[0]])
         // A free-text arm after a named field keeps its scope and the entire
         // text, including a typed "search:". Ordinary same-field OR still works.
         keywordAfterOr.lastIndex = end
         const continueField =
           value === 'OR' &&
-          !keywordJoins?.has(pos) &&
-          (previous.field === schema.keyword || !keywordAfterOr.test(text))
+          !token?.keywordJoin &&
+          (syntax || previous.field === schema.keyword || !keywordAfterOr.test(text))
         if (continueField && !previous.list && previous.closeAt == null && !phrase) {
           previous.terms.push({ start: end, or: true })
         } else if (continueField && canOr(previous.field, previous.mode)) {
@@ -442,9 +520,12 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
     }
     if (block && closing) literalDepth--
     if (!current) begin(pos)
-    if (char === ',' || char === '，') {
+    if ((!syntax || token?.kind === 'join') && (char === ',' || char === '，')) {
       nextTerm(pos)
-    } else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
+    } else if (
+      (expression && doubleQuote(char)) ||
+      (!syntax && quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim())
+    ) {
       const end = quoteEnd(text, pos)
       if (end < 0) {
         error ||= 'SearchInvalidExpression'
@@ -535,8 +616,14 @@ function invalidValueMessage(field) {
   return 'SearchInvalidExpression'
 }
 
+function literalKeyword(text, { syntax, expression } = {}) {
+  if (syntax) return syntax.size === 0 ? text : undefined
+  if (!expression && hasOpenKeywordQuote(text)) return text
+  return quotedInput(text.trim())
+}
+
 export function parseExpression(text, schema, options) {
-  const literal = hasOpenKeywordQuote(text) ? text : quotedInput(text.trim())
+  const literal = literalKeyword(text, options)
   if (literal != null) {
     if (!literal.trim()) return { error: 'SearchInvalidExpression' }
     if (!operators(schema.keyword).length) return { error: 'SearchUnknownField' }
@@ -555,12 +642,20 @@ export function parseExpression(text, schema, options) {
     const key = field.value
     if (key === 'search' && !operators(field).length) return { error: 'SearchUnknownField' }
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
-    const phrase = key === 'search' && terms.length === 1 && quotedInput(terms[0].text) != null
+    const phrase =
+      key === 'search' &&
+      terms.length === 1 &&
+      (terms[0].plain
+        ? /[\s,，|"]/.test(terms[0].text)
+        : quotedInput(terms[0].input ?? terms[0].text) != null)
     const choices = matchChoiceNames(field, mode, list)
     const values = new Set()
     for (const term of terms) {
-      const raw = searchValue(field, term.text)
-      if (!raw.trim() || (key === 'search' && ['-', '^'].includes(matchSymbol(term.text)))) {
+      const raw = searchValue(field, term.input ?? term.text, term.plain)
+      if (
+        !raw.trim() ||
+        (!term.plain && key === 'search' && ['-', '^'].includes(matchSymbol(term.text)))
+      ) {
         return { error: 'SearchInvalidExpression', field }
       }
       const choice = choices?.names.get(raw.toLowerCase())
@@ -678,12 +773,12 @@ function displayValues(condition) {
   return conditionValues(condition).map(String)
 }
 
-function conditionParts(condition, display, schema, single) {
+function conditionParts(condition, display, schema, single, editing = false) {
   const parts = []
   const { key, label, value, valueLabel, operator, choice, treeText, displayName, excluded } =
     condition
   if (condition.literal) {
-    return [{ type: 'value', text: display ? value : JSON.stringify(value) }]
+    return [{ type: 'value', text: display || editing ? value : JSON.stringify(value) }]
   }
   if (display && treeText) {
     return labelParts(treeText)
@@ -691,7 +786,8 @@ function conditionParts(condition, display, schema, single) {
   const variant =
     displayName &&
     schema?.fields.find((item) => item.value === key && item.displayName === displayName)
-  const name = (display ? label : variant?.label || schema?.labels.get(key)) || key
+  const name =
+    (display ? label : variant?.label || schema?.labels.get(key) || (displayName && label)) || key
   const labels = valueLabels(valueLabel)
   const negative =
     (display && excluded) || (schema?.pairs.has(key) && schema.byKey.get(key)?.exclude)
@@ -746,7 +842,8 @@ function conditionParts(condition, display, schema, single) {
     const text = choiceLabels?.get(item) ?? item
     parts.push({
       type: 'value',
-      text: display ? text : quoteValue(text, key === 'search' ? schema : undefined)
+      ...(editing && key === 'search' && /[\s|]/u.test(text) && { words: true }),
+      text: display || editing ? text : quoteValue(text, key === 'search' ? schema : undefined)
     })
   }
   return parts
@@ -802,19 +899,72 @@ export function expressionParts(conditions, display = false, schema) {
   )
 }
 
-// A saved OR can join a named field to a free-text condition. Keep that
-// distinction on the original join instead of inserting "search:" into the text.
+// Rebuild the selected ranges from stored conditions, not their rendered
+// spelling. A keyword that happens to look like a field stays a keyword.
 export function editableExpression(conditions, schema) {
+  const original = conditions[0]?.expressionText
+  if (isSearchExpression(original)) {
+    return { text: original, spans: [], caret: original.lastIndexOf(backtick) }
+  }
+  const parts = groupParts(conditions, (condition) =>
+    conditionParts(condition, false, schema, conditions.length === 1, true)
+  )
   let text = ''
   const spans = []
-  for (const part of expressionParts(conditions, false, schema)) {
-    if (part.keywordJoin) {
-      const start = text.length + 1
-      spans.push({ start, end: start + 'OR'.length, keywordJoin: true })
-    }
+  for (const [i, part] of parts.entries()) {
+    const start = text.length
     text += part.text
+    if (part.type === 'key') {
+      const modifier = parts[i - 1]?.modifier ? parts[i - 1].text.length : 0
+      spans.push({
+        kind: 'field',
+        start: start - modifier,
+        end: text.length + parts[i + 1].text.length,
+        accepted: true
+      })
+    } else if (part.words) {
+      // Older filters and explicit expressions can contain an unquoted,
+      // space-separated keyword. Keep that wire format until it is edited.
+      spans.push({ kind: 'words', start, end: text.length })
+    } else if (part.type === 'join') {
+      const at = start + part.text.length - part.text.trimStart().length
+      spans.push({
+        kind: 'join',
+        start: at,
+        end: at + part.text.trim().length,
+        keywordJoin: part.keywordJoin
+      })
+    } else if (part.type === 'operator' && (part.text === '(' || part.text === ')')) {
+      spans.push({ kind: 'group', start, end: text.length })
+    }
   }
-  return { text, spans }
+  if (!spans.length && (isSearchExpression(text) || /^[>＞]/u.test(text.trimStart()))) {
+    // A literal submitted with Cmd/Ctrl+Enter must survive a round trip.
+    spans.push({ kind: 'literal', start: 0, end: 1 })
+  }
+  const caret = spans.length && text.endsWith(')') ? text.length - 1 : text.length
+  return { text, spans, caret }
+}
+
+// Only complete filters are portable expressions. Leave partial selections
+// and ordinary text to the browser's native copy handling.
+export function copyExpression(event, conditions, schema) {
+  if (!event.clipboardData || !conditions?.length) return
+  const [first] = conditions
+  const keyword =
+    first.key === 'search' && conditions.length === 1 && conditionValues(first).length === 1
+  if (
+    !first.expressionText &&
+    keyword &&
+    !isSearchExpression(String(first.value)) &&
+    !/^[>＞][?？]?$/u.test(String(first.value).trim())
+  ) {
+    return
+  }
+  const content =
+    first.expressionText || backtick + formatExpression(conditions, false, schema) + backtick
+  event.clipboardData.setData('text/plain', content)
+  event.preventDefault()
 }
 
 // Editing and copying use the raw prefix. Summaries store the match once,
