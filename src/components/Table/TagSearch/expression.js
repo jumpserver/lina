@@ -168,6 +168,19 @@ export function searchValue(field, text) {
   return field.protocolPairs ? protocolValue(value) : value
 }
 
+// Protocol keys are case-insensitive. Pairs like SSH:22 already identify the
+// endpoint, unlike translated labels such as "ClickHouse Native/9000".
+export function isProtocolPair(field, value) {
+  return field.protocolPairs && /^[a-z0-9_]+\/\d+$/i.test(value)
+}
+
+function submittedValue(field, mode, raw, choice) {
+  if (!choice) return mode === 'in' && isProtocolPair(field, raw) ? raw.toLowerCase() : raw
+  const value = String(choice.value)
+  // Suggestions whose names are already wire values preserve typed casing.
+  return field.catalogue?.namesOnly && raw.toLowerCase() === value.toLowerCase() ? raw : value
+}
+
 export function choiceFor(field, text) {
   return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
 }
@@ -502,7 +515,7 @@ export function parseExpression(text, schema) {
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
     const phrase = key === 'search' && terms.length === 1 && quotedInput(terms[0].text) != null
     const choices = matchChoiceNames(field, mode, list)
-    const values = []
+    const values = new Set()
     for (const term of terms) {
       const raw = searchValue(field, term.text)
       if (!raw.trim() || (key === 'search' && ['-', '^'].includes(matchSymbol(term.text)))) {
@@ -512,10 +525,7 @@ export function parseExpression(text, schema) {
       if (isChoice(field) && !choice) {
         return { error: 'SearchInvalidChoice', field, value: term.text }
       }
-      // Suggestions whose names are already wire values preserve typed casing.
-      const sameName =
-        field.catalogue?.namesOnly && raw.toLowerCase() === String(choice?.value).toLowerCase()
-      const value = sameName ? raw : String(choice?.value ?? raw)
+      const value = submittedValue(field, mode, raw, choice)
       if (!validSearchValue(field, value)) {
         return {
           error: field.type === 'uuid' ? 'SearchInvalidUUID' : 'SearchInvalidExpression',
@@ -523,15 +533,15 @@ export function parseExpression(text, schema) {
         }
       }
       if (!phrase && /[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
-      if (!values.includes(value)) values.push(value)
+      values.add(value)
     }
-    if (!list && values.length > 1 && !canOr(field, mode)) {
+    if (!list && values.size > 1 && !canOr(field, mode)) {
       return { error: 'SearchUnsupportedOr', field }
     }
-    if (values.length > valueLimit(field)) return { error: 'SearchTooManyValues', field }
+    if (values.size > valueLimit(field)) return { error: 'SearchTooManyValues', field }
     const supported = operators(field)
     const operator =
-      !list && (values.length > 1 || !supported.includes(mode))
+      !list && (values.size > 1 || !supported.includes(mode))
         ? mode === 'icontains' && !supported.includes('icontains_any')
           ? 'icontains_all'
           : multi[mode]
@@ -554,7 +564,7 @@ export function parseExpression(text, schema) {
     }
     conditions.push({
       key,
-      value: values.join(','),
+      value: [...values].join(','),
       operator,
       ...(list && { multiMatch: true }),
       ...(phrase && { literal: true }),

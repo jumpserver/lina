@@ -268,6 +268,7 @@ import {
   formatExpression,
   hasOpenKeywordQuote,
   isChoice,
+  isProtocolPair,
   matchIcons,
   matchSymbol,
   matchingModes,
@@ -483,6 +484,7 @@ const catalogue = computed(() => {
     dismissed.value ||
     composing.value ||
     pos < valueStart ||
+    draftIssue.value === 'SearchTooManyValues' ||
     invalidJoin.value ||
     awaitingJoinSpace.value
   ) {
@@ -1814,8 +1816,8 @@ function write(text, pos = text.length) {
   updateCaret(true)
 }
 
-function replace(start, end, value) {
-  write(draft.value.slice(0, start) + value + draft.value.slice(end), start + value.length)
+function replace(start, end, value, suffix = '') {
+  write(draft.value.slice(0, start) + value + suffix + draft.value.slice(end), start + value.length)
 }
 
 function appendClause(at, pos, join) {
@@ -1842,6 +1844,26 @@ function insertList(start, valueStart, prefix) {
     ')' +
     draft.value.slice(end)
   write(text, start + prefix.length)
+}
+
+function chooseValue(item) {
+  const { field, symbol, term, listEnd, openAt, valueStart } = context.value
+  field.catalogue?.remember(item)
+  const space =
+    term.or && openAt !== term.start - 1 ? ' ' : draft.value.slice(term.start, term.textStart)
+  const value = space + quoteValue(item.label)
+  // Picking the last value also completes a manually typed IN(. Leave a
+  // temporary comma at the caret, just like a list inserted from the menu.
+  if (symbol === 'IN' && term.end === (listEnd ?? draft.value.length)) {
+    const close = draft.value[valueStart - 1] === '（' ? '）' : ')'
+    replace(term.start, term.end, value + ',', listEnd == null ? close : '')
+    pendingComma.value = caret.value - 1
+  } else {
+    // A middle item already has its own separator. Never replace its neighbours.
+    replace(term.start, term.textStart + term.text.length, value)
+  }
+  // Keep the chosen ID, even if the display name was disambiguated with "(2)".
+  if (field.tree) dismissed.value = true
 }
 
 function choose(item) {
@@ -1890,19 +1912,7 @@ function choose(item) {
     replace(start, valueStart, prefix)
     if (!item.chooseComparison) acceptMode()
   } else if (item.kind === 'choice') {
-    const { field, symbol, listEnd } = context.value
-    field.catalogue?.remember(item)
-    // A middle item already has its own separator. Never replace its neighbours.
-    const append = symbol === 'IN' && listEnd != null && term.end === listEnd
-    const space =
-      term.or && context.value.openAt !== term.start - 1
-        ? ' '
-        : draft.value.slice(term.start, term.textStart)
-    const end = append ? listEnd : term.textStart + term.text.length
-    replace(term.start, end, space + quoteValue(item.label) + (append ? ',' : ''))
-    if (append) pendingComma.value = caret.value - 1
-    // Keep the chosen ID, even if the display name was disambiguated with "(2)".
-    if (field.tree) dismissed.value = true
+    chooseValue(item)
   } else {
     appendClause(item.at, pos, item.value)
   }
@@ -2018,6 +2028,54 @@ function edit(conditions, group) {
   const text = formatExpression(conditions, false, props.schema)
   write(text, text.endsWith(')') ? text.length - 1 : text.length)
 }
+
+function missingAliases(clauses) {
+  const missing = new Map()
+  for (const clause of clauses) {
+    const source = candidateSource(clause)
+    if (!source || source.namesOnly || source.denied) continue
+    const { field, terms, symbol } = clause
+    for (const { text } of terms) {
+      const choice = choiceFor(field, text)
+      if (choice) {
+        source.remember(choice)
+        continue
+      }
+      const keyword = searchValue(field, text)
+      if (symbol === 'IN' && isProtocolPair(field, keyword)) continue
+      if (!missing.has(source)) missing.set(source, new Map())
+      missing.get(source).set(keyword.toLowerCase(), keyword)
+    }
+  }
+  return missing
+}
+
+// A single suggestions page may resolve several pasted labels.
+async function loadAliases(source, keywords, current) {
+  for (const keyword of keywords.values()) {
+    if (!current(source) || source.denied) return
+    await source.load(keyword)
+    if (!current(source)) return
+    for (const item of source.items) {
+      const label = keywords.delete(item.label.toLowerCase())
+      const value = keywords.delete(String(item.value).toLowerCase())
+      if (label || value) source.remember(item)
+    }
+  }
+}
+
+// Reuse in-flight requests and ignore results for a superseded draft.
+async function resolveAliases(missing, text) {
+  const current = (source) =>
+    draft.value === text &&
+    !dismissed.value &&
+    focused.value &&
+    parsed.value.clauses.some((clause) => candidateSource(clause) === source)
+  await Promise.all([...missing].map(([source, words]) => loadAliases(source, words, current)))
+  await nextTick()
+  return [...missing.keys()].every(current)
+}
+
 async function submit(text = draft.value) {
   if (composing.value) return
   if (text === draft.value && pendingComma.value != null) {
@@ -2027,55 +2085,21 @@ async function submit(text = draft.value) {
   focus()
   if (text === draft.value && currentCommand.value) return choose(currentCommand.value)
   if (!text.trim()) return
-  // A pasted expression can be submitted before its display names have
-  // resolved. Reuse any in-flight requests and ignore a superseded draft.
-  if (text === draft.value) {
-    const missing = new Map()
-    for (const clause of parsed.value.clauses) {
-      const { field, terms } = clause
-      const source = candidateSource(clause)
-      if (!source || source.namesOnly || source.denied) continue
-      for (const { text: raw } of terms) {
-        if (!raw) continue
-        const choice = choiceFor(field, raw)
-        if (choice) {
-          source.remember(choice)
-          continue
-        }
-        if (!missing.has(source)) missing.set(source, new Set())
-        missing.get(source).add(searchValue(field, raw))
-      }
-    }
-    if (missing.size) {
-      clearSuggestionTimer()
-      const current = (source) =>
-        draft.value === text &&
-        !dismissed.value &&
-        focused.value &&
-        parsed.value.clauses.some((clause) => candidateSource(clause) === source)
-      await Promise.all(
-        [...missing].map(async ([source, keywords]) => {
-          for (const keyword of keywords) {
-            if (!current(source) || source.denied) return
-            await source.load(keyword)
-            const match = source.items.find((item) =>
-              [item.label, item.value].some(
-                (value) => String(value).toLowerCase() === keyword.toLowerCase()
-              )
-            )
-            if (match) source.remember(match)
-          }
-        })
-      )
-      await nextTick()
-      if (![...missing.keys()].every(current)) return
-    }
-  }
+  // Validate the whole expression before fetching any unresolved labels.
+  // An invalid paste must never generate a request for each list item.
   let result = parseExpression(text, props.schema)
+  if (text === draft.value) clearSuggestionTimer()
   if (result.error === 'SearchInvalidChoice' && result.field.search) {
     const loaded = await lookup(result.field, result.value)
     if (!loaded || draft.value !== text) return
     result = parseExpression(text, props.schema)
+  }
+  if (!result.error && text === draft.value) {
+    const missing = missingAliases(parsed.value.clauses)
+    if (missing.size) {
+      if (!(await resolveAliases(missing, text))) return
+      result = parseExpression(text, props.schema)
+    }
   }
   if (result.error) {
     const field = result.field
