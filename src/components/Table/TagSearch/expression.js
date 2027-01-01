@@ -68,6 +68,21 @@ function listAt(text, end, field, modifier) {
   }
 }
 
+function singleMatch(field, modifier, separator, schema) {
+  const negative =
+    modifier === '-' &&
+    !field.exclude &&
+    field.allowExclude !== false &&
+    schema.pairs.get(field.value)
+  return {
+    field: negative ? schema.names.get(negative.toLowerCase()) : field,
+    symbol: modifier === '^' ? '^' : separator,
+    invalid:
+      (modifier === '^' && separator !== ':') ||
+      (modifier === '-' && (!negative || separator === '^'))
+  }
+}
+
 // The editor, highlighter and submit path share offsets in the original text.
 function fieldAt(text, start, schema) {
   const first = matchSymbol(text[start])
@@ -79,25 +94,16 @@ function fieldAt(text, start, schema) {
     if (!separator || !/[:=^\s]/u.test(separator)) continue
     const field = schema.names.get(text.slice(keyStart, end).toLowerCase())
     if (!field) continue
+    if (':=^'.includes(separator)) {
+      return {
+        ...singleMatch(field, modifier, separator, schema),
+        keyStart,
+        end,
+        valueStart: end + 1
+      }
+    }
     const list = listAt(text, end, field, modifier)
     if (list) return { field, keyStart, end, ...list }
-    if (!':=^'.includes(separator)) continue
-    const negative =
-      modifier === '-' &&
-      !field.exclude &&
-      field.allowExclude !== false &&
-      schema.pairs.get(field.value)
-    const invalid =
-      (modifier === '^' && separator !== ':') ||
-      (modifier === '-' && (!negative || separator === '^'))
-    return {
-      field: negative ? schema.names.get(negative.toLowerCase()) : field,
-      symbol: modifier === '^' ? '^' : separator,
-      keyStart,
-      end,
-      valueStart: end + 1,
-      invalid
-    }
   }
 }
 
