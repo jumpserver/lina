@@ -667,44 +667,25 @@ function selectableFields(afterOr) {
   return field.allowOr ? fields.filter((item) => item.allowOr) : [field]
 }
 
-function fieldShortcuts(candidates) {
-  const modes = new Map()
-  const listModes = new Map()
-  for (const { field, supported } of candidates) {
-    for (const mode of supported) modes.set(mode.symbol, mode)
-    for (const mode of availableListModes(field, supported)) listModes.set(mode.symbol, mode)
-  }
-  const filters = modeOptions([...modes.values()])
-  if (candidates.some((item) => item.canNegate)) filters.push({ ...excludeMatch.value, value: '-' })
-  return [
-    ...filters.map((item) => ({ ...item, kind: 'field-mode' })),
-    ...modeOptions([...listModes.values()]).map((item) => ({ ...item, kind: 'field-multi-mode' }))
-  ]
+function supportsFieldMode(field, { list, requestedSymbol }) {
+  const modes = availableModes(field)
+  if (!requestedSymbol) return modes.length > 0
+  const supported = list ? availableListModes(field, modes) : modes
+  return supported.some((mode) => mode.symbol === requestedSymbol)
 }
 
-function fieldCandidate(field, { word, negative, requestedSymbol, list }, afterOr) {
+function fieldCandidate(field, filter, afterOr) {
+  const { word, negative, requestedSymbol, list, shortcutLength } = filter
   const label = displayLabel(field)
-  const reverse = props.schema.pairs.get(field.value)
-  if (!matchesOption(word, label, field.value, negative ? reverse : undefined)) return
-  const canNegate =
-    excludable(field) &&
-    (!afterOr || (context.value.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
-  const supported = availableModes(field)
-  if (negative ? !canNegate : !supported.length) return
-  if (requestedSymbol) {
-    const matches = list ? availableListModes(field, supported) : supported
-    if (!matches.some((mode) => mode.symbol === requestedSymbol)) return
-  }
-  return { field, label, reverse, supported, canNegate }
-}
-
-function fieldItems(text, { afterOr = false, currentList } = {}) {
-  const filter = fieldFilter(text, currentList)
-  const { list, shortcutLength, negative, requestedSymbol } = filter
-  const candidates = selectableFields(afterOr)
-    .map((field) => fieldCandidate(field, filter, afterOr))
-    .filter(Boolean)
-  const items = candidates.map(({ field, label, reverse }) => ({
+  const reverse = negative ? props.schema.pairs.get(field.value) : undefined
+  if (!matchesOption(word, label, field.value, reverse)) return
+  if (negative) {
+    if (!excludable(field)) return
+    if (afterOr && (!context.value.field.allowOr || !props.schema.byKey.get(reverse)?.allowOr)) {
+      return
+    }
+  } else if (!supportsFieldMode(field, filter)) return
+  return {
     kind: 'field',
     label,
     value: negative ? reverse : field.value,
@@ -716,9 +697,14 @@ function fieldItems(text, { afterOr = false, currentList } = {}) {
     shortcutLength,
     excluded: negative,
     afterOr
-  }))
-  // Shortcuts start a field search. Once filtering, only list matching fields.
-  return text || currentList ? items : items.concat(fieldShortcuts(candidates))
+  }
+}
+
+function fieldItems(text, { afterOr = false, currentList } = {}) {
+  const filter = fieldFilter(text, currentList)
+  return selectableFields(afterOr)
+    .map((field) => fieldCandidate(field, filter, afterOr))
+    .filter(Boolean)
 }
 
 const joinIcons = { AND: 'search-and', OR: 'search-or' }
@@ -774,8 +760,12 @@ function caseLabel(field, operator) {
     : i18n.t('ListSearchTips.CaseInsensitive')
 }
 
-function withCaseHint(tip, field = context.value.field, operator = context.value.mode) {
-  const label = caseLabel(field, operator)
+function withCaseHint(tip) {
+  const { field, mode, term, terms, inherited } = context.value
+  // Show the rule only while waiting for the first value of a comparison.
+  // Moving the caret or adding another list item must not bring it back.
+  if (term.text || terms.length > 1 || inherited) return tip
+  const label = caseLabel(field, mode)
   return label && tip?.label ? { ...tip, label: tip.label + ' · ' + label } : tip
 }
 
@@ -788,20 +778,18 @@ const modeDescriptions = computed(() => ({
   in: i18n.t('ListSearchTips.EqualsAnyDescription')
 }))
 
-function matchOption({ operator, symbol }, field) {
+function matchOption({ operator, symbol }) {
   return {
     operator,
     label: modeLabels.value[operator],
     value: symbol,
-    description: [modeDescriptions.value[operator], caseLabel(field, operator)]
-      .filter(Boolean)
-      .join(' · '),
+    description: modeDescriptions.value[operator],
     icon: matchIcons[operator]
   }
 }
 
 function listOptions(field, modes = multiValueModes(field)) {
-  return modes.map((mode) => ({ ...matchOption(mode, field), kind: 'multi-mode', field }))
+  return modes.map((mode) => ({ ...matchOption(mode), kind: 'multi-mode', field }))
 }
 
 // Until a mode is picked, a typed field name is still a searchable keyword.
@@ -819,11 +807,10 @@ function typedListOptions(at, prefix) {
 }
 
 const modeOrder = [':', '^', '=', ...Object.keys(listOperators)]
-const isFieldMode = (kind) => kind === 'field-mode' || kind === 'field-multi-mode'
-const isMatchMode = (kind) => isFieldMode(kind) || kind === 'mode' || kind === 'multi-mode'
-function modeOptions(modes, field) {
+const isMatchMode = (kind) => kind === 'mode' || kind === 'multi-mode'
+function modeOptions(modes) {
   return modes
-    .map((mode) => matchOption(mode, field))
+    .map(matchOption)
     .sort((a, b) => modeOrder.indexOf(a.value) - modeOrder.indexOf(b.value))
 }
 
@@ -975,7 +962,7 @@ const suggestions = computed(() => {
           context.value.symbol === ':' ||
           (listModes.length && !field.catalogue)))
     ) {
-      const options = modeOptions(modes, field).map((item) => ({
+      const options = modeOptions(modes).map((item) => ({
         ...item,
         kind: 'mode',
         field,
@@ -1077,8 +1064,8 @@ const menuSections = computed(() => {
   }
   for (const [index, group] of groups.entries()) {
     const next = groups[index + 1]
-    if (next?.kind !== 'multi-mode' && next?.kind !== 'field-multi-mode') continue
-    if (group.kind === 'mode' || group.kind === 'field-mode') {
+    if (next?.kind !== 'multi-mode') continue
+    if (group.kind === 'mode') {
       group.heading = i18n.t('SearchOperatorSingleValueGroup')
     }
     next.heading = i18n.t('SearchOperatorMultipleValueGroup')
@@ -1389,28 +1376,18 @@ function detailedTip(label, details) {
 }
 
 function matchMenuTip(rows) {
-  const selected = enterItem.value
-  const tip = { label: i18n.t('ListSearchTips.MatchType') }
-  const { label } = selected
-    ? withCaseHint(
-        tip,
-        selected.field,
-        selected.operator || modeFor(selected.field, selected.symbol)
-      )
-    : tip
+  const label = i18n.t('ListSearchTips.MatchType')
   if (rows.length === 1) return { label }
   const { field } = context.value
   const sample = field.children?.[0]?.label || i18n.t('ListSearchTips.Value')
-  return detailedTip(
-    label,
-    rows.map((item) => ({
-      label: item.label,
-      icon: item.icon,
-      example:
-        fieldPrefix(field.value, item.symbol || item.value, displayLabel(field), item.excluded) +
-        quoteValue(String(sample))
-    }))
-  )
+  const details = rows.map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    example:
+      fieldPrefix(field.value, item.symbol || item.value, displayLabel(field), item.excluded) +
+      quoteValue(String(sample))
+  }))
+  return detailedTip(label, details)
 }
 
 function joinMenuTip(rows) {
@@ -1441,10 +1418,20 @@ const valueHints = computed(() => ({
   exact: i18n.t('ListSearchTips.EnterEquals')
 }))
 
+function canPickValue(field) {
+  return field.children?.length || (catalogue.value && !catalogue.value.denied)
+}
+
 function choiceMatchTip(field, mode) {
-  if (!field.exclude) return { label: valueHints.value[mode] }
-  if (mode === 'exact') return { label: i18n.t('ListSearchTips.ExcludeEqualsLookupTitle') }
-  return exclusionOptions.value[mode]
+  if (field.exclude) {
+    if (mode === 'exact') return { label: i18n.t('ListSearchTips.ExcludeEqualsLookupTitle') }
+    return exclusionOptions.value[mode]
+  }
+  if (field.tree) return { label: i18n.t('NodeFilterSearch') }
+  if (mode === 'exact' && canPickValue(field)) {
+    return { label: i18n.t('ListSearchTips.PickListValues') }
+  }
+  return { label: valueHints.value[mode] }
 }
 
 function listValueTip() {
@@ -1458,9 +1445,8 @@ function listValueTip() {
   if (raw && (!isChoice(field) || choiceFor(field, raw))) {
     return { label: i18n.t('ListSearchTips.MoreListValues') }
   }
-  const canPick = field.children?.length || (catalogue.value && !catalogue.value.denied)
   return {
-    label: canPick
+    label: canPickValue(field)
       ? i18n.t('ListSearchTips.PickListValues')
       : i18n.t('ListSearchTips.EnterListValues')
   }
@@ -1481,35 +1467,50 @@ function choiceMenuTip() {
   return tip
 }
 
+// Enter fills a keyboard selection before it can submit the draft. Keep
+// both captions in the same space when moving between the input and rows.
+function selectionTip(tip, kind) {
+  const label = i18n.t('ListSearchTips.EnterToFill')
+  const selected = enterItem.value?.kind === kind
+  return {
+    ...tip,
+    label: selected ? label : tip.label,
+    alternateLabel: selected ? tip.label : label
+  }
+}
+
 function sectionTip({ kind, rows }) {
-  if (isFieldMode(kind)) return
   if (kind === 'multi-mode' && rows[0].at != null) {
     return { label: i18n.t('SearchOperatorMultipleValueGroup') }
   }
-  if (kind === 'multi-mode' || kind === 'choice') return withCaseHint(choiceMenuTip())
+  if (kind === 'multi-mode' || kind === 'choice') {
+    return selectionTip(withCaseHint(choiceMenuTip()), 'choice')
+  }
   if (kind === 'command') return { label: i18n.t('ListSearchTips.SelectCommand') }
   if (kind === 'mode') return matchMenuTip(rows)
   if (kind === 'join') return joinMenuTip(rows)
-  if (rows[0].explicitMode) {
-    const { symbol, value } = rows[0]
-    const operator = modeFor(props.schema.byKey.get(value), symbol)
-    return { label: symbol + ' · ' + modeLabels.value[operator] }
-  }
-  if (rows[0].excluded) {
+  return fieldMenuTip(rows[0])
+}
+
+function fieldMenuTip({ explicitMode, excluded, symbol, value }) {
+  if (explicitMode || excluded) {
+    const mode = excluded
+      ? excludeMatch.value.label
+      : modeLabels.value[modeFor(props.schema.byKey.get(value), symbol)]
     return {
-      label: i18n.t('ListSearchTips.ExcludeFields'),
-      help: i18n.t('ListSearchTips.ExcludeHelp')
+      label: i18n.t('ListSearchTips.MatchByField', { mode }),
+      help: excluded ? i18n.t('ListSearchTips.ExcludeHelp') : undefined
     }
   }
   const { field, raw, pos, closeAt } = context.value
-  if (!raw || field.value !== 'search' || draftIssue.value) return searchGuide.value
-  const canAppend = (pos === draft.value.length || pos === closeAt) && availableJoins.value.length
-  return {
-    ...searchGuide.value,
-    label: canAppend
-      ? i18n.t('ListSearchTips.FieldHintWithAppend')
-      : i18n.t('ListSearchTips.FilterOrPressEnter')
+  if (!raw || field.value !== 'search' || draftIssue.value) {
+    return selectionTip(searchGuide.value, 'field')
   }
+  const canAppend = (pos === draft.value.length || pos === closeAt) && availableJoins.value.length
+  const label = canAppend
+    ? i18n.t('ListSearchTips.FieldHintWithAppend')
+    : i18n.t('ListSearchTips.FilterOrPressEnter')
+  return selectionTip({ ...searchGuide.value, label }, 'field')
 }
 
 function emptyValueHint(field, mode) {
@@ -1550,11 +1551,11 @@ const menuTip = computed(() => {
   // typing it here would actually open the list of logical operators.
   if (!raw || (pos !== draft.value.length && pos !== closeAt) || draftIssue.value) return
   const canAppend = availableJoins.value.length && !hasOpenKeywordQuote(draft.value)
-  return withCaseHint({
+  return {
     label: canAppend
       ? i18n.t('ListSearchTips.SearchOrAppend')
       : i18n.t('ListSearchTips.SubmitSearch')
-  })
+  }
 })
 
 const open = computed(
@@ -1874,10 +1875,6 @@ function choose(item) {
     return item.run()
   }
   const { start, valueStart, term, pos } = context.value
-  if (isFieldMode(item.kind)) {
-    const prefix = item.kind === 'field-multi-mode' ? item.value + ' ' : item.value
-    return replace(pos, Math.max(pos, valueStart), prefix)
-  }
   if (item.kind === 'field') {
     const prefix = fieldPrefix(item.value, item.symbol, item.label, item.excluded)
     // Complete only the typed prefix. Preserve both the value to the right
@@ -2076,6 +2073,18 @@ async function resolveAliases(missing, text) {
   return [...missing.keys()].every(current)
 }
 
+function incompleteExpressionHint() {
+  const { clauses, joins } = parsed.value
+  const incompleteList = clauses.some(
+    (clause) => clause.list && (clause.listEnd == null || clause.terms.some((term) => !term.text))
+  )
+  if (incompleteList) return i18n.t('ListSearchTips.CompleteList')
+  const last = joins.at(-1)
+  if (last && !last.implicit && last.end === draft.value.trimEnd().length) {
+    return i18n.t('ListSearchTips.MissingCondition', { operator: last.value })
+  }
+}
+
 async function submit(text = draft.value) {
   if (composing.value) return
   if (text === draft.value && pendingComma.value != null) {
@@ -2103,14 +2112,9 @@ async function submit(text = draft.value) {
   }
   if (result.error) {
     const field = result.field
-    if (
-      result.error === 'SearchInvalidExpression' &&
-      parsed.value.clauses.some(
-        (clause) =>
-          clause.list && (clause.listEnd == null || clause.terms.some((term) => !term.text))
-      )
-    ) {
-      error.value = i18n.t('ListSearchTips.CompleteList')
+    const hint = result.error === 'SearchInvalidExpression' && incompleteExpressionHint()
+    if (hint) {
+      error.value = hint
       return
     }
     // A partial node name filters the choices. Only a resolved node can be submitted.
@@ -2137,7 +2141,9 @@ async function submit(text = draft.value) {
     }
     const messages = {
       SearchInvalidExpression: i18n.t('SearchInvalidExpression'),
-      SearchMixedLogic: i18n.t('SearchMixedLogic'),
+      SearchMixedLogic: result.betweenGroups
+        ? i18n.t('SearchMixedLogic')
+        : i18n.t('ListSearchTips.GroupRule'),
       SearchNestedGroup: i18n.t('SearchNestedGroup'),
       SearchTooManyAlternatives: i18n.t('SearchTooManyAlternatives'),
       SearchInvalidUUID: i18n.t('SearchInvalidUUID'),

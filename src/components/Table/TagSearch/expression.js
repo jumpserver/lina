@@ -506,8 +506,9 @@ export function parseExpression(text, schema) {
   const grouped = groupDraft(text, tokens)
   if (grouped.text !== text) tokens = tokenize(grouped.text, schema)
   if (tokens.error) return { error: tokens.error }
-  const { logic, error } = expressionLogic(tokens)
-  if (error) return { error }
+  const grouping = expressionLogic(tokens)
+  if (grouping.error) return grouping
+  const { logic } = grouping
   const conditions = []
   for (const [index, { field, terms, mode, symbol, list }] of tokens.clauses.entries()) {
     const key = field.value

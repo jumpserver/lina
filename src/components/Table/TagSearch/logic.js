@@ -63,7 +63,9 @@ export function joinAtCaret(tokens, pos) {
 export function expressionLogic(tokens) {
   const levels = new Map()
   for (const { block, value } of tokens.joins) {
-    if (levels.has(block) && levels.get(block) !== value) return { error: 'SearchMixedLogic' }
+    if (levels.has(block) && levels.get(block) !== value) {
+      return { error: 'SearchMixedLogic', betweenGroups: !!tokens.blocks && !block }
+    }
     levels.set(block, value)
   }
   const outer = tokens.blocks ? levels.get(0) || 'AND' : 'AND'
