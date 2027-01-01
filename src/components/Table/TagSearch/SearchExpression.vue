@@ -146,7 +146,7 @@
               "
               @pointermove="pointOption(section.offset + i, $event)"
               @pointerleave="pointed = -1"
-              @click.stop="onOptionClick(item)"
+              @click.stop="choose(item)"
             >
               <span class="suggestion-title">
                 <span
@@ -1004,7 +1004,6 @@ const suggestions = computed(() => {
     }
   }
   const results = []
-  const multiple = list || canOr(field, mode)
   const choices = field.children || (catalogue.value && field.candidates)
   if (choices?.length) {
     const keyword = searchValue(field, raw)
@@ -1050,7 +1049,6 @@ const suggestions = computed(() => {
         logo: field.protocolPairs ? undefined : choiceLogo(field, child.value),
         label,
         value: String(child.value),
-        multiple,
         path: field.tree ? child.path : undefined
       })
       if (field.tree && results.length >= SUGGESTION_LIMIT) break
@@ -1883,11 +1881,6 @@ function fillSuggestion(item) {
   } else {
     appendClause(item.at, pos, item.value)
   }
-}
-
-function onOptionClick(item) {
-  choose(item)
-  if (item.kind === 'choice' && !item.multiple) return submit()
 }
 
 function moveSelection(step) {
