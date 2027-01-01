@@ -1107,7 +1107,10 @@ export default {
       }
       // Closing the shared chip removes every copy. Clearing a particular
       // menu still only clears that control.
-      for (const copy of condition.duplicates || []) this.removeSearchCondition(copy)
+      for (const copy of condition.duplicates || []) this.removeConditionSource(copy)
+      this.removeConditionSource(condition)
+    },
+    removeConditionSource(condition) {
       switch (condition.source) {
         case 'global':
           this.globalSearch = null

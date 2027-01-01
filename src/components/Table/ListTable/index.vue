@@ -741,7 +741,7 @@ export default {
     },
     conflictingColumns(conflicts) {
       return filterTerms(this.columnQuery)
-        .filter(conflicts)
+        .filter((term) => conflicts(term))
         .map((term) => term.key)
     },
     // Only the changed selection may displace contradictory standalone
@@ -771,8 +771,9 @@ export default {
         conflicts
       )
     },
-    search(attrs = {}, controls, submitted, editingColumn) {
-      this.searchQuery = attrs || {}
+    search(query, controls, submitted, editingColumn) {
+      const attrs = query || {}
+      this.searchQuery = attrs
       if (submitted) {
         if (editingColumn) delete this.columnQuery[editingColumn]
         this.reconcileFilters(
@@ -816,7 +817,7 @@ export default {
       if (!this.actionInit) this.overrideDefaults(attrs)
       this.applyFilter(attrs, 'column', attrs)
     },
-    filter(attrs = {}, changed) {
+    filter(attrs, changed) {
       this.filterQuery = attrs || {}
       this.applyFilter(this.filterQuery, 'quick', changed)
     },
