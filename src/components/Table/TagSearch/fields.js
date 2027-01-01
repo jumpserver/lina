@@ -341,9 +341,10 @@ export function validSearchValue(field, value, operator = 'exact') {
 function validProtocol(text, exact) {
   // Colons may be part of a custom name. Only a numeric suffix denotes a port.
   const pair = text.includes('/') ? text : text.replace(/[:：]\s*((?:[+-]\s*)?\d+)$/u, '/$1')
-  const [protocol, port] = pair.split('/', 2).map((part) => part.trim())
-  if (port === undefined) return true
-  if (pair.indexOf('/') !== pair.lastIndexOf('/')) return false
+  const slash = pair.lastIndexOf('/')
+  if (slash === -1) return true
+  const protocol = pair.slice(0, slash).trim()
+  const port = pair.slice(slash + 1).trim()
   // A partial lookup such as /22 or ssh/0 can match part of an endpoint.
   if (!port) return !exact && !!protocol
   return (!exact || !!protocol) && /^[0-9]{1,5}$/.test(port) && Number(port) <= 65535

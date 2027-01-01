@@ -168,14 +168,16 @@ export function quoteValue(text, keywordSchema) {
 function protocolValue(value) {
   // Prefer an explicit slash. Never reinterpret the minus in ssh:-2 as
   // a separator and turn a negative port into a positive one.
-  const slash = value.indexOf('/')
+  const slash = value.lastIndexOf('/')
   if (slash !== -1) {
     return value.slice(0, slash).trimEnd() + '/' + value.slice(slash + 1).trimStart()
   }
   const colon = Math.max(value.lastIndexOf(':'), value.lastIndexOf('：'))
   if (colon !== -1) {
     const port = value.slice(colon + 1).trim()
-    return /^\d+$/u.test(port) ? value.slice(0, colon).trimEnd() + '/' + port : value
+    if (/^\d+$/u.test(port)) return value.slice(0, colon).trimEnd() + '/' + port
+    if (/^[+-]\s*\d+$/u.test(port)) return value
+    // A colon can belong to the name in a pasted label like custom:db-2222.
   }
   const suffix = /([-–—\s])(\d+)$/u.exec(value)
   if (!suffix) return value
