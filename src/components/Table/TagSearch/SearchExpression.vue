@@ -256,7 +256,14 @@ import LiteralSearchShortcut from './LiteralSearchShortcut.vue'
 import SearchMenuHeading from './SearchMenuHeading.vue'
 import SearchHelpPanel from './SearchHelpPanel.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
-import { listOperators, matchesOption, modeFor, multiValueModes, valueLimit } from './fields'
+import {
+  acceptsComma,
+  listOperators,
+  matchesOption,
+  modeFor,
+  multiValueModes,
+  valueLimit
+} from './fields'
 import { expressionLogic, groupForJoin, joinAtCaret } from './logic'
 import { replaceSyntax, trackInput } from './searchAction'
 import {
@@ -461,12 +468,12 @@ const awaitingJoinSpace = computed(() => {
   return parsed.value.joins.some((join) => !join.implicit && join.end === pos)
 })
 
-// Only exact matches resolve remote values. ANY and ALL take free-form
-// keywords, and a colon on an exact-only field still needs confirmation.
-function candidateSource({ field, symbol }) {
-  if (!field.catalogue || (symbol !== '=' && symbol !== 'IN')) return
-  const modes = symbol === 'IN' ? multiValueModes(field) : matchingModes(field)
-  if (modes.some((item) => item.symbol === symbol)) return field.catalogue
+// An exact-only field keeps a manually typed colon after confirmation.
+// Resolve candidates by the parsed comparison, including on paste and submit.
+function candidateSource({ field, mode }) {
+  if (!field.catalogue || (mode !== 'exact' && mode !== 'in')) return
+  const modes = mode === 'in' ? multiValueModes(field) : matchingModes(field)
+  if (modes.some((item) => item.operator === mode)) return field.catalogue
 }
 // A typed "=" goes straight to the value list, with IN as an optional shortcut.
 const directLookup = computed(() => {
@@ -494,7 +501,7 @@ const choosingMode = computed(() => {
   return true
 })
 const catalogue = computed(() => {
-  const { pos, valueStart, field } = context.value
+  const { pos, valueStart, field, symbol } = context.value
   if (
     !focused.value ||
     dismissed.value ||
@@ -506,7 +513,7 @@ const catalogue = computed(() => {
   ) {
     return
   }
-  if (choosingMode.value && !directLookup.value && canExclude(field)) return
+  if (choosingMode.value && !directLookup.value && (symbol === ':' || canExclude(field))) return
   if (context.value.list && !context.value.inList) return
   return candidateSource(context.value)
 })
@@ -1023,7 +1030,7 @@ const suggestions = computed(() => {
     for (const child of choices) {
       if (used.has(child.value)) continue
       // A comma in a stored value cannot round-trip through the CSV lookup.
-      if (list && /[,，]/u.test(child.value)) continue
+      if (/[,，]/u.test(child.value) && !acceptsComma(field, mode)) continue
       const label = field.choiceNames.labels.get(String(child.value))
       if (field.tree) {
         if (
@@ -1191,7 +1198,7 @@ function describeField(field) {
   if (exact || field.children?.length) addValues(field, (exact ?? modes[0]).label)
   for (const { label, value, icon, operator } of lists) {
     addMode(field, operator, { label, icon })
-    if (candidateSource({ field, symbol: value })) addValues(field, value)
+    if (candidateSource({ field, mode: operator })) addValues(field, value)
   }
   const excludeKey = canExclude(field) ? props.schema.pairs.get(field.value) : undefined
   if (excludeKey) {
@@ -2112,12 +2119,15 @@ async function submit(text = draft.value) {
       SearchNestedGroup: i18n.t('SearchNestedGroup'),
       SearchTooManyAlternatives: i18n.t('SearchTooManyAlternatives'),
       SearchInvalidUUID: i18n.t('SearchInvalidUUID'),
+      SearchInvalidIP: i18n.t('SearchInvalidIP'),
+      SearchInvalidProtocol: i18n.t('SearchInvalidProtocol'),
       SearchUnknownField: i18n.t('SearchUnknownField'),
       SearchUnsupportedOr: i18n.t('SearchUnsupportedOr'),
       SearchUnsupportedAnd: i18n.t('SearchUnsupportedAnd')
     }
-    const message = messages[result.error]
-    error.value = label && parsed.value.clauses.length > 1 ? label + ' · ' + message : message
+    const fieldLabel = parsed.value.clauses.length > 1 && label
+    const invalidTerm = result.invalidTerm && result.invalidTerm.length <= 64 && result.invalidTerm
+    error.value = [fieldLabel, invalidTerm, messages[result.error]].filter(Boolean).join(' · ')
     return
   }
   // A valid draft may exceed the limit when combined with previous chips.

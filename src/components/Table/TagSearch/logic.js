@@ -1,3 +1,4 @@
+import { conditionValues } from './fields.js'
 import { replaceSyntax } from './searchAction.js'
 
 // Group only when completing a join from the suggestions menu.
@@ -99,7 +100,7 @@ export function logicalBlocks(conditions) {
 // only the AND blocks, e.g. (A AND B) OR C -> (A OR C) AND (B OR C).
 // Bound the product before allocating it, using Core's 32-value limit.
 export const maxOrTerms = 32
-const cost = (group) => group.reduce((sum, tag) => sum + String(tag.value).split(',').length, 0)
+const cost = (group) => group.reduce((sum, tag) => sum + conditionValues(tag).length, 0)
 function alternativeGroups(conditions) {
   const blocks = logicalBlocks(conditions)
   if (blocks.length < 2 || blocks[0].outer !== 'OR') {

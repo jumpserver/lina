@@ -5832,6 +5832,8 @@
   "SavedSearchConditionsEmpty": "Aucun filtre enregistré",
   "RecentSearchesEmpty": "Aucune recherche récente",
   "SearchConditionsClearAll": "Effacer tous les filtres",
+  "SearchInvalidIP": "Saisissez une adresse IP valide",
+  "SearchInvalidProtocol": "Saisissez un protocole et un port valides, par exemple ssh/22",
   "SearchInvalidUUID": "Saisissez un UUID valide",
   "SearchOperatorExclude": "Exclure",
   "SearchOperatorExcludeMatch": "Exclure les correspondances",

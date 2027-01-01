@@ -1,3 +1,5 @@
+import { isValidIPAddress } from '../../../utils/ip.js'
+
 // Resolve list capabilities once for the editor, table headers and applied
 // conditions. A displayed alias always keeps its original API parameter.
 const lookup = /__(exact|in|icontains|icontains_any|icontains_all|startswith)$/
@@ -105,6 +107,28 @@ export function canRepeat(field, mode) {
 
 export function canOr(field, mode) {
   return field.multiple !== false && operators(field).includes(multi[mode])
+}
+
+// A quoted comma is data for a scalar lookup. Some custom filters always
+// consume CSV, even when a single alternative is selected.
+export function acceptsComma(field, mode) {
+  const supported = operators(field)
+  return (
+    field.value !== 'search' &&
+    !field.conjoined &&
+    supported.includes(mode) &&
+    Object.hasOwn(symbols, mode) &&
+    !(field.custom && (supported.includes('in') || supported.includes('icontains_any')))
+  )
+}
+
+export function scalarWithComma({ operator, value }) {
+  return Object.hasOwn(symbols, operator) && typeof value === 'string' && /[,，]/u.test(value)
+}
+
+export function conditionValues(tag) {
+  if (typeof tag.value !== 'string' || tag.literal || scalarWithComma(tag)) return [tag.value]
+  return tag.value.split(/[,，]/u)
 }
 
 export function valueLimit(field) {
@@ -290,10 +314,15 @@ function validCalendarValue(text, withTime) {
 
 // Validate only the types that the current list advertises. IDs in other
 // tables can be integers or strings instead of UUIDs.
-export function validSearchValue(field, value) {
+export function validSearchValue(field, value, operator = 'exact') {
   if (!['number', 'string', 'boolean'].includes(typeof value)) return false
   const text = String(value).trim()
   if (!text) return false
+  const exact = operator === 'exact' || operator === 'in'
+  if (field?.ipProtocol && exact) return isValidIPAddress(text, field.ipProtocol)
+  if (field?.protocolPairs || field?.positivePortProtocols) {
+    return validProtocol(text, exact, field.positivePortProtocols)
+  }
   switch (field?.type) {
     case 'uuid':
       return /^(?:[a-f\d]{32}|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})$/i.test(text)
@@ -309,6 +338,19 @@ export function validSearchValue(field, value) {
     default:
       return true
   }
+}
+
+function validProtocol(text, exact, positivePorts) {
+  const [protocol, port] = text.split('/', 2).map((part) => part.trim())
+  if (text.includes(':') || text.includes('：') || text.indexOf('/') !== text.lastIndexOf('/')) {
+    return false
+  }
+  if (port === undefined) return true
+  // A partial lookup such as /22 or ssh/0 can match part of an endpoint.
+  if (!port) return !exact && !!protocol
+  if (!/^[0-9]{1,5}$/.test(port) || Number(port) > 65535) return false
+  if (!exact) return true
+  return !!protocol && (Number(port) !== 0 || !positivePorts?.includes(protocol.toLowerCase()))
 }
 
 export function displayOption(field, condition) {

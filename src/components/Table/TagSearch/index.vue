@@ -18,7 +18,14 @@
 import { isEqual } from 'lodash-es'
 import SearchExpression from './SearchExpression.vue'
 import { compileAlternatives } from './logic'
-import { fieldKey, lookupOperator, operators, valueLimit } from './fields'
+import {
+  acceptsComma,
+  fieldKey,
+  lookupOperator,
+  operators,
+  scalarWithComma,
+  valueLimit
+} from './fields'
 import {
   displayOption,
   keywordBatches,
@@ -41,7 +48,7 @@ function compoundGroups(tags) {
     const protocolList = tag.key === 'protocols' && tag.operator === 'icontains_any'
     if (
       seen.has(tag.groupId) ||
-      (!protocolList && !tag.literal && String(tag.value).includes(','))
+      (!protocolList && !tag.literal && String(tag.value).includes(',') && !scalarWithComma(tag))
     ) {
       compound.add(tag.groupId)
     }
@@ -154,6 +161,12 @@ export default {
   methods: {
     buildQuery(tags) {
       const data = {}
+      // Repeated scalar parameters preserve literal commas that ALL would split.
+      const scalarKeys = new Set(
+        tags
+          .filter((tag) => tag.operator === 'icontains' && /[,，]/u.test(tag.value))
+          .map((tag) => tag.key)
+      )
       const { groups = [], members } = tags.some((tag) => tag.logic || tag.orGroup)
         ? compileAlternatives(tags)
         : {}
@@ -231,7 +244,11 @@ export default {
           const queryKey = this.getQueryKeyForOperator(key, operator, condition.displayName)
           if (field?.conjoined) {
             appendMergedValues(queryKey, value)
-          } else if (!field?.custom && ['icontains', 'icontains_all'].includes(operator)) {
+          } else if (
+            !field?.custom &&
+            !scalarKeys.has(key) &&
+            ['icontains', 'icontains_all'].includes(operator)
+          ) {
             appendContainsValue(queryKey, value, operator === 'icontains_all')
           } else {
             appendValue(queryKey, value)
@@ -458,22 +475,28 @@ export default {
       if (condition.orGroup && !field?.allowOr) return
       const literal = keyword && condition.literal === true
       if (literal && (typeof condition.value !== 'string' || !condition.value.trim())) return
-      const values = literal
-        ? [condition.value]
-        : this.normalizeConditionValues(
-            field?.tree && condition.node ? condition.node.id : condition.value
-          )
-      if (!values.length) return
       const editorField = this.editorSchema?.names.get(key.toLowerCase())
+      const hasComma = editorField && scalarWithComma(condition)
+      const values =
+        literal || hasComma
+          ? [condition.value]
+          : this.normalizeConditionValues(
+              field?.tree && condition.node ? condition.node.id : condition.value
+            )
+      if (!values.length) return
       const display = editorField?.displayOptions && displayOption(editorField, condition)
-      if (editorField && !values.every((item) => validSearchValue(display || editorField, item))) {
-        return
-      }
       const value = values.join(',')
       const supported = display?.operators || this.getSupportedOperators(key)
       const fallback = display?.operators?.[0] || this.getDefaultOperator(key, value)
       const operator = supported.includes(condition.operator) ? condition.operator : fallback
       if (!supported.includes(operator)) return
+      if (hasComma && !acceptsComma(display || editorField, operator)) return
+      if (
+        editorField &&
+        !values.every((item) => validSearchValue(display || editorField, item, operator))
+      ) {
+        return
+      }
       if (values.length > 1) {
         if (values.length > valueLimit(field)) return
         if (!['in', 'icontains_all', 'icontains_any'].includes(operator)) return

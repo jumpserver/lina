@@ -50,6 +50,14 @@ function parseAddress(value) {
   }
 }
 
+export function isValidIPAddress(value, protocol = 'both') {
+  if (typeof value !== 'string' || value.includes('%')) return false
+  const address = parseAddress(value.trim())
+  if (!address) return false
+  const family = protocol.toLowerCase()
+  return family === 'both' || family === (address.bits === 32 ? 'ipv4' : 'ipv6')
+}
+
 export function getAssetAddressKey(value) {
   if (typeof value !== 'string') return null
   const address = value.trim()

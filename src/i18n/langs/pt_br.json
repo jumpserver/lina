@@ -5739,6 +5739,8 @@
   "SavedSearchConditionsEmpty": "Nenhum filtro salvo",
   "RecentSearchesEmpty": "Nenhuma pesquisa recente",
   "SearchConditionsClearAll": "Limpar todos os filtros",
+  "SearchInvalidIP": "Insira um endereço IP válido",
+  "SearchInvalidProtocol": "Insira um protocolo e uma porta válidos, como ssh/22",
   "SearchInvalidUUID": "Insira um UUID válido",
   "SearchOperatorExclude": "Excluir",
   "SearchOperatorExcludeMatch": "Excluir correspondências",

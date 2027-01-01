@@ -5738,6 +5738,8 @@
   "SavedSearchConditionsEmpty": "Нет сохранённых фильтров",
   "RecentSearchesEmpty": "Нет недавних запросов",
   "SearchConditionsClearAll": "Сбросить все фильтры",
+  "SearchInvalidIP": "Введите корректный IP-адрес",
+  "SearchInvalidProtocol": "Введите корректные протокол и порт, например ssh/22",
   "SearchInvalidUUID": "Введите корректный UUID",
   "SearchOperatorExclude": "Исключить",
   "SearchOperatorExcludeMatch": "Исключить совпадения",

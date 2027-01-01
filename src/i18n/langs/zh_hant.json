@@ -5743,6 +5743,8 @@
   "SavedSearchConditionsEmpty": "尚無已儲存的篩選條件",
   "RecentSearchesEmpty": "尚無最近的搜尋紀錄",
   "SearchConditionsClearAll": "清除所有條件",
+  "SearchInvalidIP": "請輸入有效的 IP 位址",
+  "SearchInvalidProtocol": "請輸入有效的通訊協定和連接埠，例如 ssh/22",
   "SearchInvalidUUID": "請輸入有效的 UUID",
   "SearchOperatorExclude": "排除",
   "SearchOperatorExcludeMatch": "排除比對",

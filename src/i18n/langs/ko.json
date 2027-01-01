@@ -5741,6 +5741,8 @@
   "SavedSearchConditionsEmpty": "저장한 필터가 없습니다",
   "RecentSearchesEmpty": "최근 검색 기록이 없습니다",
   "SearchConditionsClearAll": "모든 조건 지우기",
+  "SearchInvalidIP": "올바른 IP 주소를 입력하세요",
+  "SearchInvalidProtocol": "올바른 프로토콜과 포트를 입력하세요 (예: ssh/22)",
   "SearchInvalidUUID": "올바른 UUID를 입력하세요",
   "SearchOperatorExclude": "제외",
   "SearchOperatorExcludeMatch": "일치 항목 제외",

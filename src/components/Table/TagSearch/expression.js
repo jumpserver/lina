@@ -1,7 +1,9 @@
 import { compileAlternatives, expressionLogic, logicalBlocks } from './logic.js'
 import {
+  acceptsComma,
   canOr,
   canRepeat,
+  conditionValues,
   displayOption,
   fieldSymbol,
   isChoice,
@@ -10,6 +12,7 @@ import {
   multi,
   multiValueModes,
   operators,
+  scalarWithComma,
   validSearchValue,
   valueLimit
 } from './fields.js'
@@ -385,11 +388,11 @@ export function tokenize(text, schema, { keywordOnly = false, keywordJoins } = {
         const end = joinPattern.lastIndex
         const value = join[1].toUpperCase() === 'AND' ? 'AND' : 'OR'
         addJoin(pos, end, value)
-        // A quoted keyword needs its own filter_or entry. Joining it with
-        // a pipe would split the literal phrase into separate search words.
+        // Keep quoted alternatives separate until we know their actual values.
+        // A literal phrase or comma cannot be packed into a pipe or CSV list.
         const phrase =
-          previous.field === schema.keyword &&
           previous.field.allowOr &&
+          (previous.field === schema.keyword || canOr(previous.field, previous.mode)) &&
           (quotedInput(previous.terms.at(-1).text) != null ||
             quotePairs[text.slice(end).trimStart()[0]])
         // A free-text arm after a named field keeps its scope and the entire
@@ -482,11 +485,14 @@ export function validSearchConditions(conditions, fields) {
       ) {
         return false
       }
-      const values = typeof tag.value === 'string' ? tag.value.split(/[,，]/) : [tag.value]
+      if (field && scalarWithComma(tag) && !acceptsComma(display || field, tag.operator)) {
+        return false
+      }
+      const values = conditionValues(tag)
       if (values.length > valueLimit(field)) return false
       return values.every(
         (value) =>
-          validSearchValue(display || field, value) &&
+          validSearchValue(display || field, value, tag.operator) &&
           (!field?.children?.length ||
             field.children.some((item) => String(item.value) === String(value)))
       )
@@ -503,6 +509,13 @@ function validateAlternatives(conditions, fields) {
       if (!fields.get(tag.key)?.allowOr) return 'SearchUnsupportedOr'
     }
   }
+}
+
+function invalidValueMessage(field) {
+  if (field.ipProtocol) return 'SearchInvalidIP'
+  if (field.protocolPairs || field.positivePortProtocols) return 'SearchInvalidProtocol'
+  if (field.type === 'uuid') return 'SearchInvalidUUID'
+  return 'SearchInvalidExpression'
 }
 
 export function parseExpression(text, schema, options) {
@@ -538,13 +551,16 @@ export function parseExpression(text, schema, options) {
         return { error: 'SearchInvalidChoice', field, value: term.text }
       }
       const value = submittedValue(field, mode, raw, choice)
-      if (!validSearchValue(field, value)) {
+      if (!validSearchValue(field, value, mode)) {
         return {
-          error: field.type === 'uuid' ? 'SearchInvalidUUID' : 'SearchInvalidExpression',
-          field
+          error: invalidValueMessage(field),
+          field,
+          ...(terms.length > 1 && { invalidTerm: term.text })
         }
       }
-      if (!phrase && /[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
+      if (!phrase && /[,，]/u.test(value) && (terms.length > 1 || !acceptsComma(field, mode))) {
+        return { error: 'SearchInvalidExpression', field }
+      }
       values.add(value)
     }
     if (!list && values.size > 1 && !canOr(field, mode)) {
@@ -593,7 +609,7 @@ export function parseExpression(text, schema, options) {
   if (
     tokens.clauses.length > 1 &&
     tokens.joins.every((join) => join.value === 'OR') &&
-    !conditions.some((condition) => condition.literal) &&
+    !conditions.some((condition) => condition.literal || scalarWithComma(condition)) &&
     canOr(first.field, first.mode) &&
     tokens.clauses.every(({ field, mode }) => field === first.field && mode === first.mode)
   ) {
@@ -639,10 +655,10 @@ function valueLabels(valueLabel) {
   return typeof valueLabel === 'string' && valueLabel ? valueLabel.split(',') : []
 }
 
-function displayValues({ value, valueLabel, literal }) {
-  if (literal) return [value]
-  const labels = valueLabels(valueLabel)
-  return labels.length && labels.every(Boolean) ? labels : String(value).split(',')
+function displayValues(condition) {
+  const labels = valueLabels(condition.valueLabel)
+  if (!condition.literal && labels.length && labels.every(Boolean)) return labels
+  return conditionValues(condition).map(String)
 }
 
 function conditionParts(condition, display, schema, single) {
@@ -681,7 +697,7 @@ function conditionParts(condition, display, schema, single) {
         ? 'exact'
         : 'icontains'
   const repeat = operator === 'icontains_all'
-  const values = display ? displayValues(condition) : String(value).split(',')
+  const values = display ? displayValues(condition) : conditionValues(condition).map(String)
   const choiceField = variant || schema?.names.get(key.toLowerCase())
   const choiceLabels =
     choiceField && matchChoiceNames(choiceField, operator, condition.multiMatch)?.labels
@@ -735,7 +751,7 @@ function groupParts(conditions, render, translate = (join) => join) {
     const wrap =
       blocks.length > 1 &&
       inner !== outer &&
-      (tags.length > 1 || tags.some((tag) => inner === 'OR' && String(tag.value).includes(',')))
+      (tags.length > 1 || tags.some((tag) => inner === 'OR' && conditionValues(tag).length > 1))
     if (index) join(outer, tags[0])
     if (wrap) parts.push({ type: 'operator', text: '(' })
     for (const [at, condition] of tags.entries()) {

@@ -5745,6 +5745,8 @@
   "SavedSearchConditionsEmpty": "保存したフィルターはありません",
   "RecentSearchesEmpty": "最近の検索履歴はありません",
   "SearchConditionsClearAll": "すべての条件をクリア",
+  "SearchInvalidIP": "有効な IP アドレスを入力してください",
+  "SearchInvalidProtocol": "有効なプロトコルとポートを入力してください（例：ssh/22）",
   "SearchInvalidUUID": "有効な UUID を入力してください",
   "SearchOperatorExclude": "除外",
   "SearchOperatorExcludeMatch": "一致を除外",
