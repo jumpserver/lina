@@ -1,4 +1,3 @@
-import { checkedFirst } from '../../utils/vue/dropdownSearch.js'
 import { labelHex } from '../Widgets/ILabel/colorPresets.js'
 
 export const LABEL_FOCUSABLE =
@@ -148,17 +147,16 @@ export function labelOptions({ labels, selected, query, binding, multipleByName,
       for (const option of values) option.checked = true
     }
     const inline = all.length === 1 && !multiple
-    values.sort(checkedFirst)
     result.push({
       id: name,
       inline,
       key,
-      checked: key.checked || values[0]?.checked === true,
+      checked: key.checked || values.some((option) => option.checked),
       options: inline ? values : [key, ...values],
       first: matchesKey ? key : values[0]
     })
   }
-  return result.sort(checkedFirst)
+  return result
 }
 
 // A page boundary or a value search can hide siblings. Check only those

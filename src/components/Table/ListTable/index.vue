@@ -39,10 +39,8 @@
         <QuickFilter
           ref="quickFilter"
           :filters="iQuickFilters"
-          :current-query="controlQuery"
           :summary="quickSummary"
           :table-url="tableUrl"
-          @remove-matching="removeQuickMatch"
           @active-change="activeQuickFilters = $event"
           @filter="filter"
         />
@@ -68,7 +66,7 @@
           :fill-height="resolvedFillHeight"
           :max-visible-rows="viewportFillHeight ? 50 : undefined"
           :filter-table="filterColumn"
-          :column-filter-query="controlQuery"
+          :column-filter-query="columnQuery"
           :excluded-filters="headerActions.searchConfig?.excludeFields"
           :single-choice-fields="headerActions.searchConfig?.singleChoiceFields"
           :search-fields="staticSearchFields"
@@ -93,7 +91,8 @@ import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
 import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
 import TableSkeleton from '../TableSkeleton.vue'
-import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
+import { matchingModes } from '../TagSearch/expression'
+import { conflictsWith, filterTerms } from '../TagSearch/conflicts'
 import { choiceIcon } from '../TagSearch/fieldIcon'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
@@ -148,8 +147,12 @@ export default {
       getFilterColumn: (key) =>
         this.tableConfig.columnsMeta?.[key] ||
         this.$refs.dataTable?.totalColumns?.find((column) => column.prop === key),
-      // A new editor submission replaces standalone filters on the same keys.
-      columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
+      filterConflictRules: () => this.conflictRules,
+      columnOrTermCount: (conflicts) =>
+        countColumnAlternatives(
+          this.columnParams.groups,
+          new Set(this.conflictingColumns(conflicts))
+        )
     }
   },
   setup(props) {
@@ -272,7 +275,6 @@ export default {
       activeQuickFilters: [],
       reloadTable: _.debounce(this._reloadTable, 300),
       searchQuery: {},
-      standaloneQuery: {},
       searchFields: [],
       columnQuery: {},
       filterQuery,
@@ -284,15 +286,10 @@ export default {
       return getSelectionColumnWidth(this.iTableConfig, this.$attrs)
     },
     ...mapGetters(['currentOrgIsRoot']),
-    controlQuery() {
-      // A header/shortcut can edit only a standalone filter. Never mirror
-      // one member of a compound expression as an independent selection.
-      return {
-        ...this.treeCondition?.query,
-        ...this.standaloneQuery,
-        ...this.filterQuery,
-        ...this.columnQuery
-      }
+    conflictRules() {
+      return (this.iQuickFilters || []).flatMap(({ options }) =>
+        options.filter((item) => item.conflicts)
+      )
     },
     staticSearchFields() {
       const fields = new Set()
@@ -467,17 +464,15 @@ export default {
       this.actionInit = false
       this.searchFields = []
       this.searchQuery = {}
-      this.standaloneQuery = {}
       this.columnQuery = {}
       this.filterQuery = defaultQuickQuery(this.quickFilters)
       this.updateInitQuery()
     },
     treeCondition(condition, previous) {
       if (!condition || _.isEqual(condition.snapshot, previous?.snapshot)) return
-      const fields = condition.fields
-      if (fields.some((key) => fieldKeys(this.getMergedQuery()).includes(key))) {
-        this.removeMatchingFilters(fields)
-      }
+      const before = this.getMergedQuery()
+      if (this.reconcileFilters('tree', filterTerms(condition.query))) return
+      if (!_.isEqual(before, this.getMergedQuery())) this.applyFilter({})
     },
     extraQuery: {
       handler() {
@@ -641,16 +636,20 @@ export default {
       if (groups.length) {
         query.filter_or = JSON.stringify([...orGroups(query), ...groups.map(({ terms }) => terms)])
       }
-      for (const [key, value] of Object.entries({ ...this.filterQuery, ...params })) {
-        if (isFalsey(value)) continue
-        // A quick or column filter can coexist with the same field in an AND group.
-        const current = query[key]
-        query[key] =
-          current != null &&
-          this.staticSearchFields.has(fieldKey(key)) &&
-          String(current) !== String(value)
-            ? [current, value].flat()
-            : value
+      // Each source contributes a separate AND term. An array of repeated
+      // parameters must not be confused with a single comma-separated IN.
+      for (const source of [this.filterQuery, params]) {
+        for (const [key, value] of Object.entries(source)) {
+          if (isFalsey(value)) continue
+          if (query[key] == null) {
+            query[key] = value
+            continue
+          }
+          const values = [query[key]].flat()
+          if (!values.some((item) => String(item) === String(value))) {
+            query[key] = [...values, value]
+          }
+        }
       }
       return query
     },
@@ -694,26 +693,13 @@ export default {
     clearTreeFilter() {
       return this.treeFilters?.clear()
     },
-    removeTreeConflicts(fields) {
-      if (this.treeCondition?.fields.some((key) => fields.includes(key))) this.clearTreeFilter()
-    },
-    removeQuickMatch(fields) {
-      this.removeTreeConflicts(fields)
-      this.removeMatchingFilters(fields)
-    },
-    removeMatchingFilters(fields) {
-      this.removeColumnConflicts(fields)
-      this.removeQuickFilterConflicts(Object.fromEntries(fields.map((key) => [key, ''])))
-      this.applyFilter({}, fields)
-    },
     removeColumnFilter(key, value) {
       const current = this.columnQuery[key]
       if (Array.isArray(current)) {
         const remaining = current.filter((item) => item !== value)
         return this.filterColumn({ [key]: remaining.length > 1 ? remaining : remaining[0] })
       }
-      this.removeColumnConflicts([fieldKey(key)])
-      this.applyFilter({ [key]: undefined })
+      this.filterColumn({ [key]: undefined })
     },
     async restoreListFilters(preset) {
       const available = this.$refs.dataTable?.totalColumns || []
@@ -743,29 +729,59 @@ export default {
       this.filterQuery = quick?.restoreFilters(filters) || {}
       return true
     },
-    // Standalone filters belong to the last control used, including boolean false.
-    removeQuickFilterConflicts(query, fields = fieldKeys(query, this.searchFields)) {
-      const remaining = this.$refs.quickFilter?.removeConflicts(query, fields)
+    // A deep link or an initial column selection overrides the page default
+    // before the first request. Once mounted, each control owns its selection.
+    overrideDefaults(attrs) {
+      const keys = Object.keys(attrs).filter((key) => Object.hasOwn(this.initQuery, key))
+      if (!keys.length) return
+      const remaining = this.$refs.quickFilter?.removeMatching((item) =>
+        keys.some((key) => Object.hasOwn(item.filter, key))
+      )
       if (remaining) this.filterQuery = remaining
     },
-    removeColumnConflicts(fields) {
-      const keys = Object.keys(this.columnQuery).filter((key) => fields.includes(fieldKey(key)))
-      if (!keys.length) return
-      for (const key of keys) delete this.columnQuery[key]
-      this.dataTable?.clearColumnFilters(keys)
+    conflictingColumns(conflicts) {
+      return filterTerms(this.columnQuery)
+        .filter(conflicts)
+        .map((term) => term.key)
     },
-    search(attrs = {}, controls = attrs, submitted) {
+    // Only the changed selection may displace contradictory standalone
+    // conditions. Removing an option or replaying a snapshot has no winner.
+    reconcileFilters(source, terms) {
+      if (!terms.length) return false
+      const fields = new Map(this.searchFields.map((field) => [field.value, field]))
+      const conflicts = conflictsWith(terms, fields, this.conflictRules)
+      if (source !== 'quick') {
+        const remaining = this.$refs.quickFilter?.removeMatching((item) =>
+          filterTerms(item.filter).some(conflicts)
+        )
+        if (remaining) this.filterQuery = remaining
+      }
+      if (source !== 'column') {
+        const keys = this.conflictingColumns(conflicts)
+        for (const key of keys) delete this.columnQuery[key]
+        if (keys.length) this.dataTable?.clearColumnFilters(keys)
+      }
+      if (source !== 'tree' && filterTerms(this.treeCondition?.query).some(conflicts)) {
+        this.clearTreeFilter()
+      }
+      if (source === 'tag') return false
+      return this.$refs.tableAction?.removeConflictingSearchConditions(
+        terms.map((term) => term.key),
+        undefined,
+        conflicts
+      )
+    },
+    search(attrs = {}, controls, submitted, editingColumn) {
       this.searchQuery = attrs || {}
-      this.standaloneQuery = controls || {}
-      const fields = submitted
-        ? conflictKeys(
-            submitted.filter((tag) => !tag.node).map((tag) => tag.key),
-            this.searchFields
-          )
-        : fieldKeys(this.standaloneQuery, this.searchFields)
-      this.removeQuickFilterConflicts(this.standaloneQuery, fields)
-      this.removeColumnConflicts(fields)
-      this.removeTreeConflicts(fields)
+      if (submitted) {
+        if (editingColumn) delete this.columnQuery[editingColumn]
+        this.reconcileFilters(
+          'tag',
+          submitted.filter((tag) => !tag.node)
+        )
+      } else if (!this.actionInit && this.waitForRouteFilters) {
+        this.overrideDefaults(controls || this.searchQuery)
+      }
       const init = this.updateInitQuery()
       this.$log.debug('ListTable: search table', attrs)
       this.$emit('tag-search', attrs)
@@ -793,26 +809,21 @@ export default {
         this.$message.warning(this.$t('SearchTooManyAlternatives'))
         return
       }
-      this.removeTreeConflicts(fieldKeys(attrs))
-      this.removeQuickFilterConflicts(attrs)
       for (const [key, value] of Object.entries(attrs)) {
         if (isFalsey(value)) delete this.columnQuery[key]
         else this.columnQuery[key] = value
       }
-      this.applyFilter(attrs)
+      if (!this.actionInit) this.overrideDefaults(attrs)
+      this.applyFilter(attrs, 'column', attrs)
     },
-    filter(attrs = {}) {
+    filter(attrs = {}, changed) {
       this.filterQuery = attrs || {}
-      const conflicts = this.$refs.quickFilter?.conflictingKeys(this.getMergedQuery()) || []
-      const fields = [...fieldKeys(this.filterQuery), ...conflicts]
-      this.removeTreeConflicts(fields)
-      this.removeColumnConflicts(fields)
-      this.applyFilter(this.filterQuery, fields)
+      this.applyFilter(this.filterQuery, 'quick', changed)
     },
-    applyFilter(attrs, fields = Object.keys(attrs)) {
+    applyFilter(attrs, source, changed) {
       this.$emit('tag-filter', attrs)
       // Removing a tag emits the updated search. Submit the combined query once.
-      if (this.$refs.tableAction?.removeConflictingSearchConditions(fields)) return
+      if (changed && this.actionInit && this.reconcileFilters(source, filterTerms(changed))) return
       const init = this.updateInitQuery()
       const merged = this.getMergedQuery()
       this.emitQueryChange()
