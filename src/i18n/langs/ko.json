@@ -259,7 +259,6 @@
   "Assets": "자산 관리",
   "AssetsAmount": "자산 수",
   "AssetsOfNumber": "자산 수",
-  "AssetsSelected": "선택된 자산",
   "AssetsTotal": "자산 총 수",
   "AssignedInfo": "승인 정보",
   "Assignee": "처리자",
@@ -1755,7 +1754,7 @@
   "ResourceSelectDraftHint": "확인 후에만 양식이 업데이트됩니다",
   "ResourceSelectEmpty": "{resource}을(를) 선택하세요",
   "ResourceSelectPendingAddConfirm": "선택한 {count}개 항목을 추가하고 계속하시겠습니까?",
-  "ResourceSelectPendingChangesConfirm": "선택한 {addCount}개 항목을 추가하고, 선택한 {removeCount}개 항목을 제거하고 계속하시겠습니까?",
+  "ResourceSelectPendingChangesConfirm": "{add}을 추가하고 {remove}을 제거한 뒤 계속하시겠습니까?",
   "ResourceSelectPendingRemoveConfirm": "선택한 {count}개 항목을 제거하고 계속하시겠습니까?",
   "ResourceSelectRemoveAll": "모두 제거",
   "ResourceSelectRemoveSelected": "선택 항목 제거 ({count})",
@@ -1797,7 +1796,6 @@
   "RoleUpdate": "역할 업데이트",
   "RoleUsers": "권한 사용자",
   "RowNumber": "일련번호",
-  "Rows": "행",
   "Rule": "조건",
   "RuleCount": "조건 수",
   "RuleDetail": "규칙 세부사항",
@@ -5903,5 +5901,8 @@
   "ServiceAccount": "서비스 계정",
   "SshKeyRules": {
     "ChangeWarning": "알고리즘이나 키 길이를 변경하면 새 키 쌍이 생성되고 이 템플릿을 따르는 계정에 즉시 적용됩니다. 연결이 끊기지 않도록 새 공개 키를 자산에 배포하세요."
-  }
+  },
+  "BulkDeleteConfirmMsg": "선택한 {count}개 항목을 삭제하시겠습니까?",
+  "BulkRemoveConfirmMsg": "선택한 {count}개 항목을 제거하시겠습니까?",
+  "ResourceSelectCheckedItems": "선택한 {count}개 항목"
 }

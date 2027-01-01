@@ -120,7 +120,7 @@ export default {
     },
     removeAsset(rows) {
       let patch_data
-      let msg
+      let confirmMsg
       if (Object.prototype.hasOwnProperty.call(rows, 'selectedRows')) {
         patch_data = rows.selectedRows.map((row) => {
           return {
@@ -128,7 +128,11 @@ export default {
             zone: null
           }
         })
-        msg = patch_data.length + ' ' + this.$t('Rows')
+        confirmMsg = this.$t(
+          'BulkRemoveConfirmMsg',
+          { count: patch_data.length },
+          patch_data.length
+        )
       } else {
         patch_data = [
           {
@@ -136,9 +140,9 @@ export default {
             zone: null
           }
         ]
-        msg = rows.row.name
+        confirmMsg = this.$t('removeWarningMsg') + ' ' + rows.row.name + ' ?'
       }
-      this.$confirm(this.$t('removeWarningMsg') + ' ' + msg + ' ?', {
+      this.$confirm(confirmMsg, {
         type: 'warning'
       })
         .then(() => {

@@ -3,7 +3,7 @@ import { terminateSession } from '@/api/sessions'
 export async function confirmAndTerminateSessions(vm, ids) {
   try {
     await vm.$confirm(
-      vm.$t('TerminateSessionConfirmMsg', { count: ids.length }),
+      vm.$t('TerminateSessionConfirmMsg', { count: ids.length }, ids.length),
       vm.$t('SessionTerminate'),
       {
         type: 'warning',
@@ -22,7 +22,9 @@ export async function confirmAndTerminateSessions(vm, ids) {
   if (count === ids.length) {
     vm.$message.success(vm.$t('TerminateTaskSendSuccessMsg'))
   } else {
-    vm.$message.warning(vm.$t('TerminateTaskSendPartialMsg', { count, total: ids.length }))
+    vm.$message.warning(
+      vm.$t('TerminateTaskSendPartialMsg', { count, total: ids.length }, ids.length)
+    )
   }
   return count
 }

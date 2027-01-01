@@ -154,7 +154,7 @@ export default {
     },
     removeSelected({ selectedRows, reloadTable }) {
       const forms = selectedRows.map(({ id, date_updated }) => ({ id, date_updated }))
-      const message = `${this.$t('DeleteWarningMsg')} ${forms.length} ${this.$t('Rows')} ?`
+      const message = this.$t('BulkDeleteConfirmMsg', { count: forms.length }, forms.length)
       return this.confirmDelete(message, url, { kind: this.kind, forms }, reloadTable)
     },
     remove({ row, reload }) {

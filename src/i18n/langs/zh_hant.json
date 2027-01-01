@@ -266,7 +266,6 @@
   "Assets": "資產",
   "AssetsAmount": "資產數量",
   "AssetsOfNumber": "資產數",
-  "AssetsSelected": "個資產已選擇",
   "AssetsTotal": "資產總數",
   "AssignedInfo": "審批資訊",
   "Assignee": "處理人",
@@ -1695,7 +1694,7 @@
   "ResourceSelectDraftHint": "確定後才會更新表單",
   "ResourceSelectEmpty": "請選擇{resource}",
   "ResourceSelectPendingAddConfirm": "新增已勾選的 {count} 項並繼續？",
-  "ResourceSelectPendingChangesConfirm": "新增已勾選的 {addCount} 項、移除已勾選的 {removeCount} 項並繼續？",
+  "ResourceSelectPendingChangesConfirm": "新增{add}、移除{remove}並繼續？",
   "ResourceSelectPendingRemoveConfirm": "移除已勾選的 {count} 項並繼續？",
   "ResourceSelectRemoveAll": "移除所有",
   "ResourceSelectRemoveSelected": "批次移除 ({count})",
@@ -1737,7 +1736,6 @@
   "RoleUpdate": "更新角色",
   "RoleUsers": "授權使用者",
   "RowNumber": "序號",
-  "Rows": "列",
   "Rule": "條件",
   "RuleCount": "條件數量",
   "RuleDetail": "規則詳情",
@@ -5905,5 +5903,8 @@
   "ServiceAccount": "服務帳號",
   "SshKeyRules": {
     "ChangeWarning": "變更演算法或金鑰長度會產生新的金鑰組，跟隨此範本的帳號將立即使用新金鑰。請及時將新公鑰推送至資產，以免連線失敗。"
-  }
+  },
+  "BulkDeleteConfirmMsg": "確定要刪除選中的 {count} 項嗎？",
+  "BulkRemoveConfirmMsg": "確定要移除選中的 {count} 項嗎？",
+  "ResourceSelectCheckedItems": "已勾選的 {count} 項"
 }

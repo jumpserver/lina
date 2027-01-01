@@ -36,7 +36,7 @@ export default {
         search: this.$t('SecurityLoginLimitLayout.SearchBlockedIPs'),
         empty: this.$t('SecurityLoginLimitLayout.NoBlockedIPs'),
         noMatch: this.$t('SecurityLoginLimitLayout.NoMatchingIPs'),
-        selected: (count) => this.$t('SecurityLoginLimitLayout.SelectedIPs', { count })
+        selected: (count) => this.$t('SecurityLoginLimitLayout.SelectedIPs', { count }, count)
       }
     }
   }

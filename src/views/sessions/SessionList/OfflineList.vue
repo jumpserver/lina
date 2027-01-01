@@ -91,11 +91,15 @@ export default {
       if (unavailableCount > 0) {
         try {
           await this.$confirm(
-            this.$t('DownloadReplayPartialConfirm', {
-              selected: selectedRows.length,
-              available: downloadableRows.length,
-              unavailable: unavailableCount
-            }),
+            this.$t(
+              'DownloadReplayPartialConfirm',
+              {
+                selected: selectedRows.length,
+                available: downloadableRows.length,
+                unavailable: unavailableCount
+              },
+              downloadableRows.length
+            ),
             this.$t('Confirm'),
             { type: 'warning' }
           )

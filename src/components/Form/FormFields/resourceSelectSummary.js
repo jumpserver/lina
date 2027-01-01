@@ -1,4 +1,7 @@
 import { createSourceIdCache } from '@/api/common'
+import { formatResourceSelectedCount } from './resourceSelectPlural'
+
+export { formatResourceSelectedCount, resolveResourceNameForCount } from './resourceSelectPlural'
 
 export function getResourceId(item, valueKey = 'id') {
   if (item && typeof item === 'object') {
@@ -75,10 +78,15 @@ export default {
       return this.summaryCountText
     },
     summaryCountText() {
-      return this.$t('ResourceSelectSelectedCount', {
-        count: this.selectedValue.length,
-        resource: this.displayResourceName
-      })
+      const locale = this.$i18n?.locale
+      const activeLocale = typeof locale === 'string' ? locale : locale?.value
+      return formatResourceSelectedCount(
+        this.$t.bind(this),
+        this.$tc?.bind(this),
+        activeLocale,
+        this.selectedValue.length,
+        this.displayResourceName
+      )
     }
   },
   watch: {

@@ -3,13 +3,19 @@
     <div class="term-header">
       <div class="header-text">{{ $tc('Output') }}</div>
       <div v-if="executionInfo.status" class="header-status">
-        <span class="status-item">
-          <el-link @click="viewConfirmRunAssets">
-            <span>{{ selectAssets.length }}</span>
-          </el-link>
-          <span style="display: inline-block" @click="viewConfirmRunAssets">
-            {{ $t('AssetsSelected') }}
-          </span>
+        <span class="status-item" @click="viewConfirmRunAssets">
+          <I18nT
+            keypath="AssetSelectSelectedCount"
+            :plural="selectAssets.length"
+            tag="span"
+            scope="global"
+          >
+            <template #count>
+              <el-link @click.stop="viewConfirmRunAssets">
+                <span>{{ selectAssets.length }}</span>
+              </el-link>
+            </template>
+          </I18nT>
         </span>
         <span class="status-item">
           <span>{{ $tc('Status') }}: </span>
@@ -65,6 +71,7 @@
 
 <script>
 import { markRaw } from 'vue'
+import { Translation } from 'vue-i18n'
 import { downloadText } from '@/utils/common/index'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
@@ -73,6 +80,7 @@ import { colorToRgba, getCssVar } from '@/utils/theme/color'
 
 export default {
   name: 'Term',
+  components: { I18nT: Translation },
   props: {
     showToolBar: {
       type: [Boolean, Object],

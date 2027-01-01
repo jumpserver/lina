@@ -256,7 +256,7 @@ export default {
       return (
         this.error ||
         (this.state.session?.has_password && remaining !== null && remaining > 0 && remaining < 5
-          ? this.$t('ScreenLock.AttemptsRemaining', { count: remaining })
+          ? this.$t('ScreenLock.AttemptsRemaining', { count: remaining }, remaining)
           : '')
       )
     },

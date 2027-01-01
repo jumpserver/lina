@@ -81,7 +81,7 @@ export default {
         search: this.$t('SecurityLoginLimitLayout.SearchLockedUsers'),
         empty: this.$t('SecurityLoginLimitLayout.NoLockedUsers'),
         noMatch: this.$t('SecurityLoginLimitLayout.NoMatchingUsers'),
-        selected: (count) => this.$t('SecurityLoginLimitLayout.SelectedUsers', { count })
+        selected: (count) => this.$t('SecurityLoginLimitLayout.SelectedUsers', { count }, count)
       }
     }
   },
