@@ -9034,6 +9034,16 @@ sources:
     pt_br: e2923364687b1
     ru: e2923364687b1
     vi: e2923364687b1
+  ListSearchTips.MixedLogicLevel:
+    es: 1824bb71e8c0c5
+    fr: 1824bb71e8c0c5
+    ja: 1824bb71e8c0c5
+    ko: 1824bb71e8c0c5
+    pt_br: 1824bb71e8c0c5
+    ru: 1824bb71e8c0c5
+    vi: 1824bb71e8c0c5
+    zh: 1824bb71e8c0c5
+    zh_hant: 1824bb71e8c0c5
   ListSearchTips.More:
     es: 173ebaa4ff45d1
     fr: 173ebaa4ff45d1

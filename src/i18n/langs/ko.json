@@ -5980,7 +5980,8 @@
     "TooManyValues": "{field}에 값을 최대 {limit}개까지 입력할 수 있습니다",
     "MatchByField": "필드별 {mode}",
     "EnterToFill": "Enter로 입력",
-    "MissingCondition": "{operator} 뒤에 조건을 추가하세요"
+    "MissingCondition": "{operator} 뒤에 조건을 추가하세요",
+    "MixedLogicLevel": "같은 단계에서 AND와 OR를 함께 사용할 수 없습니다. 괄호로 조건을 묶을 수 있습니다."
   },
   "SearchOperatorExcludeEquals": "같지 않음",
   "SearchOperatorExcludeContains": "포함하지 않음",

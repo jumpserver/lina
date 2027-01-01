@@ -5984,7 +5984,8 @@
     "TooManyValues": "{field}に指定できる値は最大 {limit} 個です",
     "MatchByField": "フィールドで{mode}",
     "EnterToFill": "Enter で入力",
-    "MissingCondition": "{operator} の後に条件を追加してください"
+    "MissingCondition": "{operator} の後に条件を追加してください",
+    "MixedLogicLevel": "同じ階層で AND と OR は併用できません。括弧で条件をグループ化できます。"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

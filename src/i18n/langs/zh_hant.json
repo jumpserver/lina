@@ -5982,7 +5982,8 @@
     "TooManyValues": "{field}最多支援 {limit} 個值",
     "MatchByField": "按屬性{mode}",
     "EnterToFill": "按 Enter 填入",
-    "MissingCondition": "請在 {operator} 後新增條件"
+    "MissingCondition": "請在 {operator} 後新增條件",
+    "MixedLogicLevel": "同一層不能混用 AND 和 OR，可用括號分組"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",

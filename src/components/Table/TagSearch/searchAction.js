@@ -1,17 +1,3 @@
-// Record selected field boundaries so Backspace can restore the chosen matching mode.
-export function confirmedSyntax(text, tokens) {
-  const spans = []
-  for (const { start, valueStart } of tokens.clauses) {
-    if (valueStart > start) spans.push({ start, end: valueStart })
-  }
-  for (const { start, end, type } of tokens.highlights) {
-    if (type === 'join' || (type === 'operator' && '()（）'.includes(text[start]))) {
-      spans.push({ start, end })
-    }
-  }
-  return spans.sort((a, b) => a.start - b.start)
-}
-
 // Discard only the spans touched by a replacement. Browser input offsets
 // and the parser both count UTF-16 code units.
 export function replaceSyntax(spans, start, end, length) {

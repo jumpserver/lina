@@ -5978,7 +5978,8 @@
     "TooManyValues": "{field}最多支持 {limit} 个值",
     "MatchByField": "按属性{mode}",
     "EnterToFill": "按回车填入",
-    "MissingCondition": "请在 {operator} 后添加条件"
+    "MissingCondition": "请在 {operator} 后添加条件",
+    "MixedLogicLevel": "同一层不能混用 AND 和 OR，可用括号分组"
   },
   "SearchOperatorExcludeEquals": "排除等于",
   "SearchOperatorExcludeContains": "排除包含",

@@ -5978,7 +5978,8 @@
     "TooManyValues": "{field} accepts up to {limit} values",
     "MatchByField": "{mode} by field",
     "EnterToFill": "Press Enter to insert",
-    "MissingCondition": "Add a condition after {operator}"
+    "MissingCondition": "Add a condition after {operator}",
+    "MixedLogicLevel": "Don’t mix AND and OR at the same level. You can group conditions with parentheses."
   },
   "SearchOperatorExcludeEquals": "Does not equal",
   "SearchOperatorExcludeContains": "Does not contain",

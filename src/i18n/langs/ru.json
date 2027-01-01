@@ -5977,7 +5977,8 @@
     "TooManyValues": "Для поля «{field}» можно указать не более {limit} значений",
     "MatchByField": "Фильтр по полю ({mode})",
     "EnterToFill": "Нажмите Enter для вставки",
-    "MissingCondition": "Добавьте условие после {operator}"
+    "MissingCondition": "Добавьте условие после {operator}",
+    "MixedLogicLevel": "Нельзя сочетать AND и OR на одном уровне. Условия можно сгруппировать с помощью скобок."
   },
   "SearchOperatorExcludeEquals": "Не равно",
   "SearchOperatorExcludeContains": "Не содержит",
