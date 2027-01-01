@@ -5745,6 +5745,8 @@
   "SavedSearchConditionsEmpty": "保存したフィルターはありません",
   "RecentSearchesEmpty": "最近の検索履歴はありません",
   "SearchConditionsClearAll": "すべての条件をクリア",
+  "SearchInvalidIP": "有効な IP アドレスを入力してください",
+  "SearchInvalidProtocol": "有効なプロトコルとポートを入力してください（例：ssh/22）",
   "SearchInvalidUUID": "有効な UUID を入力してください",
   "SearchOperatorExclude": "除外",
   "SearchOperatorExcludeMatch": "一致を除外",
@@ -5984,7 +5986,8 @@
     "TooManyValues": "{field}に指定できる値は最大 {limit} 個です",
     "MatchByField": "フィールドで{mode}",
     "EnterToFill": "Enter で入力",
-    "MissingCondition": "{operator} の後に条件を追加してください"
+    "MissingCondition": "{operator} の後に条件を追加してください",
+    "MixedLogicLevel": "同じ階層で AND と OR は併用できません。括弧で条件をグループ化できます。"
   },
   "SearchOperatorExcludeEquals": "等しくない",
   "SearchOperatorExcludeContains": "含まない",

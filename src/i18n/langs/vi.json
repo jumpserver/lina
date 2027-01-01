@@ -5741,6 +5741,8 @@
   "SavedSearchConditionsEmpty": "Chưa có bộ lọc đã lưu",
   "RecentSearchesEmpty": "Chưa có tìm kiếm gần đây",
   "SearchConditionsClearAll": "Xóa tất cả bộ lọc",
+  "SearchInvalidIP": "Nhập địa chỉ IP hợp lệ",
+  "SearchInvalidProtocol": "Nhập giao thức và cổng hợp lệ, ví dụ ssh/22",
   "SearchInvalidUUID": "Nhập UUID hợp lệ",
   "SearchOperatorExclude": "Loại trừ",
   "SearchOperatorExcludeMatch": "Loại trừ kết quả khớp",
@@ -5980,7 +5982,8 @@
     "TooManyValues": "{field} chấp nhận tối đa {limit} giá trị",
     "MatchByField": "Lọc theo trường ({mode})",
     "EnterToFill": "Nhấn Enter để điền",
-    "MissingCondition": "Thêm điều kiện sau {operator}"
+    "MissingCondition": "Thêm điều kiện sau {operator}",
+    "MixedLogicLevel": "Không thể dùng cả AND và OR ở cùng một cấp. Bạn có thể dùng dấu ngoặc đơn để nhóm các điều kiện."
   },
   "SearchOperatorExcludeEquals": "Không bằng",
   "SearchOperatorExcludeContains": "Không chứa",

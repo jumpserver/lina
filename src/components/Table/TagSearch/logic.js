@@ -1,8 +1,12 @@
+import { conditionValues } from './fields.js'
+import { replaceSyntax } from './searchAction.js'
+
+// Group only when completing a join from the suggestions menu.
 // Keep a chain of identical joins flat. At the first change of operator,
 // wrap only runs that use the other operator, never an existing group.
 // Lexer offsets keep quotes, translated labels and literal '(' intact.
-export function groupDraft(text, tokens, start = text.length, end = start) {
-  const unchanged = { text, start, end }
+export function groupForJoin(text, tokens, pos, spans) {
+  const unchanged = { text, pos, spans }
   if (tokens.error === 'SearchNestedGroup') return unchanged
   // A trailing word such as "or" could still become "order".
   const joins = tokens.joins.filter(
@@ -41,15 +45,13 @@ export function groupDraft(text, tokens, start = text.length, end = start) {
     inner = false
   }
   finishRun(text.length)
-  // At the end of a newly wrapped run the caret stays just inside ')'.
-  for (const [at, char] of edits.reverse()) {
-    text = text.slice(0, at) + char + text.slice(at)
-    if (start > at || (start === at && char === '(')) start += char.length
-    if (end > at || (end === at && char === '(')) end += char.length
+  // Track each insertion separately so the enclosed syntax survives grouping.
+  for (const [at, chars] of edits.reverse()) {
+    text = text.slice(0, at) + chars + text.slice(at)
+    spans = replaceSyntax(spans, at, at, chars.length)
+    if (pos > at || (pos === at && chars === '(')) pos += chars.length
   }
-  // The editor also uses the insertion offsets to distinguish automatic
-  // parentheses from characters the user actually entered.
-  return { text, start, end, edits }
+  return { text, pos, spans }
 }
 
 export function joinAtCaret(tokens, pos) {
@@ -98,7 +100,7 @@ export function logicalBlocks(conditions) {
 // only the AND blocks, e.g. (A AND B) OR C -> (A OR C) AND (B OR C).
 // Bound the product before allocating it, using Core's 32-value limit.
 export const maxOrTerms = 32
-const cost = (group) => group.reduce((sum, tag) => sum + String(tag.value).split(',').length, 0)
+const cost = (group) => group.reduce((sum, tag) => sum + conditionValues(tag).length, 0)
 function alternativeGroups(conditions) {
   const blocks = logicalBlocks(conditions)
   if (blocks.length < 2 || blocks[0].outer !== 'OR') {

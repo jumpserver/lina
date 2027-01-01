@@ -5743,6 +5743,8 @@
   "SavedSearchConditionsEmpty": "尚無已儲存的篩選條件",
   "RecentSearchesEmpty": "尚無最近的搜尋紀錄",
   "SearchConditionsClearAll": "清除所有條件",
+  "SearchInvalidIP": "請輸入有效的 IP 位址",
+  "SearchInvalidProtocol": "請輸入有效的通訊協定和連接埠，例如 ssh/22",
   "SearchInvalidUUID": "請輸入有效的 UUID",
   "SearchOperatorExclude": "排除",
   "SearchOperatorExcludeMatch": "排除比對",
@@ -5982,7 +5984,8 @@
     "TooManyValues": "{field}最多支援 {limit} 個值",
     "MatchByField": "按屬性{mode}",
     "EnterToFill": "按 Enter 填入",
-    "MissingCondition": "請在 {operator} 後新增條件"
+    "MissingCondition": "請在 {operator} 後新增條件",
+    "MixedLogicLevel": "同一層不能混用 AND 和 OR，可用括號分組"
   },
   "SearchOperatorExcludeEquals": "排除等於",
   "SearchOperatorExcludeContains": "排除包含",

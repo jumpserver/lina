@@ -5739,6 +5739,8 @@
   "SavedSearchConditionsEmpty": "Nenhum filtro salvo",
   "RecentSearchesEmpty": "Nenhuma pesquisa recente",
   "SearchConditionsClearAll": "Limpar todos os filtros",
+  "SearchInvalidIP": "Insira um endereço IP válido",
+  "SearchInvalidProtocol": "Insira um protocolo e uma porta válidos, como ssh/22",
   "SearchInvalidUUID": "Insira um UUID válido",
   "SearchOperatorExclude": "Excluir",
   "SearchOperatorExcludeMatch": "Excluir correspondências",
@@ -5978,7 +5980,8 @@
     "TooManyValues": "{field} aceita até {limit} valores",
     "MatchByField": "Filtrar por campo ({mode})",
     "EnterToFill": "Pressione Enter para inserir",
-    "MissingCondition": "Adicione uma condição após {operator}"
+    "MissingCondition": "Adicione uma condição após {operator}",
+    "MixedLogicLevel": "Não é possível combinar AND e OR no mesmo nível. Você pode agrupar as condições com parênteses."
   },
   "SearchOperatorExcludeEquals": "É diferente de",
   "SearchOperatorExcludeContains": "Não contém",
