@@ -859,7 +859,8 @@ function shouldOfferJoins() {
   if (inList || !raw || !atEnd || !/\s/u.test(draft.value[pos - 1])) return false
   // Validate the current group even while its closing parenthesis is still missing.
   const insideGroup = block && (closeAt == null || closeAt === pos)
-  const completed = draft.value.slice(0, pos - 1) + (insideGroup ? ')' : '')
+  // Keep the space so the closing parenthesis stays at its recorded syntax offset.
+  const completed = draft.value.slice(0, pos) + (insideGroup ? ')' : '')
   return availableJoins.value.length > 0 && canAppendJoin(completed)
 }
 
