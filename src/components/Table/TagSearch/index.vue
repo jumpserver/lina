@@ -17,7 +17,7 @@
 <script>
 import { isEqual } from 'lodash-es'
 import SearchExpression from './SearchExpression.vue'
-import { compileAlternatives, groupSubmissions } from './logic'
+import { compileAlternatives } from './logic'
 import { conflictsWith } from './conflicts'
 import {
   acceptsComma,
@@ -29,8 +29,6 @@ import {
 } from './fields'
 import {
   displayOption,
-  formatExplicitExpression,
-  isSearchExpression,
   keywordBatches,
   matchChoiceNames,
   quotedKeyword,
@@ -549,10 +547,6 @@ export default {
         choice,
         ...(field?.scope && condition.scopeValue != null && { scopeValue: condition.scopeValue }),
         ...(literal && { literal: true }),
-        ...(condition.expressionText &&
-          isSearchExpression(condition.expressionText) && {
-            expressionText: condition.expressionText
-          }),
         ...(condition.multiMatch && { multiMatch: true }),
         ...(condition.repeatField && { repeatField: true }),
         ...(condition.orGroup && { orGroup: condition.orGroup }),
@@ -677,13 +671,7 @@ export default {
           )
       )
       const editing = previous.some((tag) => tag.groupId === group)
-      if (duplicate && !editing) {
-        // A pasted expression can produce the same query as a menu choice.
-        // Keep one chip and preserve the last spelling when it is reopened.
-        if (duplicate.expressionText === first.expressionText) return
-        group = duplicate.groupId
-        for (const tag of incoming) tag.groupId = group
-      }
+      if (duplicate && !editing) return
       const conflicts =
         this.editorSchema &&
         conflictsWith(incoming, this.editorSchema.byKey, this.filterConflictRules?.())
@@ -723,20 +711,6 @@ export default {
       }))
       this.applyConditions([...kept, ...incoming])
     },
-    // Changing the tree can remove just the node from a submitted expression.
-    // Rebuild its editable/copyable text without bringing the old node back.
-    refreshPartialExpressions(next) {
-      for (const group of groupSubmissions(this.conditionItems).values()) {
-        if (!group[0].expressionText) continue
-        const kept = group.filter((tag) => next[tag.conditionKey])
-        if (!kept.length || kept.length === group.length) continue
-        const id = kept[0].conditionKey
-        next[id] = {
-          ...next[id],
-          expressionText: formatExplicitExpression(kept, this.editorSchema)
-        }
-      }
-    },
     removeConditions(conditionKeys) {
       const next = { ...this.filterTags }
       const removed = []
@@ -746,9 +720,6 @@ export default {
         delete next[id]
       }
       if (!removed.length) return false
-      if (conditionKeys.some((id) => this.filterTags[id]?.node)) {
-        this.refreshPartialExpressions(next)
-      }
       this.filterTags = next
       for (const key of [...removed]) {
         const scope = this.getOptionByKey(key)?.scope

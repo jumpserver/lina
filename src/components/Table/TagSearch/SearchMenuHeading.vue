@@ -12,12 +12,7 @@
     </span>
     <button
       v-if="!error"
-      v-button-tooltip.verbatim="
-        !expanded &&
-        $t('ListSearchTips.ViewHelp') +
-          '\n' +
-          $t('ListSearchTips.ViewHelpHint', { command: searchHelpCommand })
-      "
+      v-button-tooltip.verbatim="!expanded && $t('ListSearchTips.ViewHelp')"
       class="help-book"
       :class="{ 'is-pinned': pinned }"
       type="button"
@@ -35,7 +30,6 @@
 
 <script setup>
 import { tabIcon } from '@/layout/components/TabPage/tabIcons'
-import { searchHelpCommand } from './expression'
 
 defineProps({
   tip: { type: Object, required: true },

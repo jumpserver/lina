@@ -91,7 +91,6 @@
                 <dt>
                   <svg-icon :icon-class="field.icon" aria-hidden="true" />
                   <span>{{ field.label }}</span>
-                  <code class="reference-key" dir="ltr">{{ field.value }}</code>
                 </dt>
                 <dd>
                   <div class="reference-comparisons">
@@ -165,7 +164,6 @@
                 </template>
               </i18n-t>
               <ConditionText v-else-if="row.descriptionParts" :parts="row.descriptionParts" />
-              <LiteralSearchShortcut v-if="row.literalShortcut" />
             </span>
             <ConditionText v-if="row.noteParts" class="lookup-note" :parts="row.noteParts" />
           </template>
@@ -173,8 +171,7 @@
             <template v-for="shortcut in group" :key="shortcut.label">
               <dt>{{ shortcut.label }}</dt>
               <dd class="shortcut-keys">
-                <code v-if="shortcut.command" class="shortcut-command">{{ shortcut.command }}</code>
-                <SearchKeycaps v-else :shortcut="shortcut.keys" />
+                <SearchKeycaps :shortcut="shortcut.keys" />
                 <template v-if="shortcut.alternate">
                   {{ $t('Or') }}
                   <SearchKeycaps :shortcut="shortcut.alternate" />
@@ -203,7 +200,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId,
 import i18n from '@/i18n/i18n'
 import SearchPinIcon from '../ListTable/TableAction/SearchPinIcon.vue'
 import ConditionText from './ConditionText.vue'
-import LiteralSearchShortcut from './LiteralSearchShortcut.vue'
 import SearchKeycaps from './SearchKeycaps.vue'
 import { matchesOption } from './fields'
 
@@ -227,9 +223,7 @@ const fieldQuery = ref(props.pinned?.fieldQuery ?? '')
 const filteredFields = computed(() => {
   const word = fieldQuery.value.trim()
   if (!word) return props.fields
-  return props.fields.filter((field) =>
-    matchesOption(word, field.label, field.value, field.excludeKey)
-  )
+  return props.fields.filter((field) => matchesOption(word, field.label))
 })
 
 function clearFieldQuery(event) {
@@ -602,12 +596,6 @@ if (props.pinned) {
     &.multiple {
       background-color: rgb(154 133 205 / 18%);
     }
-    &.advanced {
-      background-color: rgb(79 162 150 / 17%);
-    }
-    &.variables {
-      background-color: rgb(92 158 187 / 17%);
-    }
     &.fields {
       background-color: rgb(115 143 178 / 18%);
     }
@@ -756,21 +744,6 @@ if (props.pinned) {
         font-size: 14px;
         margin-top: 2px;
       }
-      .reference-key {
-        grid-column: 2;
-        justify-self: start;
-        background: none;
-        padding: 0;
-        color: #9db9d6;
-        font:
-          11px/16px ui-monospace,
-          SFMono-Regular,
-          Menlo,
-          Consolas,
-          monospace;
-        user-select: all;
-        -webkit-user-select: all;
-      }
     }
     dd {
       margin: 0;
@@ -880,11 +853,6 @@ if (props.pinned) {
       align-items: center;
       gap: 4px;
       color: var(--guide-label);
-    }
-    .shortcut-command {
-      color: var(--search-operator);
-      font-weight: 600;
-      white-space: nowrap;
     }
   }
 
