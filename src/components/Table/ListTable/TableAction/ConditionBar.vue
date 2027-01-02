@@ -30,7 +30,6 @@
               }"
               :type="condition.editable ? 'button' : undefined"
               class="condition-chip__content"
-              @copy="copyFilter($event, condition)"
               @click="condition.editable && $emit('edit', condition)"
             >
               <LabelDot
@@ -208,7 +207,7 @@ import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
 import { actionMenuProps, bulkActionMenuProps, menuReference } from '../../actionMenu'
-import { appliedParts, copyExpression } from '../../TagSearch/expression'
+import { appliedParts } from '../../TagSearch/expression'
 import ConditionText from '../../TagSearch/ConditionText.vue'
 import LabelDot from '../../LabelPicker/LabelDot.vue'
 import SearchPinIcon from './SearchPinIcon.vue'
@@ -221,12 +220,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['edit', 'remove', 'clear', 'toggle-pin', 'save', 'delete-preset'])
 const bar = ref()
-function copyFilter(event, condition) {
-  if (condition.source !== 'tag') return
-  const selection = window.getSelection()
-  if (!selection?.isCollapsed && selection?.toString() !== event.currentTarget.textContent) return
-  copyExpression(event, condition.conditions)
-}
 const barWidth = useContainerWidth(bar)
 const saveMenuProps = computed(() => actionMenuProps('start', bar.value))
 const items = ref()
