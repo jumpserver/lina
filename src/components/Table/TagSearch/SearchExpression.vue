@@ -433,10 +433,6 @@ const editingJoin = computed(() => {
   if (!atEnd) return
   return parsed.value.joins.find((join) => !join.implicit && join.start < pos && pos <= join.end)
 })
-const continuations = computed(() => {
-  const { inList, raw, atEnd } = context.value
-  return !inList && raw && atEnd ? continuationOptions() : []
-})
 
 function candidateSource({ field, mode }) {
   if (!field.catalogue || (mode !== 'exact' && mode !== 'in')) return
@@ -446,13 +442,13 @@ function candidateSource({ field, mode }) {
 // A leading minus already picks the only comparison on exact-only
 // exclusions with a value list. Go straight to the choices in that case.
 const choosingMode = computed(() => {
-  const { field, mode, symbol, term, raw, terms } = context.value
+  const { field, mode, symbol, term, pos, valueStart, terms } = context.value
   if (
     context.value.list ||
     field.value === 'search' ||
     symbol === '^' ||
     term.or ||
-    raw ||
+    pos !== valueStart ||
     terms.length !== 1 ||
     acceptedPrefix.value
   ) {
@@ -857,18 +853,15 @@ function canAppendJoin(text) {
   )
 }
 
-function continuationOptions() {
-  const { field, term, raw, pos, block, closeAt } = context.value
-  const next = /\s(\S*)$/u.exec(draft.value.slice(term.textStart, pos))
-  if (!next || (next[1] && choiceFor(field, raw, term.plain))) return []
-  const at = term.textStart + next.index
-  const prefix = next[1].toUpperCase()
-  const joins = availableJoins.value.filter((item) => item.value.startsWith(prefix))
+// A space offers a choice. Further typing continues the current value.
+function shouldOfferJoins() {
+  const { inList, raw, atEnd, pos, block, closeAt } = context.value
+  if (inList || !raw || !atEnd || !/\s/u.test(draft.value[pos - 1])) return false
   // Validate the current group even while its closing parenthesis is still missing.
   const insideGroup = block && (closeAt == null || closeAt === pos)
-  const completed = draft.value.slice(0, at) + (insideGroup ? ')' : '')
-  if (!joins.length || !canAppendJoin(completed)) return []
-  return joins.map((item) => ({ ...item, at }))
+  // Keep the space so the closing parenthesis stays at its recorded syntax offset.
+  const completed = draft.value.slice(0, pos) + (insideGroup ? ')' : '')
+  return availableJoins.value.length > 0 && canAppendJoin(completed)
 }
 
 const suggestions = computed(() => {
@@ -895,7 +888,7 @@ const suggestions = computed(() => {
     if (matches.length || !raw) return matches
   }
 
-  if (continuations.value.length) return continuations.value
+  if (shouldOfferJoins()) return availableJoins.value
   if (startingField || (list && !inList)) return []
 
   // A keyword can continue with another keyword or an eligible field.
@@ -1469,7 +1462,7 @@ const menuTip = computed(() => {
   }
   if (menuSections.value.length) return menuSections.value[0].tip
   if (!draft.value) return searchGuide.value
-  const { field, mode, term, raw, pos, valueStart, atEnd } = context.value
+  const { field, mode, term, raw, pos, valueStart, atEnd, list } = context.value
   if (pos < valueStart || invalidJoin.value) return
   if (context.value.inList) return withCaseHint(listValueTip())
   // Keep the same title across the debounce and the request, before choices arrive.
@@ -1490,6 +1483,10 @@ const menuTip = computed(() => {
   // typing it here would actually open the list of logical operators.
   if (!raw || !atEnd || draftIssue.value) return
   const canAppend = availableJoins.value.length
+  // Don't repeat the Space hint after the user has continued typing a phrase.
+  if (canAppend && !list && /\s/u.test(raw) && !choiceFor(field, raw, term.plain)) {
+    return
+  }
   return {
     label: canAppend
       ? i18n.t('ListSearchTips.SearchOrAppend')
@@ -1578,6 +1575,12 @@ function onFocus() {
   if (focusFrame != null) return
   focused.value = true
   updateCaret(true)
+  // WebKit can report position zero on focus, then restore the caret after the event.
+  if (draft.value && caret.value === 0) {
+    nextTick(() => {
+      if (focused.value) updateCaret(false)
+    })
+  }
 }
 function onMenuMouseDown(event) {
   // Keep the caret for option clicks, but allow selecting text in a side hint.
@@ -1675,12 +1678,12 @@ function replace(start, end, value, suffix = '') {
   )
 }
 
-function appendClause(at, pos, join) {
+function appendClause(pos, join) {
   // Only picking AND/OR writes inferred brackets into the visible draft.
-  const prefix = draft.value.slice(0, at + 1) + join + ' '
+  const prefix = draft.value.slice(0, pos) + join + ' '
   const text = prefix + draft.value.slice(pos)
-  const spans = replaceSyntax(syntaxSpans.value, at + 1, pos, join.length + 1)
-  spans.push({ kind: 'join', start: at + 1, end: at + 1 + join.length })
+  const spans = replaceSyntax(syntaxSpans.value, pos, pos, join.length + 1)
+  spans.push({ kind: 'join', start: pos, end: pos + join.length })
   const tokens = tokenize(text, props.schema, selectionOptions(spans))
   const next = groupForJoin(text, tokens, prefix.length, spans)
   write(next.text, next.pos, next.spans)
@@ -1787,7 +1790,7 @@ function fillSuggestion(item) {
   } else if (item.kind === 'choice') {
     chooseValue(item)
   } else {
-    appendClause(item.at, pos, item.value)
+    appendClause(pos, item.value)
   }
 }
 
